@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!--
+      forever-ah.com is signed by Let's Encrypt YE1, which chains to ISRG Root YE.
+      auctionhouse.tk.gg is signed by Google Trust Services WE1, which chains to
+      GTS Root R4 and the cross-sign from GlobalSign Root CA. Roots that an older
+      phone may lack are added beside the system store. Hostname checks stay on.
+    -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/isrg_root_x1" />
+            <certificates src="@raw/isrg_root_x2" />
+            <certificates src="@raw/isrg_root_ye" />
+            <certificates src="@raw/gts_root_r4" />
+            <certificates src="@raw/globalsign_root_ca" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

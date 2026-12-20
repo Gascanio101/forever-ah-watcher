@@ -1,0 +1,52 @@
+{
+  "enchanting": {
+    "75-150": {
+      "thresholdLabel": "Unlock Journeyman (lvl 75)",
+      "alliance": {"npcName":"Lucan Cordell","zone":"Stormwind City","subzone":"Trade District","x":43.0,"y":64.4,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg"},
+      "horde": {"npcName":"Godan","zone":"Orgrimmar","subzone":"The Drag","x":53.8,"y":38.4,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg"}
+    },
+    "150-225": {
+      "thresholdLabel": "Unlock Expert (lvl 150)",
+      "alliance": {"npcName":"Kitta Firewind","zone":"Elwynn Forest","subzone":"Tower of Azora, top floor","x":64.8,"y":70.4,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/12.jpg"},
+      "horde": {"npcName":"Hgarth","zone":"Stonetalon Mountains","subzone":"Sun Rock Retreat, up the hill","x":49.2,"y":57.2,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/406.jpg"}
+    },
+    "225-300": {
+      "thresholdLabel": "Unlock Artisan (lvl 225)",
+      "both": {"npcName":"Annora","zone":"Badlands","subzone":"Uldaman back entrance (inside instance)","x":66.0,"y":43.0,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/3.jpg","note":"Inside Uldaman; spawns only after clearing mobs in her area. Main entrance at 43, 13. Only Artisan Enchanting trainer—learn 230+ recipes before leaving."}
+    }
+  },
+  "tailoring": {
+    "75-150": {
+      "thresholdLabel": "Unlock Journeyman (lvl 75)",
+      "alliance": {"npcName":"Sellandus","zone":"Stormwind City","subzone":"Trade District","x":42.0,"y":76.2,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg"},
+      "horde": {"npcName":"Magar","zone":"Orgrimmar","subzone":"The Drag","x":63.4,"y":50.0,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg"}
+    },
+    "150-225": {
+      "thresholdLabel": "Unlock Expert (lvl 150)",
+      "alliance": {"npcName":"Georgio Bolero","zone":"Stormwind City","subzone":"Mage Quarter","x":43.2,"y":73.4,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg"},
+      "horde": {"npcName":"Josef Gregorian","zone":"Undercity","subzone":"Rogues' Quarter","x":70.4,"y":30.4,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1497.jpg"}
+    },
+    "225-300": {
+      "thresholdLabel": "Unlock Artisan (lvl 225)",
+      "alliance": {"npcName":"Timothy Worthington","zone":"Dustwallow Marsh","subzone":"Theramore Isle, top floor, first building left of docks","x":66.2,"y":51.6,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/15.jpg"},
+      "horde": {"npcName":"Daryl Stack","zone":"Hillsbrad Foothills","subzone":"Tarren Mill, building east of inn","x":63.4,"y":20.8,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/267.jpg"}
+    }
+  },
+  "leatherworking": {
+    "75-150": {
+      "thresholdLabel": "Unlock Journeyman (lvl 75)",
+      "alliance": {"npcName":"Simon Tanner","zone":"Stormwind City","subzone":"Old Town","x":67.2,"y":49.4,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg"},
+      "horde": {"npcName":"Karolek","zone":"Orgrimmar","subzone":"The Drag","x":62.8,"y":44.4,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg"}
+    },
+    "150-225": {
+      "thresholdLabel": "Unlock Expert (lvl 150)",
+      "alliance": {"npcName":"Telonis","zone":"Darnassus","subzone":"Craftsmen's Terrace","x":64.4,"y":21.4,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1657.jpg"},
+      "horde": {"npcName":"Una","zone":"Thunder Bluff","subzone":"Hunter Rise","x":41.6,"y":42.4,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1638.jpg"}
+    },
+    "225-300": {
+      "thresholdLabel": "Unlock Artisan (lvl 225)",
+      "alliance": {"npcName":"Drakk Stonehand","zone":"The Hinterlands","subzone":"Aerie Peak, Wildhammer Keep, one level down","x":13.4,"y":43.4,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/47.jpg"},
+      "horde": {"npcName":"Hahrana Ironhide","zone":"Feralas","subzone":"Camp Mojache","x":74.4,"y":43.0,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/357.jpg"}
+    }
+  }
+}

@@ -1,0 +1,41 @@
+package dev.gabs.foreverahwatcher.data.prefs
+
+import android.content.Context
+
+class SettingsStore(context: Context) {
+    private val prefs = context.applicationContext.getSharedPreferences(NAME, Context.MODE_PRIVATE)
+
+    fun houseKey(): Int? = if (prefs.contains(KEY_HOUSE)) prefs.getInt(KEY_HOUSE, 0) else null
+
+    fun setHouseKey(key: Int) {
+        prefs.edit().putInt(KEY_HOUSE, key).apply()
+    }
+
+    fun cachedHousesJson(): String? = prefs.getString(KEY_HOUSES, null)
+
+    fun setCachedHousesJson(json: String) {
+        prefs.edit().putString(KEY_HOUSES, json).apply()
+    }
+
+    fun medianWindow(): String? = prefs.getString(KEY_MEDIAN, null)
+
+    fun setMedianWindow(label: String) {
+        prefs.edit().putString(KEY_MEDIAN, label).apply()
+    }
+
+    fun lastUpdateCheckEpochMs(): Long? {
+        return if (prefs.contains(KEY_UPDATE_CHECK)) prefs.getLong(KEY_UPDATE_CHECK, 0L) else null
+    }
+
+    fun setLastUpdateCheckEpochMs(epochMs: Long) {
+        prefs.edit().putLong(KEY_UPDATE_CHECK, epochMs).apply()
+    }
+
+    companion object {
+        private const val NAME = "forever_ah"
+        private const val KEY_HOUSE = "house_key"
+        private const val KEY_HOUSES = "houses_json"
+        private const val KEY_MEDIAN = "median_window"
+        private const val KEY_UPDATE_CHECK = "update_check_at"
+    }
+}
