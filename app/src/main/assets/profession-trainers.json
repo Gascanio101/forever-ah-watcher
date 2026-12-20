@@ -1,52 +1,796 @@
 {
+  "source": "wow-professions.com Forever & Classic guides + Wowhead Classic NPC coords (verified 2026-12-20)",
+  "mapImageSize": "488x325, 0-100 coords",
   "enchanting": {
-    "75-150": {
-      "thresholdLabel": "Unlock Journeyman (lvl 75)",
-      "alliance": {"npcName":"Lucan Cordell","zone":"Stormwind City","subzone":"Trade District","x":43.0,"y":64.4,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg"},
-      "horde": {"npcName":"Godan","zone":"Orgrimmar","subzone":"The Drag","x":53.8,"y":38.4,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg"}
+    "journeyman75": {
+      "alliance": {
+        "npcName": "Lucan Cordell",
+        "npcId": 1317,
+        "zone": "Stormwind City",
+        "zoneId": 1519,
+        "subzone": "Trade District",
+        "x": 43,
+        "y": 64.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg"
+      },
+      "horde": {
+        "npcName": "Godan",
+        "npcId": 3345,
+        "zone": "Orgrimmar",
+        "zoneId": 1637,
+        "subzone": "The Drag",
+        "x": 53.8,
+        "y": 38.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg"
+      }
     },
-    "150-225": {
-      "thresholdLabel": "Unlock Expert (lvl 150)",
-      "alliance": {"npcName":"Kitta Firewind","zone":"Elwynn Forest","subzone":"Tower of Azora, top floor","x":64.8,"y":70.4,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/12.jpg"},
-      "horde": {"npcName":"Hgarth","zone":"Stonetalon Mountains","subzone":"Sun Rock Retreat, up the hill","x":49.2,"y":57.2,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/406.jpg"}
+    "expert150": {
+      "alliance": {
+        "npcName": "Kitta Firewind",
+        "npcId": 11072,
+        "zone": "Elwynn Forest",
+        "zoneId": 12,
+        "subzone": "Tower of Azora, top floor",
+        "x": 64.8,
+        "y": 70.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/12.jpg"
+      },
+      "horde": {
+        "npcName": "Hgarth",
+        "npcId": 11074,
+        "zone": "Stonetalon Mountains",
+        "zoneId": 406,
+        "subzone": "Sun Rock Retreat, up the hill",
+        "x": 49.2,
+        "y": 57.2,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/406.jpg"
+      }
     },
-    "225-300": {
-      "thresholdLabel": "Unlock Artisan (lvl 225)",
-      "both": {"npcName":"Annora","zone":"Badlands","subzone":"Uldaman back entrance (inside instance)","x":66.0,"y":43.0,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/3.jpg","note":"Inside Uldaman; spawns only after clearing mobs in her area. Main entrance at 43, 13. Only Artisan Enchanting trainer—learn 230+ recipes before leaving."}
+    "artisan225": {
+      "both": {
+        "npcName": "Annora",
+        "npcId": 11073,
+        "zone": "Badlands",
+        "zoneId": 3,
+        "subzone": "Uldaman back entrance (Hammertoe's Digsite/Dustwind Gulch)",
+        "x": 66,
+        "y": 43,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/3.jpg",
+        "note": "Inside Uldaman instance; spawns only after all mobs (scorpions) in her room are cleared. Main entrance at 43,13. Group needed at lvl 35. Only Artisan Enchanting trainer; learn 230+ recipes here."
+      }
     }
   },
   "tailoring": {
-    "75-150": {
-      "thresholdLabel": "Unlock Journeyman (lvl 75)",
-      "alliance": {"npcName":"Sellandus","zone":"Stormwind City","subzone":"Trade District","x":42.0,"y":76.2,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg"},
-      "horde": {"npcName":"Magar","zone":"Orgrimmar","subzone":"The Drag","x":63.4,"y":50.0,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg"}
+    "journeyman75": {
+      "alliance": {
+        "npcName": "Sellandus",
+        "npcId": 5567,
+        "zone": "Stormwind City",
+        "zoneId": 1519,
+        "subzone": "Trade District",
+        "x": 42,
+        "y": 76.2,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg"
+      },
+      "horde": {
+        "npcName": "Magar",
+        "npcId": 3363,
+        "zone": "Orgrimmar",
+        "zoneId": 1637,
+        "subzone": "The Drag",
+        "x": 63.4,
+        "y": 50,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg"
+      }
     },
-    "150-225": {
-      "thresholdLabel": "Unlock Expert (lvl 150)",
-      "alliance": {"npcName":"Georgio Bolero","zone":"Stormwind City","subzone":"Mage Quarter","x":43.2,"y":73.4,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg"},
-      "horde": {"npcName":"Josef Gregorian","zone":"Undercity","subzone":"Rogues' Quarter","x":70.4,"y":30.4,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1497.jpg"}
+    "expert150": {
+      "alliance": {
+        "npcName": "Georgio Bolero",
+        "npcId": 1346,
+        "zone": "Stormwind City",
+        "zoneId": 1519,
+        "subzone": "Mage Quarter",
+        "x": 43.2,
+        "y": 73.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg"
+      },
+      "horde": {
+        "npcName": "Josef Gregorian",
+        "npcId": 4576,
+        "zone": "Undercity",
+        "zoneId": 1497,
+        "subzone": "Rogues' Quarter",
+        "x": 70.4,
+        "y": 30.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1497.jpg"
+      }
     },
-    "225-300": {
-      "thresholdLabel": "Unlock Artisan (lvl 225)",
-      "alliance": {"npcName":"Timothy Worthington","zone":"Dustwallow Marsh","subzone":"Theramore Isle, top floor, first building left of docks","x":66.2,"y":51.6,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/15.jpg"},
-      "horde": {"npcName":"Daryl Stack","zone":"Hillsbrad Foothills","subzone":"Tarren Mill, building east of inn","x":63.4,"y":20.8,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/267.jpg"}
+    "artisan225": {
+      "alliance": {
+        "npcName": "Timothy Worthington",
+        "npcId": 11052,
+        "zone": "Dustwallow Marsh",
+        "zoneId": 15,
+        "subzone": "Theramore Isle, top floor, first building left of docks",
+        "x": 66.2,
+        "y": 51.6,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/15.jpg"
+      },
+      "horde": {
+        "npcName": "Daryl Stack",
+        "npcId": 2399,
+        "zone": "Hillsbrad Foothills",
+        "zoneId": 267,
+        "subzone": "Tarren Mill, building east of inn",
+        "x": 63.4,
+        "y": 20.8,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/267.jpg"
+      }
     }
   },
   "leatherworking": {
-    "75-150": {
-      "thresholdLabel": "Unlock Journeyman (lvl 75)",
-      "alliance": {"npcName":"Simon Tanner","zone":"Stormwind City","subzone":"Old Town","x":67.2,"y":49.4,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg"},
-      "horde": {"npcName":"Karolek","zone":"Orgrimmar","subzone":"The Drag","x":62.8,"y":44.4,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg"}
+    "journeyman75": {
+      "alliance": {
+        "npcName": "Simon Tanner",
+        "npcId": 5564,
+        "zone": "Stormwind City",
+        "zoneId": 1519,
+        "subzone": "Old Town",
+        "x": 67.2,
+        "y": 49.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg"
+      },
+      "horde": {
+        "npcName": "Karolek",
+        "npcId": 3365,
+        "zone": "Orgrimmar",
+        "zoneId": 1637,
+        "subzone": "The Drag",
+        "x": 62.8,
+        "y": 44.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg"
+      }
     },
-    "150-225": {
-      "thresholdLabel": "Unlock Expert (lvl 150)",
-      "alliance": {"npcName":"Telonis","zone":"Darnassus","subzone":"Craftsmen's Terrace","x":64.4,"y":21.4,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1657.jpg"},
-      "horde": {"npcName":"Una","zone":"Thunder Bluff","subzone":"Hunter Rise","x":41.6,"y":42.4,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1638.jpg"}
+    "expert150": {
+      "alliance": {
+        "npcName": "Telonis",
+        "npcId": 4212,
+        "zone": "Darnassus",
+        "zoneId": 1657,
+        "subzone": "Craftsmen's Terrace",
+        "x": 64.4,
+        "y": 21.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1657.jpg"
+      },
+      "horde": {
+        "npcName": "Una",
+        "npcId": 3007,
+        "zone": "Thunder Bluff",
+        "zoneId": 1638,
+        "subzone": "Hunter Rise",
+        "x": 41.6,
+        "y": 42.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1638.jpg"
+      }
     },
-    "225-300": {
-      "thresholdLabel": "Unlock Artisan (lvl 225)",
-      "alliance": {"npcName":"Drakk Stonehand","zone":"The Hinterlands","subzone":"Aerie Peak, Wildhammer Keep, one level down","x":13.4,"y":43.4,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/47.jpg"},
-      "horde": {"npcName":"Hahrana Ironhide","zone":"Feralas","subzone":"Camp Mojache","x":74.4,"y":43.0,"mapUrl":"https://wow.zamimg.com/images/wow/classic/maps/enus/normal/357.jpg"}
+    "artisan225": {
+      "alliance": {
+        "npcName": "Drakk Stonehand",
+        "npcId": 11097,
+        "zone": "The Hinterlands",
+        "zoneId": 47,
+        "subzone": "Aerie Peak, Wildhammer Keep, one level down",
+        "x": 13.4,
+        "y": 43.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/47.jpg"
+      },
+      "horde": {
+        "npcName": "Hahrana Ironhide",
+        "npcId": 11098,
+        "zone": "Feralas",
+        "zoneId": 357,
+        "subzone": "Camp Mojache",
+        "x": 74.4,
+        "y": 43,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/357.jpg"
+      }
+    }
+  },
+  "alchemy": {
+    "journeyman75": {
+      "alliance": {
+        "npcName": "Lilyssia Nightbreeze",
+        "npcId": 5499,
+        "zone": "Stormwind City",
+        "zoneId": 1519,
+        "subzone": "Mage Quarter (Alchemy Needs)",
+        "x": 46.4,
+        "y": 79.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg"
+      },
+      "horde": {
+        "npcName": "Yelmak",
+        "npcId": 3347,
+        "zone": "Orgrimmar",
+        "zoneId": 1637,
+        "subzone": "The Drag (Yelmak's Alchemy and Potions)",
+        "x": 56.4,
+        "y": 33.2,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg"
+      }
+    },
+    "expert150": {
+      "alliance": {
+        "npcName": "Ainethil",
+        "npcId": 4160,
+        "zone": "Darnassus",
+        "zoneId": 1657,
+        "subzone": "Craftsmen's Terrace",
+        "x": 55,
+        "y": 23.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1657.jpg",
+        "note": "In WoW Forever, neutral trainer Master Mycologist Shurome in Felwood also teaches both Expert & Artisan Alchemy to both factions."
+      },
+      "horde": {
+        "npcName": "Doctor Herbert Halsey",
+        "npcId": 4611,
+        "zone": "Undercity",
+        "zoneId": 1497,
+        "subzone": "The Apothecarium",
+        "x": 47.4,
+        "y": 73,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1497.jpg",
+        "note": "In WoW Forever, neutral trainer Master Mycologist Shurome in Felwood also teaches both Expert & Artisan Alchemy to both factions."
+      }
+    },
+    "artisan225": {
+      "alliance": {
+        "npcName": "Kylanna Windwhisper",
+        "npcId": 7948,
+        "zone": "Feralas",
+        "zoneId": 357,
+        "subzone": "Feathermoon Stronghold",
+        "x": 32.4,
+        "y": 43.8,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/357.jpg",
+        "note": "Requires level 35 and Alchemy 200 (cost 5g). Logannas right next to her also sells Recipe: Nature Protection Potion."
+      },
+      "horde": {
+        "npcName": "Rogvar",
+        "npcId": 1386,
+        "zone": "Swamp of Sorrows",
+        "zoneId": 8,
+        "subzone": "Stonard",
+        "x": 48.2,
+        "y": 55.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/8.jpg",
+        "note": "Requires level 35 and Alchemy 200 (cost 5g)."
+      }
+    }
+  },
+  "blacksmithing": {
+    "journeyman75": {
+      "alliance": {
+        "npcName": "Therum Deepforge",
+        "npcId": 5511,
+        "zone": "Stormwind City",
+        "zoneId": 1519,
+        "subzone": "Dwarven District",
+        "x": 56.4,
+        "y": 15.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg"
+      },
+      "horde": {
+        "npcName": "Snarl",
+        "npcId": 1383,
+        "zone": "Orgrimmar",
+        "zoneId": 1637,
+        "subzone": "Valley of Honor (The Burning Anvil)",
+        "x": 79.2,
+        "y": 22.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg"
+      }
+    },
+    "expert150": {
+      "alliance": {
+        "npcName": "Bengus Deepforge",
+        "npcId": 4258,
+        "zone": "Ironforge",
+        "zoneId": 1537,
+        "subzone": "The Great Forge",
+        "x": 51.4,
+        "y": 42.2,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1537.jpg"
+      },
+      "horde": {
+        "npcName": "Saru Steelfury",
+        "npcId": 3355,
+        "zone": "Orgrimmar",
+        "zoneId": 1637,
+        "subzone": "Valley of Honor (The Burning Anvil)",
+        "x": 82.2,
+        "y": 23,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg"
+      }
+    },
+    "artisan225": {
+      "both": {
+        "npcName": "Brikk Keencraft",
+        "npcId": 2836,
+        "zone": "Stranglethorn Vale",
+        "zoneId": 33,
+        "subzone": "Booty Bay (upper walkway near anvil)",
+        "x": 29,
+        "y": 75.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/33.jpg",
+        "note": "Neutral trainer for both factions. Requires level 35 and Blacksmithing 200 (cost 5g). Teaches Mithril Coif and Dense Sharpening Stone."
+      }
+    }
+  },
+  "engineering": {
+    "journeyman75": {
+      "alliance": {
+        "npcName": "Lilliam Sparkspindle",
+        "npcId": 5518,
+        "zone": "Stormwind City",
+        "zoneId": 1519,
+        "subzone": "Dwarven District",
+        "x": 54.8,
+        "y": 7.8,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg"
+      },
+      "horde": {
+        "npcName": "Nogg",
+        "npcId": 3412,
+        "zone": "Orgrimmar",
+        "zoneId": 1637,
+        "subzone": "Valley of Honor (Nogg's Machine Shop)",
+        "x": 75.8,
+        "y": 25.2,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg"
+      }
+    },
+    "expert150": {
+      "alliance": {
+        "npcName": "Springspindle Fizzlegear",
+        "npcId": 5174,
+        "zone": "Ironforge",
+        "zoneId": 1537,
+        "subzone": "Tinker Town",
+        "x": 68.2,
+        "y": 43.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1537.jpg"
+      },
+      "horde": {
+        "npcName": "Roxxik",
+        "npcId": 11017,
+        "zone": "Orgrimmar",
+        "zoneId": 1637,
+        "subzone": "Valley of Honor (Nogg's Machine Shop)",
+        "x": 76,
+        "y": 25,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg"
+      }
+    },
+    "artisan225": {
+      "both": {
+        "npcName": "Buzzek Bracketswing",
+        "npcId": 8736,
+        "zone": "Tanaris",
+        "zoneId": 440,
+        "subzone": "Gadgetzan (outside the Inn, near mailbox)",
+        "x": 52.2,
+        "y": 27.6,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/440.jpg",
+        "note": "Neutral trainer for both factions. Requires level 35 and Engineering 200 (cost 5g). In WoW Forever, Kaylaena Springwhisper in Mount Hyjal also teaches Artisan Engineering."
+      }
+    }
+  },
+  "cooking": {
+    "journeyman75": {
+      "alliance": {
+        "npcName": "Stephen Ryback",
+        "npcId": 5482,
+        "zone": "Stormwind City",
+        "zoneId": 1519,
+        "subzone": "Old Town (The Pig and Whistle Tavern)",
+        "x": 75.4,
+        "y": 37.2,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg"
+      },
+      "horde": {
+        "npcName": "Zamja",
+        "npcId": 3399,
+        "zone": "Orgrimmar",
+        "zoneId": 1637,
+        "subzone": "The Drag (Borstan's Firepit)",
+        "x": 57.4,
+        "y": 53.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg"
+      }
+    },
+    "expert150": {
+      "alliance": {
+        "npcName": "Shandrina",
+        "npcId": 3955,
+        "zone": "Ashenvale",
+        "zoneId": 331,
+        "subzone": "Silverwind Refuge / Mystral Lake (Vendor — Expert Cookbook)",
+        "x": 49.4,
+        "y": 67,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/331.jpg",
+        "note": "Unlocked via vendor book 'Expert Cookbook' (1g, requires Cooking 125, no level req). Book is BoE so you can also buy it on the AH."
+      },
+      "horde": {
+        "npcName": "Wulan",
+        "npcId": 12033,
+        "zone": "Desolace",
+        "zoneId": 405,
+        "subzone": "Shadowprey Village (Vendor — Expert Cookbook)",
+        "x": 26.2,
+        "y": 69.8,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/405.jpg",
+        "note": "Unlocked via vendor book 'Expert Cookbook' (1g, requires Cooking 125, no level req). Book is BoE so you can also buy it on the AH."
+      }
+    },
+    "artisan225": {
+      "both": {
+        "npcName": "Dirge Quikcleave",
+        "npcId": 8125,
+        "zone": "Tanaris",
+        "zoneId": 440,
+        "subzone": "Gadgetzan Inn (Quest — Clamlette Surprise)",
+        "x": 52.6,
+        "y": 28,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/440.jpg",
+        "note": "Unlocked via quest 'Clamlette Surprise' (requires level 35 & Cooking 225). Bring 12 Giant Egg, 10 Zesty Clam Meat, and 20 Alterac Swiss before flying to Gadgetzan. Also grab Spotted Yellowtail & Nightfin Soup recipes from Gikkix in Steamwheedle Port."
+      }
+    }
+  },
+  "first_aid": {
+    "journeyman75": {
+      "alliance": {
+        "npcName": "Shaina Fuller",
+        "npcId": 2327,
+        "zone": "Stormwind City",
+        "zoneId": 1519,
+        "subzone": "Cathedral Square (Cathedral of Light, right wing)",
+        "x": 42.4,
+        "y": 26.8,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg"
+      },
+      "horde": {
+        "npcName": "Arnok",
+        "npcId": 3373,
+        "zone": "Orgrimmar",
+        "zoneId": 1637,
+        "subzone": "Valley of Spirits (Survival of the Fittest)",
+        "x": 34,
+        "y": 84.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg"
+      }
+    },
+    "expert150": {
+      "alliance": {
+        "npcName": "Deneb Walker",
+        "npcId": 2805,
+        "zone": "Arathi Highlands",
+        "zoneId": 45,
+        "subzone": "Stromgarde Keep (Vendor — Expert First Aid book)",
+        "x": 27,
+        "y": 58.8,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/45.jpg",
+        "note": "Unlocked via vendor book 'Expert First Aid - Under Wraps' (1g, requires First Aid 125, no level req). Also sells Manual: Heavy Silk Bandage (22s) and Manual: Mageweave Bandage (50s). All 3 books are BoE and often on the AH."
+      },
+      "horde": {
+        "npcName": "Balai Lok'Wein",
+        "npcId": 13476,
+        "zone": "Dustwallow Marsh",
+        "zoneId": 15,
+        "subzone": "Brackenwall Village (Vendor — Expert First Aid book)",
+        "x": 36.4,
+        "y": 30.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/15.jpg",
+        "note": "Unlocked via vendor book 'Expert First Aid - Under Wraps' (1g, requires First Aid 125, no level req). Also sells Manual: Heavy Silk Bandage (22s) and Manual: Mageweave Bandage (50s). All 3 books are BoE and often on the AH."
+      }
+    },
+    "artisan225": {
+      "alliance": {
+        "npcName": "Doctor Gustaf VanHowzen",
+        "npcId": 12939,
+        "zone": "Dustwallow Marsh",
+        "zoneId": 15,
+        "subzone": "Theramore Isle — Foothold Citadel (Quest — Triage)",
+        "x": 67.6,
+        "y": 48.8,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/15.jpg",
+        "note": "Unlocked via quest 'Triage' (requires level 35 & First Aid 225). Save 15 patients before 6 die using the quest Triage Bandages. Bring ~90 Mageweave & ~70 Runecloth — he also teaches Heavy Mageweave (240), Runecloth (260), and Heavy Runecloth (290) bandages."
+      },
+      "horde": {
+        "npcName": "Doctor Gregory Victor",
+        "npcId": 12920,
+        "zone": "Arathi Highlands",
+        "zoneId": 45,
+        "subzone": "Hammerfall (Quest — Triage)",
+        "x": 73.4,
+        "y": 36.8,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/45.jpg",
+        "note": "Unlocked via quest 'Triage' (requires level 35 & First Aid 225). Save 15 patients before 6 die using the quest Triage Bandages. Bring ~90 Mageweave & ~70 Runecloth — he also teaches Heavy Mageweave (240), Runecloth (260), and Heavy Runecloth (290) bandages."
+      }
+    }
+  },
+  "herbalism": {
+    "journeyman75": {
+      "alliance": {
+        "npcName": "Tannysa",
+        "npcId": 5566,
+        "zone": "Stormwind City",
+        "zoneId": 1519,
+        "subzone": "Mage Quarter",
+        "x": 44.4,
+        "y": 77.8,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg",
+        "note": "All capital city Herbalism trainers teach Apprentice through Artisan (1–300). Only starting-zone Junior trainers cap at 75."
+      },
+      "horde": {
+        "npcName": "Jandi",
+        "npcId": 3404,
+        "zone": "Orgrimmar",
+        "zoneId": 1637,
+        "subzone": "The Drag",
+        "x": 55.4,
+        "y": 39.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg",
+        "note": "All capital city Herbalism trainers teach Apprentice through Artisan (1–300). Only starting-zone Junior trainers cap at 75."
+      }
+    },
+    "expert150": {
+      "alliance": {
+        "npcName": "Reyna Stonebranch",
+        "npcId": 5137,
+        "zone": "Ironforge",
+        "zoneId": 1537,
+        "subzone": "The Mystic Ward",
+        "x": 55.4,
+        "y": 58.8,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1537.jpg",
+        "note": "Teaches all ranks up to 300 (same as Tannysa in Stormwind and Firodren Mooncaller in Darnassus)."
+      },
+      "horde": {
+        "npcName": "Martha Alliestar",
+        "npcId": 4614,
+        "zone": "Undercity",
+        "zoneId": 1497,
+        "subzone": "The Apothecarium",
+        "x": 54.2,
+        "y": 49.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1497.jpg",
+        "note": "Teaches all ranks up to 300 (same as Jandi in Orgrimmar and Komin Winterhoof in Thunder Bluff)."
+      }
+    },
+    "artisan225": {
+      "alliance": {
+        "npcName": "Firodren Mooncaller",
+        "npcId": 4204,
+        "zone": "Darnassus",
+        "zoneId": 1657,
+        "subzone": "Craftsmen's Terrace",
+        "x": 48,
+        "y": 68.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1657.jpg",
+        "note": "Teaches Artisan Herbalism (requires Herbalism 200; no special world trainer needed — Stormwind & Ironforge trainers also teach 225+)."
+      },
+      "horde": {
+        "npcName": "Komin Winterhoof",
+        "npcId": 3013,
+        "zone": "Thunder Bluff",
+        "zoneId": 1638,
+        "subzone": "Middle Rise",
+        "x": 49.8,
+        "y": 39.8,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1638.jpg",
+        "note": "Teaches Artisan Herbalism (requires Herbalism 200; no special world trainer needed — Orgrimmar & Undercity trainers also teach 225+)."
+      }
+    }
+  },
+  "mining": {
+    "journeyman75": {
+      "alliance": {
+        "npcName": "Gelman Stonehand",
+        "npcId": 5513,
+        "zone": "Stormwind City",
+        "zoneId": 1519,
+        "subzone": "Dwarven District",
+        "x": 51,
+        "y": 17.2,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg",
+        "note": "All capital city Mining trainers teach Apprentice through Artisan (1–300). Note: Darnassus has no Mining trainer."
+      },
+      "horde": {
+        "npcName": "Makaru",
+        "npcId": 3357,
+        "zone": "Orgrimmar",
+        "zoneId": 1637,
+        "subzone": "Valley of Honor",
+        "x": 73,
+        "y": 26.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg",
+        "note": "All capital city Mining trainers teach Apprentice through Artisan (1–300). Only starting-zone Junior trainers cap at 75."
+      }
+    },
+    "expert150": {
+      "alliance": {
+        "npcName": "Geofram Bouldertoe",
+        "npcId": 4254,
+        "zone": "Ironforge",
+        "zoneId": 1537,
+        "subzone": "The Great Forge",
+        "x": 50.2,
+        "y": 26,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1537.jpg",
+        "note": "Teaches all ranks up to 300 (same as Gelman Stonehand in Stormwind City)."
+      },
+      "horde": {
+        "npcName": "Brom Killian",
+        "npcId": 4598,
+        "zone": "Undercity",
+        "zoneId": 1497,
+        "subzone": "War Quarter",
+        "x": 55.8,
+        "y": 36,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1497.jpg",
+        "note": "Teaches all ranks up to 300 (same as Makaru in Orgrimmar and Brek Stonehoof in Thunder Bluff)."
+      }
+    },
+    "artisan225": {
+      "alliance": {
+        "npcName": "Geofram Bouldertoe",
+        "npcId": 4254,
+        "zone": "Ironforge",
+        "zoneId": 1537,
+        "subzone": "The Great Forge",
+        "x": 50.2,
+        "y": 26,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1537.jpg",
+        "note": "Teaches Artisan Mining (requires Mining 200; Gelman Stonehand in Stormwind also teaches 225+)."
+      },
+      "horde": {
+        "npcName": "Brek Stonehoof",
+        "npcId": 3001,
+        "zone": "Thunder Bluff",
+        "zoneId": 1638,
+        "subzone": "Lower Rise",
+        "x": 34.4,
+        "y": 57.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1638.jpg",
+        "note": "Teaches Artisan Mining (requires Mining 200; Makaru in Orgrimmar & Brom Killian in Undercity also teach 225+)."
+      }
+    }
+  },
+  "skinning": {
+    "journeyman75": {
+      "alliance": {
+        "npcName": "Maris Granger",
+        "npcId": 1292,
+        "zone": "Stormwind City",
+        "zoneId": 1519,
+        "subzone": "Old Town",
+        "x": 67.8,
+        "y": 49,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg",
+        "note": "All capital city Skinning trainers teach Apprentice through Artisan (1–300). Only starting-zone Junior trainers cap at 75."
+      },
+      "horde": {
+        "npcName": "Thuwd",
+        "npcId": 7088,
+        "zone": "Orgrimmar",
+        "zoneId": 1637,
+        "subzone": "The Drag",
+        "x": 63.2,
+        "y": 45.2,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg",
+        "note": "All capital city Skinning trainers teach Apprentice through Artisan (1–300). Only starting-zone Junior trainers cap at 75."
+      }
+    },
+    "expert150": {
+      "alliance": {
+        "npcName": "Balthus Stoneflayer",
+        "npcId": 6291,
+        "zone": "Ironforge",
+        "zoneId": 1537,
+        "subzone": "The Great Forge",
+        "x": 39.4,
+        "y": 32.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1537.jpg",
+        "note": "Teaches all ranks up to 300 (same as Maris Granger in Stormwind City)."
+      },
+      "horde": {
+        "npcName": "Killian Hagey",
+        "npcId": 7087,
+        "zone": "Undercity",
+        "zoneId": 1497,
+        "subzone": "Rogues' Quarter",
+        "x": 70.4,
+        "y": 59.2,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1497.jpg",
+        "note": "Teaches all ranks up to 300 (same as Thuwd in Orgrimmar and Mooranta in Thunder Bluff)."
+      }
+    },
+    "artisan225": {
+      "alliance": {
+        "npcName": "Balthus Stoneflayer",
+        "npcId": 6291,
+        "zone": "Ironforge",
+        "zoneId": 1537,
+        "subzone": "The Great Forge",
+        "x": 39.4,
+        "y": 32.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1537.jpg",
+        "note": "Teaches Artisan Skinning (requires Skinning 200; Maris Granger in Stormwind also teaches 225+)."
+      },
+      "horde": {
+        "npcName": "Mooranta",
+        "npcId": 7089,
+        "zone": "Thunder Bluff",
+        "zoneId": 1638,
+        "subzone": "Hunter Rise",
+        "x": 44.4,
+        "y": 42.4,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1638.jpg",
+        "note": "Teaches Artisan Skinning (requires Skinning 200; Thuwd in Orgrimmar & Killian Hagey in Undercity also teach 225+)."
+      }
+    }
+  },
+  "fishing": {
+    "journeyman75": {
+      "alliance": {
+        "npcName": "Arnold Leland",
+        "npcId": 5493,
+        "zone": "Stormwind City",
+        "zoneId": 1519,
+        "subzone": "The Canals",
+        "x": 45.8,
+        "y": 58.2,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg",
+        "note": "Teaches Apprentice & Journeyman Fishing (1–150). Grimnur Stonebrand in Ironforge (48.2, 6.6) also teaches up to 150."
+      },
+      "horde": {
+        "npcName": "Lumak",
+        "npcId": 3332,
+        "zone": "Orgrimmar",
+        "zoneId": 1637,
+        "subzone": "Valley of Honor",
+        "x": 69.4,
+        "y": 29.2,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg",
+        "note": "Teaches Apprentice & Journeyman Fishing (1–150). Armand Cromwell in Undercity (80.8, 31.2) also teaches up to 150."
+      }
+    },
+    "expert150": {
+      "both": {
+        "npcName": "Old Man Heming",
+        "npcId": 2626,
+        "zone": "Stranglethorn Vale",
+        "zoneId": 33,
+        "subzone": "Booty Bay — Lower docks near fishing sign (Vendor — Expert Fishing book)",
+        "x": 27.4,
+        "y": 77,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/33.jpg",
+        "note": "Unlocked via vendor book 'Expert Fishing - The Bass and You' (1g, requires level 20 & Fishing 125). Book is BoE and can also be bought on the AH. Also sells Bright Baubles."
+      }
+    },
+    "artisan225": {
+      "both": {
+        "npcName": "Nat Pagle",
+        "npcId": 12919,
+        "zone": "Dustwallow Marsh",
+        "zoneId": 15,
+        "subzone": "Tidefury Cove — tiny island west of Theramore (Quest — Nat Pagle, Angler Extreme)",
+        "x": 58.4,
+        "y": 60,
+        "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/15.jpg",
+        "note": "Unlocked via quest 'Nat Pagle, Angler Extreme' (requires level 35 & Fishing 225). Catch 4 quest fish: Savage Coast Blue Sailfin (STV), Sar'theris Striker (Desolace), Misty Reed Mahi Mahi (Swamp of Sorrows), and Feralas Ahi (Feralas)."
+      }
     }
   }
 }

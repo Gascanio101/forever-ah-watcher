@@ -1,1 +1,2282 @@
-[{"id":"enchanting","name":"Enchanting","notes":"Opens with Dust to Motes (1 Strange Dust → 3 Mote of Magic); Runed Copper Rod uses 1 Mote of Magic instead of Strange Dust. Runed Truesilver Rod is enough to reach 300 (Arcanite Rod is only needed for 290+ endgame formulas).","brackets":[{"id":"1-75","tier":"Apprentice","range":"1–75","mats":[{"id":10940,"n":"Strange Dust","q":34,"s":"ah","note":"9 Dust to Motes + 25 Inferior Stamina"},{"id":10938,"n":"Lesser Magic Essence","q":41,"s":"ah","note":"1 Runed Copper Rod + 5 Wand + 35 Minor Absorption"},{"id":6217,"n":"Copper Rod","q":1,"s":"vendor","v":124,"note":"Enchanting Supplies vendor"},{"id":4470,"n":"Simple Wood","q":5,"s":"vendor","v":38,"note":"Enchanting Supplies vendor"}]},{"id":"75-150","tier":"Journeyman","range":"75–150","mats":[{"id":10938,"n":"Lesser Magic Essence","q":15,"s":"ah"},{"id":10940,"n":"Strange Dust","q":51,"s":"ah","note":"45 enchants + 6 Runed Silver Rod"},{"id":10978,"n":"Small Glimmering Shard","q":5,"s":"ah"},{"id":10998,"n":"Lesser Astral Essence","q":25,"s":"ah"},{"id":6371,"n":"Fire Oil","q":5,"s":"ah"},{"id":11083,"n":"Soul Dust","q":15,"s":"ah"},{"id":11082,"n":"Greater Astral Essence","q":5,"s":"ah"},{"id":6338,"n":"Silver Rod","q":1,"s":"ah","note":"For Runed Silver Rod (skill 100)"},{"id":1210,"n":"Shadowgem","q":1,"s":"ah","note":"For Runed Silver Rod"},{"id":10939,"n":"Greater Magic Essence","q":3,"s":"ah","note":"For Runed Silver Rod"}]},{"id":"150-225","tier":"Expert","range":"150–225","mats":[{"id":11082,"n":"Greater Astral Essence","q":7,"s":"ah","note":"5 enchants + 2 Runed Golden Rod"},{"id":11134,"n":"Lesser Mystic Essence","q":40,"s":"ah"},{"id":11083,"n":"Soul Dust","q":7,"s":"ah","note":"5 enchants + 2 Runed Golden Rod"},{"id":11137,"n":"Vision Dust","q":12,"s":"ah","note":"10 enchants + 2 Runed Truesilver Rod"},{"id":11174,"n":"Lesser Nether Essence","q":15,"s":"ah"},{"id":11128,"n":"Golden Rod","q":1,"s":"ah","note":"For Runed Golden Rod (skill 150)"},{"id":5500,"n":"Iridescent Pearl","q":1,"s":"ah","note":"For Runed Golden Rod"},{"id":11144,"n":"Truesilver Rod","q":1,"s":"ah","note":"For Runed Truesilver Rod (skill 200)"},{"id":7971,"n":"Black Pearl","q":1,"s":"ah","note":"For Runed Truesilver Rod"},{"id":11135,"n":"Greater Mystic Essence","q":2,"s":"ah","note":"For Runed Truesilver Rod"}]},{"id":"225-300","tier":"Artisan","range":"225–300","mats":[{"id":11174,"n":"Lesser Nether Essence","q":5,"s":"ah"},{"id":11175,"n":"Greater Nether Essence","q":65,"s":"ah","note":"Includes yellow crafts 270–300"},{"id":11178,"n":"Large Radiant Shard","q":20,"s":"ah","note":"Includes yellow crafts 295–300"},{"id":8153,"n":"Wildvine","q":5,"s":"ah"}]}]},{"id":"tailoring","name":"Tailoring","notes":"Armor recipes turn yellow 25 skill points earlier than Classic Era (median -25). Bolts are expanded into raw cloth counts below.","brackets":[{"id":"1-75","tier":"Apprentice","range":"1–75","mats":[{"id":2589,"n":"Linen Cloth","q":98,"s":"ah","note":"49 Bolts of Linen Cloth"},{"id":2592,"n":"Wool Cloth","q":105,"s":"ah","note":"35 Bolts of Woolen Cloth"},{"id":2320,"n":"Coarse Thread","q":49,"s":"vendor","v":10,"note":"Tailoring Supplies vendor"},{"id":2321,"n":"Fine Thread","q":25,"s":"vendor","v":100,"note":"Tailoring Supplies vendor"},{"id":2324,"n":"Bleach","q":9,"s":"vendor","v":25,"note":"Tailoring Supplies vendor"}]},{"id":"75-150","tier":"Journeyman","range":"75–150","mats":[{"id":2592,"n":"Wool Cloth","q":120,"s":"ah","note":"40 Bolts of Woolen Cloth"},{"id":4306,"n":"Silk Cloth","q":320,"s":"ah","note":"80 Bolts of Silk Cloth"},{"id":3182,"n":"Spider's Silk","q":10,"s":"ah"},{"id":4338,"n":"Mageweave Cloth","q":25,"s":"ah","note":"5 Bolts of Mageweave"},{"id":2321,"n":"Fine Thread","q":70,"s":"vendor","v":100,"note":"Tailoring Supplies vendor"},{"id":4291,"n":"Silken Thread","q":5,"s":"vendor","v":500,"note":"Tailoring Supplies vendor"},{"id":4340,"n":"Gray Dye","q":10,"s":"vendor","v":350,"note":"Tailoring Supplies vendor"},{"id":6260,"n":"Blue Dye","q":10,"s":"vendor","v":50,"note":"Tailoring Supplies vendor"},{"id":2604,"n":"Red Dye","q":10,"s":"vendor","v":50,"note":"Tailoring Supplies vendor"},{"id":2324,"n":"Bleach","q":10,"s":"vendor","v":25,"note":"Tailoring Supplies vendor"}]},{"id":"150-225","tier":"Expert","range":"150–225","mats":[{"id":4306,"n":"Silk Cloth","q":460,"s":"ah","note":"115 Bolts of Silk Cloth"},{"id":4338,"n":"Mageweave Cloth","q":350,"s":"ah","note":"70 Bolts of Mageweave"},{"id":14047,"n":"Runecloth","q":225,"s":"ah","note":"45 Bolts of Runecloth"},{"id":4291,"n":"Silken Thread","q":50,"s":"vendor","v":500,"note":"Tailoring Supplies vendor"},{"id":8343,"n":"Heavy Silken Thread","q":50,"s":"vendor","v":2000,"note":"Tailoring Supplies vendor"},{"id":14341,"n":"Rune Thread","q":15,"s":"vendor","v":5000,"note":"Tailoring Supplies vendor"},{"id":2604,"n":"Red Dye","q":20,"s":"vendor","v":50,"note":"Tailoring Supplies vendor"},{"id":6261,"n":"Orange Dye","q":5,"s":"vendor","v":1000,"note":"Tailoring Supplies vendor"}]},{"id":"225-300","tier":"Artisan","range":"225–300","mats":[{"id":14047,"n":"Runecloth","q":1550,"s":"ah","note":"310 Bolts of Runecloth"},{"id":14227,"n":"Ironweb Spider Silk","q":45,"s":"ah"},{"id":14343,"n":"Small Brilliant Shard","q":5,"s":"ah","note":"For Swarmtender's Gloves (285–290)"},{"id":7080,"n":"Essence of Water","q":15,"s":"ah","note":"For Swarmtender's Gloves (285–290)"},{"id":9210,"n":"Ghost Dye","q":15,"s":"ah","note":"For Ghostweave Hood (295–300)"},{"id":14341,"n":"Rune Thread","q":100,"s":"vendor","v":5000,"note":"Tailoring Supplies vendor"}]}]},{"id":"leatherworking","name":"Leatherworking","notes":"Armor recipes turn yellow 25 skill points earlier than Classic Era (median -25). Cured hides and intermediate belts are expanded into base materials below.","brackets":[{"id":"1-75","tier":"Apprentice","range":"1–75","mats":[{"id":2318,"n":"Light Leather","q":69,"s":"ah"},{"id":783,"n":"Light Hide","q":30,"s":"ah","note":"For Cured Light Hide"},{"id":4289,"n":"Salt","q":30,"s":"vendor","v":50,"note":"Leatherworking Supplies vendor"},{"id":2320,"n":"Coarse Thread","q":10,"s":"vendor","v":10,"note":"Leatherworking Supplies vendor"}]},{"id":"75-150","tier":"Journeyman","range":"75–150","mats":[{"id":2318,"n":"Light Leather","q":120,"s":"ah","note":"For 20 Fine Leather Belts used in Dark Leather Belt"},{"id":4232,"n":"Medium Hide","q":30,"s":"ah","note":"For Cured Medium Hide"},{"id":4235,"n":"Heavy Hide","q":10,"s":"ah","note":"For Cured Heavy Hide"},{"id":4234,"n":"Heavy Leather","q":75,"s":"ah"},{"id":2320,"n":"Coarse Thread","q":40,"s":"vendor","v":10,"note":"For 20 Fine Leather Belts"},{"id":4289,"n":"Salt","q":60,"s":"vendor","v":50,"note":"30 Medium + 30 Heavy Cured Hide"},{"id":2321,"n":"Fine Thread","q":55,"s":"vendor","v":100,"note":"Leatherworking Supplies vendor"},{"id":4340,"n":"Gray Dye","q":20,"s":"vendor","v":350,"note":"Leatherworking Supplies vendor"},{"id":2605,"n":"Green Dye","q":5,"s":"vendor","v":100,"note":"Leatherworking Supplies vendor"},{"id":7071,"n":"Iron Buckle","q":5,"s":"vendor","v":400,"note":"Leatherworking Supplies vendor"}]},{"id":"150-225","tier":"Expert","range":"150–225","mats":[{"id":4235,"n":"Heavy Hide","q":35,"s":"ah","note":"For 35 Cured Heavy Hide"},{"id":4234,"n":"Heavy Leather","q":125,"s":"ah"},{"id":4304,"n":"Thick Leather","q":305,"s":"ah"},{"id":4289,"n":"Salt","q":105,"s":"vendor","v":50,"note":"For 35 Cured Heavy Hide"},{"id":2321,"n":"Fine Thread","q":15,"s":"vendor","v":100,"note":"Leatherworking Supplies vendor"},{"id":4291,"n":"Silken Thread","q":65,"s":"vendor","v":500,"note":"Leatherworking Supplies vendor"},{"id":8343,"n":"Heavy Silken Thread","q":10,"s":"vendor","v":2000,"note":"Leatherworking Supplies vendor"},{"id":2605,"n":"Green Dye","q":15,"s":"vendor","v":100,"note":"Leatherworking Supplies vendor"},{"id":7071,"n":"Iron Buckle","q":5,"s":"vendor","v":400,"note":"Leatherworking Supplies vendor"}]},{"id":"225-300","tier":"Artisan","range":"225–300","mats":[{"id":8171,"n":"Rugged Hide","q":30,"s":"ah","note":"For 30 Cured Rugged Hide"},{"id":15409,"n":"Refined Deeprock Salt","q":30,"s":"ah","note":"For 30 Cured Rugged Hide"},{"id":8170,"n":"Rugged Leather","q":390,"s":"ah"},{"id":15422,"n":"Frostsaber Leather","q":90,"s":"ah"},{"id":15408,"n":"Heavy Scorpid Scale","q":240,"s":"ah"},{"id":12810,"n":"Enchanted Leather","q":40,"s":"ah","note":"For Timbermaw Brawlers (295–300)"},{"id":12804,"n":"Powerful Mojo","q":30,"s":"ah","note":"For Timbermaw Brawlers (295–300)"},{"id":12803,"n":"Living Essence","q":30,"s":"ah","note":"For Timbermaw Brawlers (295–300)"},{"id":14227,"n":"Ironweb Spider Silk","q":10,"s":"ah","note":"For Timbermaw Brawlers (295–300)"},{"id":2325,"n":"Black Dye","q":15,"s":"vendor","v":1000,"note":"Leatherworking Supplies vendor"},{"id":14341,"n":"Rune Thread","q":50,"s":"vendor","v":5000,"note":"Leatherworking Supplies vendor"}]}]}]
+{
+  "version": "1.1",
+  "gameVersion": "WoW Forever (client build 1.60.1.70938)",
+  "sources": [
+    "https://foreverstatus.com/professions/enchanting/",
+    "https://foreverstatus.com/professions/tailoring/",
+    "https://foreverstatus.com/professions/leatherworking/",
+    "https://foreverstatus.com/professions/alchemy/",
+    "https://foreverstatus.com/professions/blacksmithing/",
+    "https://www.wow-professions.com/forever/",
+    "https://www.wow-professions.com/classic/"
+  ],
+  "snapshotAsOfUtc": "2026-12-20T10:02:34Z",
+  "snapshotHouse": {
+    "houseKey": 18,
+    "label": "EU · PvP · Alliance (#110)",
+    "slug": "eu-110"
+  },
+  "professions": [
+    {
+      "id": "enchanting",
+      "name": "Enchanting",
+      "foreverNotes": "Opens with Dust to Motes (1 Strange Dust → 3 Mote of Magic); Runed Copper Rod uses 1 Mote of Magic instead of Strange Dust. Runed Truesilver Rod is enough to reach 300 (Arcanite Rod is only needed for 290+ endgame formulas).",
+      "brackets": [
+        {
+          "id": "1-75",
+          "tier": "Apprentice",
+          "range": "1–75",
+          "recipesSummary": "Dust to Motes, Runed Copper Rod, Lesser Magic Wand, Chest - Inferior Stamina, Chest - Minor Absorption",
+          "materials": [
+            {
+              "itemId": 10940,
+              "name": "Strange Dust",
+              "quantity": 34,
+              "source": "ah",
+              "note": "9 Dust to Motes + 25 Inferior Stamina"
+            },
+            {
+              "itemId": 10938,
+              "name": "Lesser Magic Essence",
+              "quantity": 41,
+              "source": "ah",
+              "note": "1 Runed Copper Rod + 5 Wand + 35 Minor Absorption"
+            },
+            {
+              "itemId": 6217,
+              "name": "Copper Rod",
+              "quantity": 1,
+              "source": "vendor",
+              "vendorPriceCopper": 124,
+              "note": "Enchanting Supplies vendor"
+            },
+            {
+              "itemId": 4470,
+              "name": "Simple Wood",
+              "quantity": 5,
+              "source": "vendor",
+              "vendorPriceCopper": 38,
+              "note": "Enchanting Supplies vendor"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 11287,
+              "name": "Lesser Magic Wand",
+              "quantity": 5,
+              "vendorSellCopper": 110,
+              "note": "Only physical sellable craft; Dust to Motes & Runed Copper Rod are kept; enchants produce no item"
+            }
+          ]
+        },
+        {
+          "id": "75-150",
+          "tier": "Journeyman",
+          "range": "75–150",
+          "recipesSummary": "Minor Absorption, Cloak - Minor Protection, Runed Silver Rod, 2H - Minor Impact, Shield - Minor Stamina, Cloak - Lesser Fire Res, Bracer - Lesser Stamina, Chest - Intellect",
+          "materials": [
+            {
+              "itemId": 10938,
+              "name": "Lesser Magic Essence",
+              "quantity": 15,
+              "source": "ah"
+            },
+            {
+              "itemId": 10940,
+              "name": "Strange Dust",
+              "quantity": 51,
+              "source": "ah",
+              "note": "45 enchants + 6 Runed Silver Rod"
+            },
+            {
+              "itemId": 10978,
+              "name": "Small Glimmering Shard",
+              "quantity": 5,
+              "source": "ah"
+            },
+            {
+              "itemId": 10998,
+              "name": "Lesser Astral Essence",
+              "quantity": 25,
+              "source": "ah"
+            },
+            {
+              "itemId": 6371,
+              "name": "Fire Oil",
+              "quantity": 5,
+              "source": "ah"
+            },
+            {
+              "itemId": 11083,
+              "name": "Soul Dust",
+              "quantity": 15,
+              "source": "ah"
+            },
+            {
+              "itemId": 11082,
+              "name": "Greater Astral Essence",
+              "quantity": 5,
+              "source": "ah"
+            },
+            {
+              "itemId": 6338,
+              "name": "Silver Rod",
+              "quantity": 1,
+              "source": "ah",
+              "note": "For Runed Silver Rod (skill 100)"
+            },
+            {
+              "itemId": 1210,
+              "name": "Shadowgem",
+              "quantity": 1,
+              "source": "ah",
+              "note": "For Runed Silver Rod"
+            },
+            {
+              "itemId": 10939,
+              "name": "Greater Magic Essence",
+              "quantity": 3,
+              "source": "ah",
+              "note": "For Runed Silver Rod"
+            }
+          ],
+          "outputs": []
+        },
+        {
+          "id": "150-225",
+          "tier": "Expert",
+          "range": "150–225",
+          "recipesSummary": "Runed Golden Rod, Bracer - Lesser Intellect, Shield - Lesser Stamina, Boots - Lesser Agility, Bracer - Spirit, Bracer - Strength, Chest - Greater Intellect, Runed Truesilver Rod, Cloak - Greater Defense, Bracer - Intellect",
+          "materials": [
+            {
+              "itemId": 11082,
+              "name": "Greater Astral Essence",
+              "quantity": 7,
+              "source": "ah",
+              "note": "5 enchants + 2 Runed Golden Rod"
+            },
+            {
+              "itemId": 11134,
+              "name": "Lesser Mystic Essence",
+              "quantity": 40,
+              "source": "ah"
+            },
+            {
+              "itemId": 11083,
+              "name": "Soul Dust",
+              "quantity": 7,
+              "source": "ah",
+              "note": "5 enchants + 2 Runed Golden Rod"
+            },
+            {
+              "itemId": 11137,
+              "name": "Vision Dust",
+              "quantity": 12,
+              "source": "ah",
+              "note": "10 enchants + 2 Runed Truesilver Rod"
+            },
+            {
+              "itemId": 11174,
+              "name": "Lesser Nether Essence",
+              "quantity": 15,
+              "source": "ah"
+            },
+            {
+              "itemId": 11128,
+              "name": "Golden Rod",
+              "quantity": 1,
+              "source": "ah",
+              "note": "For Runed Golden Rod (skill 150)"
+            },
+            {
+              "itemId": 5500,
+              "name": "Iridescent Pearl",
+              "quantity": 1,
+              "source": "ah",
+              "note": "For Runed Golden Rod"
+            },
+            {
+              "itemId": 11144,
+              "name": "Truesilver Rod",
+              "quantity": 1,
+              "source": "ah",
+              "note": "For Runed Truesilver Rod (skill 200)"
+            },
+            {
+              "itemId": 7971,
+              "name": "Black Pearl",
+              "quantity": 1,
+              "source": "ah",
+              "note": "For Runed Truesilver Rod"
+            },
+            {
+              "itemId": 11135,
+              "name": "Greater Mystic Essence",
+              "quantity": 2,
+              "source": "ah",
+              "note": "For Runed Truesilver Rod"
+            }
+          ],
+          "outputs": []
+        },
+        {
+          "id": "225-300",
+          "tier": "Artisan",
+          "range": "225–300",
+          "recipesSummary": "Bracer - Intellect, Chest - Superior Intellect, Boots - Agility, Weapon - Greater Striking, Gloves - Minor Haste (yellow crafts 270–300; buffer +20% recommended)",
+          "materials": [
+            {
+              "itemId": 11174,
+              "name": "Lesser Nether Essence",
+              "quantity": 5,
+              "source": "ah"
+            },
+            {
+              "itemId": 11175,
+              "name": "Greater Nether Essence",
+              "quantity": 65,
+              "source": "ah",
+              "note": "Includes yellow crafts 270–300"
+            },
+            {
+              "itemId": 11178,
+              "name": "Large Radiant Shard",
+              "quantity": 20,
+              "source": "ah",
+              "note": "Includes yellow crafts 295–300"
+            },
+            {
+              "itemId": 8153,
+              "name": "Wildvine",
+              "quantity": 5,
+              "source": "ah"
+            }
+          ],
+          "outputs": []
+        }
+      ]
+    },
+    {
+      "id": "tailoring",
+      "name": "Tailoring",
+      "foreverNotes": "Armor recipes turn yellow 25 skill points earlier than Classic Era (median -25). Bolts are expanded into raw cloth counts below.",
+      "brackets": [
+        {
+          "id": "1-75",
+          "tier": "Apprentice",
+          "range": "1–75",
+          "recipesSummary": "White Linen Shirt, Brown Linen Vest, Linen Belt, Woolen Bag, Woolen Cape",
+          "materials": [
+            {
+              "itemId": 2589,
+              "name": "Linen Cloth",
+              "quantity": 98,
+              "source": "ah",
+              "note": "49 Bolts of Linen Cloth"
+            },
+            {
+              "itemId": 2592,
+              "name": "Wool Cloth",
+              "quantity": 105,
+              "source": "ah",
+              "note": "35 Bolts of Woolen Cloth"
+            },
+            {
+              "itemId": 2320,
+              "name": "Coarse Thread",
+              "quantity": 49,
+              "source": "vendor",
+              "vendorPriceCopper": 10,
+              "note": "Tailoring Supplies vendor"
+            },
+            {
+              "itemId": 2321,
+              "name": "Fine Thread",
+              "quantity": 25,
+              "source": "vendor",
+              "vendorPriceCopper": 100,
+              "note": "Tailoring Supplies vendor"
+            },
+            {
+              "itemId": 2324,
+              "name": "Bleach",
+              "quantity": 9,
+              "source": "vendor",
+              "vendorPriceCopper": 25,
+              "note": "Tailoring Supplies vendor"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 2576,
+              "name": "White Linen Shirt",
+              "quantity": 9,
+              "vendorSellCopper": 75
+            },
+            {
+              "itemId": 2568,
+              "name": "Brown Linen Vest",
+              "quantity": 15,
+              "vendorSellCopper": 31
+            },
+            {
+              "itemId": 7026,
+              "name": "Linen Belt",
+              "quantity": 10,
+              "vendorSellCopper": 22
+            },
+            {
+              "itemId": 4240,
+              "name": "Woolen Bag",
+              "quantity": 10,
+              "vendorSellCopper": 300
+            },
+            {
+              "itemId": 2584,
+              "name": "Woolen Cape",
+              "quantity": 5,
+              "vendorSellCopper": 142
+            }
+          ]
+        },
+        {
+          "id": "75-150",
+          "tier": "Journeyman",
+          "range": "75–150",
+          "recipesSummary": "Woolen Cape, Gray Woolen Shirt, Bolt of Silk Cloth, Lesser Wizard's Robe, Azure Silk Hood, Silk Headband, Formal White Shirt, Bolt of Mageweave, Red Swashbuckler's Shirt",
+          "materials": [
+            {
+              "itemId": 2592,
+              "name": "Wool Cloth",
+              "quantity": 120,
+              "source": "ah",
+              "note": "40 Bolts of Woolen Cloth"
+            },
+            {
+              "itemId": 4306,
+              "name": "Silk Cloth",
+              "quantity": 320,
+              "source": "ah",
+              "note": "80 Bolts of Silk Cloth"
+            },
+            {
+              "itemId": 3182,
+              "name": "Spider's Silk",
+              "quantity": 10,
+              "source": "ah"
+            },
+            {
+              "itemId": 4338,
+              "name": "Mageweave Cloth",
+              "quantity": 25,
+              "source": "ah",
+              "note": "5 Bolts of Mageweave"
+            },
+            {
+              "itemId": 2321,
+              "name": "Fine Thread",
+              "quantity": 70,
+              "source": "vendor",
+              "vendorPriceCopper": 100,
+              "note": "Tailoring Supplies vendor"
+            },
+            {
+              "itemId": 4291,
+              "name": "Silken Thread",
+              "quantity": 5,
+              "source": "vendor",
+              "vendorPriceCopper": 500,
+              "note": "Tailoring Supplies vendor"
+            },
+            {
+              "itemId": 4340,
+              "name": "Gray Dye",
+              "quantity": 10,
+              "source": "vendor",
+              "vendorPriceCopper": 350,
+              "note": "Tailoring Supplies vendor"
+            },
+            {
+              "itemId": 6260,
+              "name": "Blue Dye",
+              "quantity": 10,
+              "source": "vendor",
+              "vendorPriceCopper": 50,
+              "note": "Tailoring Supplies vendor"
+            },
+            {
+              "itemId": 2604,
+              "name": "Red Dye",
+              "quantity": 10,
+              "source": "vendor",
+              "vendorPriceCopper": 50,
+              "note": "Tailoring Supplies vendor"
+            },
+            {
+              "itemId": 2324,
+              "name": "Bleach",
+              "quantity": 10,
+              "source": "vendor",
+              "vendorPriceCopper": 25,
+              "note": "Tailoring Supplies vendor"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 2584,
+              "name": "Woolen Cape",
+              "quantity": 10,
+              "vendorSellCopper": 142
+            },
+            {
+              "itemId": 2587,
+              "name": "Gray Woolen Shirt",
+              "quantity": 10,
+              "vendorSellCopper": 200
+            },
+            {
+              "itemId": 5766,
+              "name": "Lesser Wizard's Robe",
+              "quantity": 5,
+              "vendorSellCopper": 1338
+            },
+            {
+              "itemId": 7048,
+              "name": "Azure Silk Hood",
+              "quantity": 5,
+              "vendorSellCopper": 745
+            },
+            {
+              "itemId": 7050,
+              "name": "Silk Headband",
+              "quantity": 10,
+              "vendorSellCopper": 999
+            },
+            {
+              "itemId": 4334,
+              "name": "Formal White Shirt",
+              "quantity": 5,
+              "vendorSellCopper": 550
+            },
+            {
+              "itemId": 6796,
+              "name": "Red Swashbuckler's Shirt",
+              "quantity": 5,
+              "vendorSellCopper": 750
+            }
+          ]
+        },
+        {
+          "id": "150-225",
+          "tier": "Expert",
+          "range": "150–225",
+          "recipesSummary": "Green Silken Shoulders, Crimson Silk Pantaloons, Black Mageweave Robe/Gloves/Headband, Orange Mageweave Shirt, Bolt of Runecloth, Runecloth Belt",
+          "materials": [
+            {
+              "itemId": 4306,
+              "name": "Silk Cloth",
+              "quantity": 460,
+              "source": "ah",
+              "note": "115 Bolts of Silk Cloth"
+            },
+            {
+              "itemId": 4338,
+              "name": "Mageweave Cloth",
+              "quantity": 350,
+              "source": "ah",
+              "note": "70 Bolts of Mageweave"
+            },
+            {
+              "itemId": 14047,
+              "name": "Runecloth",
+              "quantity": 225,
+              "source": "ah",
+              "note": "45 Bolts of Runecloth"
+            },
+            {
+              "itemId": 4291,
+              "name": "Silken Thread",
+              "quantity": 50,
+              "source": "vendor",
+              "vendorPriceCopper": 500,
+              "note": "Tailoring Supplies vendor"
+            },
+            {
+              "itemId": 8343,
+              "name": "Heavy Silken Thread",
+              "quantity": 50,
+              "source": "vendor",
+              "vendorPriceCopper": 2000,
+              "note": "Tailoring Supplies vendor"
+            },
+            {
+              "itemId": 14341,
+              "name": "Rune Thread",
+              "quantity": 15,
+              "source": "vendor",
+              "vendorPriceCopper": 5000,
+              "note": "Tailoring Supplies vendor"
+            },
+            {
+              "itemId": 2604,
+              "name": "Red Dye",
+              "quantity": 20,
+              "source": "vendor",
+              "vendorPriceCopper": 50,
+              "note": "Tailoring Supplies vendor"
+            },
+            {
+              "itemId": 6261,
+              "name": "Orange Dye",
+              "quantity": 5,
+              "source": "vendor",
+              "vendorPriceCopper": 1000,
+              "note": "Tailoring Supplies vendor"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 7057,
+              "name": "Green Silken Shoulders",
+              "quantity": 10,
+              "vendorSellCopper": 2323
+            },
+            {
+              "itemId": 7062,
+              "name": "Crimson Silk Pantaloons",
+              "quantity": 10,
+              "vendorSellCopper": 2430
+            },
+            {
+              "itemId": 10001,
+              "name": "Black Mageweave Robe",
+              "quantity": 10,
+              "vendorSellCopper": 5257
+            },
+            {
+              "itemId": 10003,
+              "name": "Black Mageweave Gloves",
+              "quantity": 10,
+              "vendorSellCopper": 2859
+            },
+            {
+              "itemId": 10024,
+              "name": "Black Mageweave Headband",
+              "quantity": 5,
+              "vendorSellCopper": 5421
+            },
+            {
+              "itemId": 10056,
+              "name": "Orange Mageweave Shirt",
+              "quantity": 5,
+              "vendorSellCopper": 1500
+            },
+            {
+              "itemId": 13856,
+              "name": "Runecloth Belt",
+              "quantity": 15,
+              "vendorSellCopper": 5112
+            }
+          ]
+        },
+        {
+          "id": "225-300",
+          "tier": "Artisan",
+          "range": "225–300",
+          "recipesSummary": "Runecloth Belt, Runecloth Cuffs, Runecloth Cloak, Swarmtender's Gloves, Ghostweave Hood (yellow crafts included)",
+          "materials": [
+            {
+              "itemId": 14047,
+              "name": "Runecloth",
+              "quantity": 1550,
+              "source": "ah",
+              "note": "310 Bolts of Runecloth"
+            },
+            {
+              "itemId": 14227,
+              "name": "Ironweb Spider Silk",
+              "quantity": 45,
+              "source": "ah"
+            },
+            {
+              "itemId": 14343,
+              "name": "Small Brilliant Shard",
+              "quantity": 5,
+              "source": "ah",
+              "note": "For Swarmtender's Gloves (285–290)"
+            },
+            {
+              "itemId": 7080,
+              "name": "Essence of Water",
+              "quantity": 15,
+              "source": "ah",
+              "note": "For Swarmtender's Gloves (285–290)"
+            },
+            {
+              "itemId": 9210,
+              "name": "Ghost Dye",
+              "quantity": 15,
+              "source": "ah",
+              "note": "For Ghostweave Hood (295–300)"
+            },
+            {
+              "itemId": 14341,
+              "name": "Rune Thread",
+              "quantity": 100,
+              "source": "vendor",
+              "vendorPriceCopper": 5000,
+              "note": "Tailoring Supplies vendor"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 13856,
+              "name": "Runecloth Belt",
+              "quantity": 15,
+              "vendorSellCopper": 5112
+            },
+            {
+              "itemId": 254123,
+              "name": "Runecloth Cuffs",
+              "quantity": 20,
+              "vendorSellCopper": 7688
+            },
+            {
+              "itemId": 13860,
+              "name": "Runecloth Cloak",
+              "quantity": 35,
+              "vendorSellCopper": 8741
+            },
+            {
+              "itemId": 275607,
+              "name": "Swarmtender's Gloves",
+              "quantity": 5,
+              "vendorSellCopper": 9117
+            },
+            {
+              "itemId": 254135,
+              "name": "Ghostweave Hood",
+              "quantity": 5,
+              "vendorSellCopper": 13637
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leatherworking",
+      "name": "Leatherworking",
+      "foreverNotes": "Armor recipes turn yellow 25 skill points earlier than Classic Era (median -25). Cured hides and intermediate belts are expanded into base materials below.",
+      "brackets": [
+        {
+          "id": "1-75",
+          "tier": "Apprentice",
+          "range": "1–75",
+          "recipesSummary": "Light Armor Kit, Cured Light Hide, Fine Leather Belt",
+          "materials": [
+            {
+              "itemId": 2318,
+              "name": "Light Leather",
+              "quantity": 69,
+              "source": "ah"
+            },
+            {
+              "itemId": 783,
+              "name": "Light Hide",
+              "quantity": 30,
+              "source": "ah",
+              "note": "For Cured Light Hide"
+            },
+            {
+              "itemId": 4289,
+              "name": "Salt",
+              "quantity": 30,
+              "source": "vendor",
+              "vendorPriceCopper": 50,
+              "note": "Leatherworking Supplies vendor"
+            },
+            {
+              "itemId": 2320,
+              "name": "Coarse Thread",
+              "quantity": 10,
+              "source": "vendor",
+              "vendorPriceCopper": 10,
+              "note": "Leatherworking Supplies vendor"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 2304,
+              "name": "Light Armor Kit",
+              "quantity": 34,
+              "vendorSellCopper": 15
+            },
+            {
+              "itemId": 4231,
+              "name": "Cured Light Hide",
+              "quantity": 30,
+              "vendorSellCopper": 110,
+              "note": "Not consumed in 75–150"
+            },
+            {
+              "itemId": 4246,
+              "name": "Fine Leather Belt",
+              "quantity": 5,
+              "vendorSellCopper": 125
+            }
+          ]
+        },
+        {
+          "id": "75-150",
+          "tier": "Journeyman",
+          "range": "75–150",
+          "recipesSummary": "Cured Medium Hide, Dark Leather Belt, Cured Heavy Hide, Heavy Armor Kit, Green Leather Belt",
+          "materials": [
+            {
+              "itemId": 2318,
+              "name": "Light Leather",
+              "quantity": 120,
+              "source": "ah",
+              "note": "For 20 Fine Leather Belts used in Dark Leather Belt"
+            },
+            {
+              "itemId": 4232,
+              "name": "Medium Hide",
+              "quantity": 30,
+              "source": "ah",
+              "note": "For Cured Medium Hide"
+            },
+            {
+              "itemId": 4235,
+              "name": "Heavy Hide",
+              "quantity": 10,
+              "source": "ah",
+              "note": "For Cured Heavy Hide"
+            },
+            {
+              "itemId": 4234,
+              "name": "Heavy Leather",
+              "quantity": 75,
+              "source": "ah"
+            },
+            {
+              "itemId": 2320,
+              "name": "Coarse Thread",
+              "quantity": 40,
+              "source": "vendor",
+              "vendorPriceCopper": 10,
+              "note": "For 20 Fine Leather Belts"
+            },
+            {
+              "itemId": 4289,
+              "name": "Salt",
+              "quantity": 60,
+              "source": "vendor",
+              "vendorPriceCopper": 50,
+              "note": "30 Medium + 30 Heavy Cured Hide"
+            },
+            {
+              "itemId": 2321,
+              "name": "Fine Thread",
+              "quantity": 55,
+              "source": "vendor",
+              "vendorPriceCopper": 100,
+              "note": "Leatherworking Supplies vendor"
+            },
+            {
+              "itemId": 4340,
+              "name": "Gray Dye",
+              "quantity": 20,
+              "source": "vendor",
+              "vendorPriceCopper": 350,
+              "note": "Leatherworking Supplies vendor"
+            },
+            {
+              "itemId": 2605,
+              "name": "Green Dye",
+              "quantity": 5,
+              "source": "vendor",
+              "vendorPriceCopper": 100,
+              "note": "Leatherworking Supplies vendor"
+            },
+            {
+              "itemId": 7071,
+              "name": "Iron Buckle",
+              "quantity": 5,
+              "source": "vendor",
+              "vendorPriceCopper": 400,
+              "note": "Leatherworking Supplies vendor"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 4249,
+              "name": "Dark Leather Belt",
+              "quantity": 20,
+              "vendorSellCopper": 703
+            },
+            {
+              "itemId": 4265,
+              "name": "Heavy Armor Kit",
+              "quantity": 15,
+              "vendorSellCopper": 650
+            },
+            {
+              "itemId": 4257,
+              "name": "Green Leather Belt",
+              "quantity": 5,
+              "vendorSellCopper": 1311
+            }
+          ]
+        },
+        {
+          "id": "150-225",
+          "tier": "Expert",
+          "range": "150–225",
+          "recipesSummary": "Green Leather Belt, Green Leather Bracers, Guardian Gloves, Thick Armor Kit, Nightscape Headband, Nightscape Boots",
+          "materials": [
+            {
+              "itemId": 4235,
+              "name": "Heavy Hide",
+              "quantity": 35,
+              "source": "ah",
+              "note": "For 35 Cured Heavy Hide"
+            },
+            {
+              "itemId": 4234,
+              "name": "Heavy Leather",
+              "quantity": 125,
+              "source": "ah"
+            },
+            {
+              "itemId": 4304,
+              "name": "Thick Leather",
+              "quantity": 305,
+              "source": "ah"
+            },
+            {
+              "itemId": 4289,
+              "name": "Salt",
+              "quantity": 105,
+              "source": "vendor",
+              "vendorPriceCopper": 50,
+              "note": "For 35 Cured Heavy Hide"
+            },
+            {
+              "itemId": 2321,
+              "name": "Fine Thread",
+              "quantity": 15,
+              "source": "vendor",
+              "vendorPriceCopper": 100,
+              "note": "Leatherworking Supplies vendor"
+            },
+            {
+              "itemId": 4291,
+              "name": "Silken Thread",
+              "quantity": 65,
+              "source": "vendor",
+              "vendorPriceCopper": 500,
+              "note": "Leatherworking Supplies vendor"
+            },
+            {
+              "itemId": 8343,
+              "name": "Heavy Silken Thread",
+              "quantity": 10,
+              "source": "vendor",
+              "vendorPriceCopper": 2000,
+              "note": "Leatherworking Supplies vendor"
+            },
+            {
+              "itemId": 2605,
+              "name": "Green Dye",
+              "quantity": 15,
+              "source": "vendor",
+              "vendorPriceCopper": 100,
+              "note": "Leatherworking Supplies vendor"
+            },
+            {
+              "itemId": 7071,
+              "name": "Iron Buckle",
+              "quantity": 5,
+              "source": "vendor",
+              "vendorPriceCopper": 400,
+              "note": "Leatherworking Supplies vendor"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 4257,
+              "name": "Green Leather Belt",
+              "quantity": 5,
+              "vendorSellCopper": 1311
+            },
+            {
+              "itemId": 4259,
+              "name": "Green Leather Bracers",
+              "quantity": 10,
+              "vendorSellCopper": 1934
+            },
+            {
+              "itemId": 5966,
+              "name": "Guardian Gloves",
+              "quantity": 10,
+              "vendorSellCopper": 1374
+            },
+            {
+              "itemId": 8173,
+              "name": "Thick Armor Kit",
+              "quantity": 15,
+              "vendorSellCopper": 1000
+            },
+            {
+              "itemId": 8176,
+              "name": "Nightscape Headband",
+              "quantity": 15,
+              "vendorSellCopper": 2922
+            },
+            {
+              "itemId": 8197,
+              "name": "Nightscape Boots",
+              "quantity": 5,
+              "vendorSellCopper": 7158
+            }
+          ]
+        },
+        {
+          "id": "225-300",
+          "tier": "Artisan",
+          "range": "225–300",
+          "recipesSummary": "Cured Rugged Hide, Rugged Armor Kit, Wicked Leather Gauntlets, Frostsaber Boots, Heavy Scorpid Helm, Timbermaw Brawlers",
+          "materials": [
+            {
+              "itemId": 8171,
+              "name": "Rugged Hide",
+              "quantity": 30,
+              "source": "ah",
+              "note": "For 30 Cured Rugged Hide"
+            },
+            {
+              "itemId": 15409,
+              "name": "Refined Deeprock Salt",
+              "quantity": 30,
+              "source": "ah",
+              "note": "For 30 Cured Rugged Hide"
+            },
+            {
+              "itemId": 8170,
+              "name": "Rugged Leather",
+              "quantity": 390,
+              "source": "ah"
+            },
+            {
+              "itemId": 15422,
+              "name": "Frostsaber Leather",
+              "quantity": 90,
+              "source": "ah"
+            },
+            {
+              "itemId": 15408,
+              "name": "Heavy Scorpid Scale",
+              "quantity": 240,
+              "source": "ah"
+            },
+            {
+              "itemId": 12810,
+              "name": "Enchanted Leather",
+              "quantity": 40,
+              "source": "ah",
+              "note": "For Timbermaw Brawlers (295–300)"
+            },
+            {
+              "itemId": 12804,
+              "name": "Powerful Mojo",
+              "quantity": 30,
+              "source": "ah",
+              "note": "For Timbermaw Brawlers (295–300)"
+            },
+            {
+              "itemId": 12803,
+              "name": "Living Essence",
+              "quantity": 30,
+              "source": "ah",
+              "note": "For Timbermaw Brawlers (295–300)"
+            },
+            {
+              "itemId": 14227,
+              "name": "Ironweb Spider Silk",
+              "quantity": 10,
+              "source": "ah",
+              "note": "For Timbermaw Brawlers (295–300)"
+            },
+            {
+              "itemId": 2325,
+              "name": "Black Dye",
+              "quantity": 15,
+              "source": "vendor",
+              "vendorPriceCopper": 1000,
+              "note": "Leatherworking Supplies vendor"
+            },
+            {
+              "itemId": 14341,
+              "name": "Rune Thread",
+              "quantity": 50,
+              "source": "vendor",
+              "vendorPriceCopper": 5000,
+              "note": "Leatherworking Supplies vendor"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 15564,
+              "name": "Rugged Armor Kit",
+              "quantity": 15,
+              "vendorSellCopper": 1000
+            },
+            {
+              "itemId": 15083,
+              "name": "Wicked Leather Gauntlets",
+              "quantity": 15,
+              "vendorSellCopper": 6872
+            },
+            {
+              "itemId": 15071,
+              "name": "Frostsaber Boots",
+              "quantity": 15,
+              "vendorSellCopper": 11443
+            },
+            {
+              "itemId": 15080,
+              "name": "Heavy Scorpid Helm",
+              "quantity": 15,
+              "vendorSellCopper": 18230
+            },
+            {
+              "itemId": 19049,
+              "name": "Timbermaw Brawlers",
+              "quantity": 5,
+              "vendorSellCopper": 15576
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alchemy",
+      "name": "Alchemy",
+      "foreverNotes": "Minor through Major Healing Potions moved from Alchemy to First Aid in WoW Forever; leveling uses Mana Potions, Elixirs, and Oils instead. Working Overtime Legacy perk reduces yellow/green crafts after 225. Recipe: Elixir of Superior Defense (sold by Kor'geld / Soolie Berryfizz) teaches Elixir of Greater Defense (265–300). Optional: buy Recipe: Philosopher's Stone (225) & Transmute: Arcanite (275) from Alchemist Pestlezugg in Tanaris.",
+      "brackets": [
+        {
+          "id": "1-75",
+          "tier": "Apprentice",
+          "range": "1–75",
+          "recipesSummary": "Elixir of Minor Force, Elixir of Minor Defense, Minor Mana Potion, Elixir of Minor Fortitude",
+          "materials": [
+            {
+              "itemId": 765,
+              "name": "Silverleaf",
+              "quantity": 55,
+              "source": "ah",
+              "note": "10 Elixir of Minor Force + 45 Elixir of Minor Defense"
+            },
+            {
+              "itemId": 2447,
+              "name": "Peacebloom",
+              "quantity": 65,
+              "source": "ah",
+              "note": "45 Elixir of Minor Defense + 15 Minor Mana Potion + 5 Elixir of Minor Fortitude"
+            },
+            {
+              "itemId": 785,
+              "name": "Mageroyal",
+              "quantity": 15,
+              "source": "ah",
+              "note": "15 Minor Mana Potion"
+            },
+            {
+              "itemId": 2449,
+              "name": "Earthroot",
+              "quantity": 10,
+              "source": "ah",
+              "note": "5 Elixir of Minor Fortitude (70–75)"
+            },
+            {
+              "itemId": 3371,
+              "name": "Empty Vial",
+              "quantity": 75,
+              "source": "vendor",
+              "vendorPriceCopper": 4,
+              "note": "Alchemy Supplies vendor (20c per stack of 5)"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 247755,
+              "name": "Elixir of Minor Force",
+              "quantity": 10,
+              "vendorSellCopper": 25
+            },
+            {
+              "itemId": 5997,
+              "name": "Elixir of Minor Defense",
+              "quantity": 45,
+              "vendorSellCopper": 5
+            },
+            {
+              "itemId": 2455,
+              "name": "Minor Mana Potion",
+              "quantity": 15,
+              "vendorSellCopper": 10
+            },
+            {
+              "itemId": 2458,
+              "name": "Elixir of Minor Fortitude",
+              "quantity": 5,
+              "vendorSellCopper": 15
+            }
+          ]
+        },
+        {
+          "id": "75-150",
+          "tier": "Journeyman",
+          "range": "75–150",
+          "recipesSummary": "Elixir of Minor Fortitude, Elixir of Wisdom, Lesser Mana Potion, Fire Oil",
+          "materials": [
+            {
+              "itemId": 2449,
+              "name": "Earthroot",
+              "quantity": 36,
+              "source": "ah",
+              "note": "18 Elixir of Minor Fortitude (75–90)"
+            },
+            {
+              "itemId": 2447,
+              "name": "Peacebloom",
+              "quantity": 18,
+              "source": "ah",
+              "note": "18 Elixir of Minor Fortitude"
+            },
+            {
+              "itemId": 785,
+              "name": "Mageroyal",
+              "quantity": 40,
+              "source": "ah",
+              "note": "30 Elixir of Wisdom + 10 Lesser Mana Potion"
+            },
+            {
+              "itemId": 2450,
+              "name": "Briarthorn",
+              "quantity": 60,
+              "source": "ah",
+              "note": "30 Elixir of Wisdom"
+            },
+            {
+              "itemId": 3820,
+              "name": "Stranglekelp",
+              "quantity": 10,
+              "source": "ah",
+              "note": "10 Lesser Mana Potion"
+            },
+            {
+              "itemId": 6359,
+              "name": "Firefin Snapper",
+              "quantity": 40,
+              "source": "ah",
+              "note": "20 Fire Oil crafts (yields 40 oils; keep 32 for 150–166)"
+            },
+            {
+              "itemId": 3371,
+              "name": "Empty Vial",
+              "quantity": 78,
+              "source": "vendor",
+              "vendorPriceCopper": 4,
+              "note": "Alchemy Supplies vendor"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 2458,
+              "name": "Elixir of Minor Fortitude",
+              "quantity": 18,
+              "vendorSellCopper": 15
+            },
+            {
+              "itemId": 3383,
+              "name": "Elixir of Wisdom",
+              "quantity": 30,
+              "vendorSellCopper": 100
+            },
+            {
+              "itemId": 3385,
+              "name": "Lesser Mana Potion",
+              "quantity": 10,
+              "vendorSellCopper": 30
+            },
+            {
+              "itemId": 6371,
+              "name": "Fire Oil",
+              "quantity": 8,
+              "vendorSellCopper": 12,
+              "note": "40 crafted; 32 consumed in 150–225 Elixir of Fire Power, 8 leftover"
+            }
+          ]
+        },
+        {
+          "id": "150-225",
+          "tier": "Expert",
+          "range": "150–225",
+          "recipesSummary": "Elixir of Fire Power, Mana Potion, Nature Protection Potion (recipe from Pestlezugg / Glyx Brewright)",
+          "materials": [
+            {
+              "itemId": 3356,
+              "name": "Kingsblood",
+              "quantity": 51,
+              "source": "ah",
+              "note": "16 Elixir of Fire Power + 35 Mana Potion"
+            },
+            {
+              "itemId": 3820,
+              "name": "Stranglekelp",
+              "quantity": 71,
+              "source": "ah",
+              "note": "35 Mana Potion + 36 Nature Protection Potion"
+            },
+            {
+              "itemId": 3357,
+              "name": "Liferoot",
+              "quantity": 36,
+              "source": "ah",
+              "note": "36 Nature Protection Potion (195–225)"
+            },
+            {
+              "itemId": 3372,
+              "name": "Leaded Vial",
+              "quantity": 87,
+              "source": "vendor",
+              "vendorPriceCopper": 40,
+              "note": "Alchemy Supplies vendor (2s per stack of 5)"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 6373,
+              "name": "Elixir of Fire Power",
+              "quantity": 16,
+              "vendorSellCopper": 35
+            },
+            {
+              "itemId": 3827,
+              "name": "Mana Potion",
+              "quantity": 35,
+              "vendorSellCopper": 120
+            },
+            {
+              "itemId": 6052,
+              "name": "Nature Protection Potion",
+              "quantity": 36,
+              "vendorSellCopper": 300
+            }
+          ]
+        },
+        {
+          "id": "225-300",
+          "tier": "Artisan",
+          "range": "225–300",
+          "recipesSummary": "Nature Protection Potion, Elixir of Greater Intellect, Elixir of Greater Agility, Stonescale Oil, Elixir of Greater Defense (yellow crafts 280–300)",
+          "materials": [
+            {
+              "itemId": 3357,
+              "name": "Liferoot",
+              "quantity": 31,
+              "source": "ah",
+              "note": "31 Nature Protection Potion (225–235)"
+            },
+            {
+              "itemId": 3820,
+              "name": "Stranglekelp",
+              "quantity": 31,
+              "source": "ah",
+              "note": "31 Nature Protection Potion"
+            },
+            {
+              "itemId": 8839,
+              "name": "Blindweed",
+              "quantity": 5,
+              "source": "ah",
+              "note": "5 Elixir of Greater Intellect"
+            },
+            {
+              "itemId": 3358,
+              "name": "Khadgar's Whisker",
+              "quantity": 5,
+              "source": "ah",
+              "note": "5 Elixir of Greater Intellect"
+            },
+            {
+              "itemId": 8838,
+              "name": "Sungrass",
+              "quantity": 63,
+              "source": "ah",
+              "note": "19 Elixir of Greater Agility + 44 Elixir of Greater Defense"
+            },
+            {
+              "itemId": 3821,
+              "name": "Goldthorn",
+              "quantity": 19,
+              "source": "ah",
+              "note": "19 Elixir of Greater Agility"
+            },
+            {
+              "itemId": 13422,
+              "name": "Stonescale Eel",
+              "quantity": 47,
+              "source": "ah",
+              "note": "47 Stonescale Oil crafts (yields 94 oils; 88 used for Greater Defense)"
+            },
+            {
+              "itemId": 3372,
+              "name": "Leaded Vial",
+              "quantity": 78,
+              "source": "vendor",
+              "vendorPriceCopper": 40,
+              "note": "31 Nature Protection + 47 Stonescale Oil"
+            },
+            {
+              "itemId": 8925,
+              "name": "Crystal Vial",
+              "quantity": 68,
+              "source": "vendor",
+              "vendorPriceCopper": 500,
+              "note": "Alchemy Supplies vendor (25s per stack of 5)"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 6052,
+              "name": "Nature Protection Potion",
+              "quantity": 31,
+              "vendorSellCopper": 300
+            },
+            {
+              "itemId": 9179,
+              "name": "Elixir of Greater Intellect",
+              "quantity": 5,
+              "vendorSellCopper": 1000
+            },
+            {
+              "itemId": 9187,
+              "name": "Elixir of Greater Agility",
+              "quantity": 19,
+              "vendorSellCopper": 600
+            },
+            {
+              "itemId": 13445,
+              "name": "Elixir of Greater Defense",
+              "quantity": 44,
+              "vendorSellCopper": 500
+            },
+            {
+              "itemId": 13423,
+              "name": "Stonescale Oil",
+              "quantity": 6,
+              "vendorSellCopper": 125,
+              "note": "94 crafted; 88 consumed in Elixir of Greater Defense, 6 leftover"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blacksmithing",
+      "name": "Blacksmithing",
+      "foreverNotes": "Armor recipes turn yellow 25 skill points earlier than Classic Era (median -25). 210–245 uses the cost-saving Plans: Mithril Spurs route (or swap to Heavy Mithril Axe/Coif/Big Black Mace if unavailable). 245–300 uses Imperial Plate Bracers (Tanaris lvl 50 quest) + Plans: Thorium Leggings (or Radiant Boots/Leggings). Buy a Blacksmith Hammer from any Blacksmithing Supplies vendor.",
+      "brackets": [
+        {
+          "id": "1-75",
+          "tier": "Apprentice",
+          "range": "1–75",
+          "recipesSummary": "Rough Sharpening Stone, Rough Grinding Stone",
+          "materials": [
+            {
+              "itemId": 2835,
+              "name": "Rough Stone",
+              "quantity": 198,
+              "source": "ah",
+              "note": "30 Rough Sharpening Stone + 84 Rough Grinding Stone"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 2862,
+              "name": "Rough Sharpening Stone",
+              "quantity": 30,
+              "vendorSellCopper": 3
+            },
+            {
+              "itemId": 3470,
+              "name": "Rough Grinding Stone",
+              "quantity": 84,
+              "vendorSellCopper": 5
+            }
+          ]
+        },
+        {
+          "id": "75-150",
+          "tier": "Journeyman",
+          "range": "75–150",
+          "recipesSummary": "Coarse Grinding Stone, Rough Bronze Leggings, Patterned Bronze Bracers, Heavy Grinding Stone, Silvered Bronze Boots, Silvered Bronze Gauntlets, Green Iron Bracers",
+          "materials": [
+            {
+              "itemId": 2836,
+              "name": "Coarse Stone",
+              "quantity": 120,
+              "source": "ah",
+              "note": "60 Coarse Grinding Stone (reused in Bronze crafts)"
+            },
+            {
+              "itemId": 2841,
+              "name": "Bronze Bar",
+              "quantity": 238,
+              "source": "ah",
+              "note": "Leggings + Bracers + Silvered Boots/Gauntlets"
+            },
+            {
+              "itemId": 2838,
+              "name": "Heavy Stone",
+              "quantity": 90,
+              "source": "ah",
+              "note": "30 Heavy Grinding Stone (keep for Golden Scale Bracers at 185)"
+            },
+            {
+              "itemId": 2842,
+              "name": "Silver Bar",
+              "quantity": 14,
+              "source": "ah",
+              "note": "10 Silvered Bronze Boots + 4 Silvered Bronze Gauntlets"
+            },
+            {
+              "itemId": 3575,
+              "name": "Iron Bar",
+              "quantity": 60,
+              "source": "ah",
+              "note": "10 Green Iron Bracers (140–150)"
+            },
+            {
+              "itemId": 2605,
+              "name": "Green Dye",
+              "quantity": 10,
+              "source": "vendor",
+              "vendorPriceCopper": 100,
+              "note": "Leatherworking/Tailoring Supplies vendor"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 2865,
+              "name": "Rough Bronze Leggings",
+              "quantity": 11,
+              "vendorSellCopper": 577
+            },
+            {
+              "itemId": 2868,
+              "name": "Patterned Bronze Bracers",
+              "quantity": 16,
+              "vendorSellCopper": 507
+            },
+            {
+              "itemId": 3482,
+              "name": "Silvered Bronze Boots",
+              "quantity": 10,
+              "vendorSellCopper": 918
+            },
+            {
+              "itemId": 3483,
+              "name": "Silvered Bronze Gauntlets",
+              "quantity": 4,
+              "vendorSellCopper": 965
+            },
+            {
+              "itemId": 3835,
+              "name": "Green Iron Bracers",
+              "quantity": 10,
+              "vendorSellCopper": 1106
+            }
+          ]
+        },
+        {
+          "id": "150-225",
+          "tier": "Expert",
+          "range": "150–225",
+          "recipesSummary": "Green Iron Bracers, Solid Grinding Stone, Solid Sharpening Stone, Golden Scale Bracers, Mithril Plate Pants, Mithril Spurs (210–225)",
+          "materials": [
+            {
+              "itemId": 3575,
+              "name": "Iron Bar",
+              "quantity": 180,
+              "source": "ah",
+              "note": "30 Green Iron Bracers (150–175)"
+            },
+            {
+              "itemId": 2605,
+              "name": "Green Dye",
+              "quantity": 30,
+              "source": "vendor",
+              "vendorPriceCopper": 100,
+              "note": "Leatherworking/Tailoring Supplies vendor"
+            },
+            {
+              "itemId": 7912,
+              "name": "Solid Stone",
+              "quantity": 240,
+              "source": "ah",
+              "note": "28 Solid Sharpening + 53 Solid Grinding (45 used for Mithril Spurs)"
+            },
+            {
+              "itemId": 3859,
+              "name": "Steel Bar",
+              "quantity": 75,
+              "source": "ah",
+              "note": "15 Golden Scale Bracers (uses 30 Heavy Grinding Stone from 75–150)"
+            },
+            {
+              "itemId": 3860,
+              "name": "Mithril Bar",
+              "quantity": 264,
+              "source": "ah",
+              "note": "17 Mithril Plate Pants + 15 Mithril Spurs"
+            },
+            {
+              "itemId": 7989,
+              "name": "Plans: Mithril Spurs",
+              "quantity": 1,
+              "source": "ah",
+              "note": "World drop; saves ~130 Thorium + 150 Mithril Bar across 210–245"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 3835,
+              "name": "Green Iron Bracers",
+              "quantity": 30,
+              "vendorSellCopper": 1106
+            },
+            {
+              "itemId": 7964,
+              "name": "Solid Sharpening Stone",
+              "quantity": 28,
+              "vendorSellCopper": 40
+            },
+            {
+              "itemId": 6040,
+              "name": "Golden Scale Bracers",
+              "quantity": 15,
+              "vendorSellCopper": 1315
+            },
+            {
+              "itemId": 7920,
+              "name": "Mithril Plate Pants",
+              "quantity": 17,
+              "vendorSellCopper": 8053
+            },
+            {
+              "itemId": 7969,
+              "name": "Mithril Spurs",
+              "quantity": 15,
+              "vendorSellCopper": 250
+            }
+          ]
+        },
+        {
+          "id": "225-300",
+          "tier": "Artisan",
+          "range": "225–300",
+          "recipesSummary": "Dense Sharpening Stone, Mithril Spurs, Imperial Plate Bracers (Tanaris lvl 50 quest), Thorium Leggings (or Radiant Boots/Leggings)",
+          "materials": [
+            {
+              "itemId": 12365,
+              "name": "Dense Stone",
+              "quantity": 16,
+              "source": "ah",
+              "note": "16 Dense Sharpening Stone (225–235)"
+            },
+            {
+              "itemId": 3860,
+              "name": "Mithril Bar",
+              "quantity": 112,
+              "source": "ah",
+              "note": "28 Mithril Spurs (235–245)"
+            },
+            {
+              "itemId": 7912,
+              "name": "Solid Stone",
+              "quantity": 336,
+              "source": "ah",
+              "note": "84 Solid Grinding Stone for 28 Mithril Spurs"
+            },
+            {
+              "itemId": 12359,
+              "name": "Thorium Bar",
+              "quantity": 1402,
+              "source": "ah",
+              "note": "35 Imperial Plate Bracers (700) + 27 Thorium Leggings (702)"
+            },
+            {
+              "itemId": 7910,
+              "name": "Star Ruby",
+              "quantity": 35,
+              "source": "ah",
+              "note": "27 Bracers (245–270) + ~8 Bracers (270–275)"
+            },
+            {
+              "itemId": 11186,
+              "name": "Red Power Crystal",
+              "quantity": 108,
+              "source": "ah",
+              "note": "27 Thorium Leggings (275–300); requires Plans: Thorium Leggings"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 12404,
+              "name": "Dense Sharpening Stone",
+              "quantity": 16,
+              "vendorSellCopper": 75
+            },
+            {
+              "itemId": 7969,
+              "name": "Mithril Spurs",
+              "quantity": 28,
+              "vendorSellCopper": 250
+            },
+            {
+              "itemId": 12425,
+              "name": "Imperial Plate Bracers",
+              "quantity": 35,
+              "vendorSellCopper": 6044
+            },
+            {
+              "itemId": 12414,
+              "name": "Thorium Leggings",
+              "quantity": 27,
+              "vendorSellCopper": 17376
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "engineering",
+      "name": "Engineering",
+      "foreverNotes": "Gnomes do not get +15 Engineering skill in WoW Forever; all races follow the same route. Buy a Blacksmith Hammer before starting. Schematic: Thorium Widget (260) is sold by Gearcutter Cogspinner (IF) / Sovik (Org). For 285–300, use Schematic: Thorium Shells (AH world drop) or swap to 16x Thorium Tube (+66 Thorium Bar, BoP schematic from Xizzer Fizzbolt in Winterspring).",
+      "brackets": [
+        {
+          "id": "1-75",
+          "tier": "Apprentice",
+          "range": "1–75",
+          "recipesSummary": "Rough Blasting Powder, Handful of Copper Bolts, Arclight Spanner, Rough Copper Bomb",
+          "materials": [
+            {
+              "itemId": 2835,
+              "name": "Rough Stone",
+              "quantity": 56,
+              "source": "ah",
+              "note": "56 Rough Blasting Powder (keep all for bombs)"
+            },
+            {
+              "itemId": 2840,
+              "name": "Copper Bar",
+              "quantity": 62,
+              "source": "ah",
+              "note": "28 Copper Bolts + 6 Arclight Spanner + 28 Rough Copper Bomb"
+            },
+            {
+              "itemId": 2589,
+              "name": "Linen Cloth",
+              "quantity": 28,
+              "source": "ah",
+              "note": "28 Rough Copper Bomb"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 4360,
+              "name": "Rough Copper Bomb",
+              "quantity": 28,
+              "vendorSellCopper": 60,
+              "note": "Arclight Spanner kept as tool; powder & bolts consumed"
+            }
+          ]
+        },
+        {
+          "id": "75-150",
+          "tier": "Journeyman",
+          "range": "75–150",
+          "recipesSummary": "Coarse Blasting Powder, Coarse Dynamite, Silver Contact, Bronze Tube, Heavy Blasting Powder, Big Bronze Bomb",
+          "materials": [
+            {
+              "itemId": 2836,
+              "name": "Coarse Stone",
+              "quantity": 27,
+              "source": "ah",
+              "note": "27 Coarse Blasting Powder"
+            },
+            {
+              "itemId": 2589,
+              "name": "Linen Cloth",
+              "quantity": 9,
+              "source": "ah",
+              "note": "9 Coarse Dynamite"
+            },
+            {
+              "itemId": 2842,
+              "name": "Silver Bar",
+              "quantity": 10,
+              "source": "ah",
+              "note": "10 crafts = 50 Silver Contacts (keep 49 for Big Bronze Bombs)"
+            },
+            {
+              "itemId": 2841,
+              "name": "Bronze Bar",
+              "quantity": 75,
+              "source": "ah",
+              "note": "27 Bronze Tube (54) + 7 Big Bronze Bomb (21)"
+            },
+            {
+              "itemId": 2880,
+              "name": "Weak Flux",
+              "quantity": 27,
+              "source": "vendor",
+              "vendorPriceCopper": 100,
+              "note": "Engineering Supplies vendor"
+            },
+            {
+              "itemId": 2838,
+              "name": "Heavy Stone",
+              "quantity": 98,
+              "source": "ah",
+              "note": "98 Heavy Blasting Powder (14 used now + 84 saved for 150–170)"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 4365,
+              "name": "Coarse Dynamite",
+              "quantity": 9,
+              "vendorSellCopper": 75
+            },
+            {
+              "itemId": 4371,
+              "name": "Bronze Tube",
+              "quantity": 27,
+              "vendorSellCopper": 200
+            },
+            {
+              "itemId": 4380,
+              "name": "Big Bronze Bomb",
+              "quantity": 7,
+              "vendorSellCopper": 500
+            }
+          ]
+        },
+        {
+          "id": "150-225",
+          "tier": "Expert",
+          "range": "150–225",
+          "recipesSummary": "Big Bronze Bomb, Gold Power Core, Gyrochronatom, Solid Blasting Powder, Gyromatic Micro-Adjustor, Mithril Tube, Unstable Trigger, Mithril Casing",
+          "materials": [
+            {
+              "itemId": 2841,
+              "name": "Bronze Bar",
+              "quantity": 126,
+              "source": "ah",
+              "note": "42 Big Bronze Bomb (uses Heavy Blasting Powder & Silver Contacts from 75–150)"
+            },
+            {
+              "itemId": 3577,
+              "name": "Gold Bar",
+              "quantity": 3,
+              "source": "ah",
+              "note": "3 crafts = 9 Gold Power Cores"
+            },
+            {
+              "itemId": 3575,
+              "name": "Iron Bar",
+              "quantity": 9,
+              "source": "ah",
+              "note": "9 Gyrochronatoms"
+            },
+            {
+              "itemId": 7912,
+              "name": "Solid Stone",
+              "quantity": 138,
+              "source": "ah",
+              "note": "69 Solid Blasting Powder (keep all for 200–260)"
+            },
+            {
+              "itemId": 3859,
+              "name": "Steel Bar",
+              "quantity": 4,
+              "source": "ah",
+              "note": "1 Gyromatic Micro-Adjustor (keep tool)"
+            },
+            {
+              "itemId": 3860,
+              "name": "Mithril Bar",
+              "quantity": 75,
+              "source": "ah",
+              "note": "6 Mithril Tube (18) + 21 Unstable Trigger (21) + 12 Mithril Casing (36)"
+            },
+            {
+              "itemId": 4338,
+              "name": "Mageweave Cloth",
+              "quantity": 21,
+              "source": "ah",
+              "note": "21 Unstable Trigger"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 4380,
+              "name": "Big Bronze Bomb",
+              "quantity": 42,
+              "vendorSellCopper": 500
+            },
+            {
+              "itemId": 4389,
+              "name": "Gyrochronatom",
+              "quantity": 9,
+              "vendorSellCopper": 750
+            },
+            {
+              "itemId": 10559,
+              "name": "Mithril Tube",
+              "quantity": 6,
+              "vendorSellCopper": 750,
+              "note": "Keep 6 if choosing Gnomish Engineering at 200"
+            }
+          ]
+        },
+        {
+          "id": "225-300",
+          "tier": "Artisan",
+          "range": "225–300",
+          "recipesSummary": "Mithril Casing, Hi-Explosive Bomb, Dense Blasting Powder, Mithril Gyro-Shot, Thorium Widget, Thorium Shells (or Thorium Tube)",
+          "materials": [
+            {
+              "itemId": 3860,
+              "name": "Mithril Bar",
+              "quantity": 92,
+              "source": "ah",
+              "note": "28 Mithril Casing (84) + 4 Mithril Gyro-Shot (8)"
+            },
+            {
+              "itemId": 12365,
+              "name": "Dense Stone",
+              "quantity": 30,
+              "source": "ah",
+              "note": "15 Dense Blasting Powder (keep for Thorium Shells)"
+            },
+            {
+              "itemId": 12359,
+              "name": "Thorium Bar",
+              "quantity": 111,
+              "source": "ah",
+              "note": "27 Thorium Widget (81) + 15 Thorium Shells (30); +66 if using Thorium Tube"
+            },
+            {
+              "itemId": 14047,
+              "name": "Runecloth",
+              "quantity": 27,
+              "source": "ah",
+              "note": "27 Thorium Widget"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 10562,
+              "name": "Hi-Explosive Bomb",
+              "quantity": 20,
+              "vendorSellCopper": 750
+            },
+            {
+              "itemId": 10513,
+              "name": "Mithril Gyro-Shot",
+              "quantity": 800,
+              "vendorSellCopper": 5,
+              "note": "4 crafts × 200 shots"
+            },
+            {
+              "itemId": 15994,
+              "name": "Thorium Widget",
+              "quantity": 27,
+              "vendorSellCopper": 2500
+            },
+            {
+              "itemId": 15997,
+              "name": "Thorium Shells",
+              "quantity": 3000,
+              "vendorSellCopper": 10,
+              "note": "15 crafts × 200 shells"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cooking",
+      "name": "Cooking",
+      "foreverNotes": "Secondary profession (does not use a primary slot). In WoW Forever, campfires are craftable Basic Campfire Kit items (Simple Wood + Flint and Tinder), or cook next to a trainer's burning fire. Expert (150) is unlocked via Expert Cookbook (1g vendor book at skill 125). Artisan (225) is unlocked via Clamlette Surprise quest in Gadgetzan (lvl 35, requires 12 Giant Egg, 10 Zesty Clam Meat, 20 Alterac Swiss — included in 225–300 below).",
+      "brackets": [
+        {
+          "id": "1-75",
+          "tier": "Apprentice",
+          "range": "1–75",
+          "recipesSummary": "Brilliant Smallfish (or Slitherskin Mackerel), Longjaw Mud Snapper (or Rainbow Fin Albacore)",
+          "materials": [
+            {
+              "itemId": 6291,
+              "name": "Raw Brilliant Smallfish",
+              "quantity": 55,
+              "source": "ah",
+              "note": "1–50; alternative: 55 Raw Slitherskin Mackerel"
+            },
+            {
+              "itemId": 6289,
+              "name": "Raw Longjaw Mud Snapper",
+              "quantity": 28,
+              "source": "ah",
+              "note": "50–75; alternative: Raw Rainbow Fin Albacore"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 6290,
+              "name": "Brilliant Smallfish",
+              "quantity": 55,
+              "vendorSellCopper": 1
+            },
+            {
+              "itemId": 4592,
+              "name": "Longjaw Mud Snapper",
+              "quantity": 28,
+              "vendorSellCopper": 1
+            }
+          ]
+        },
+        {
+          "id": "75-150",
+          "tier": "Journeyman",
+          "range": "75–150",
+          "recipesSummary": "Longjaw Mud Snapper (75–100), Bristle Whisker Catfish (100–150)",
+          "materials": [
+            {
+              "itemId": 6289,
+              "name": "Raw Longjaw Mud Snapper",
+              "quantity": 27,
+              "source": "ah",
+              "note": "75–100; alternative: Raw Rainbow Fin Albacore"
+            },
+            {
+              "itemId": 6308,
+              "name": "Raw Bristle Whisker Catfish",
+              "quantity": 53,
+              "source": "ah",
+              "note": "100–150; recipe from capital/fishing vendors"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 4592,
+              "name": "Longjaw Mud Snapper",
+              "quantity": 27,
+              "vendorSellCopper": 1
+            },
+            {
+              "itemId": 4593,
+              "name": "Bristle Whisker Catfish",
+              "quantity": 53,
+              "vendorSellCopper": 4
+            }
+          ]
+        },
+        {
+          "id": "150-225",
+          "tier": "Expert",
+          "range": "150–225",
+          "recipesSummary": "Goblin Deviled Clams (150–175), Roast Raptor (175–225, or Mithril Headed Trout)",
+          "materials": [
+            {
+              "itemId": 5504,
+              "name": "Tangy Clam Meat",
+              "quantity": 28,
+              "source": "ah",
+              "note": "28 Goblin Deviled Clams"
+            },
+            {
+              "itemId": 12184,
+              "name": "Raptor Flesh",
+              "quantity": 55,
+              "source": "ah",
+              "note": "55 Roast Raptor; alternative: 55 Raw Mithril Head Trout"
+            },
+            {
+              "itemId": 2692,
+              "name": "Hot Spices",
+              "quantity": 83,
+              "source": "vendor",
+              "vendorPriceCopper": 40,
+              "note": "Cooking Supplies vendor (28 Clams + 55 Roast Raptor)"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 5527,
+              "name": "Goblin Deviled Clams",
+              "quantity": 28,
+              "vendorSellCopper": 95
+            },
+            {
+              "itemId": 12210,
+              "name": "Roast Raptor",
+              "quantity": 55,
+              "vendorSellCopper": 300
+            }
+          ]
+        },
+        {
+          "id": "225-300",
+          "tier": "Artisan",
+          "range": "225–300",
+          "recipesSummary": "Clamlette Surprise quest (225 unlock), Spotted Yellowtail (225–285, or Filet of Redgill), Nightfin Soup (285–300)",
+          "materials": [
+            {
+              "itemId": 12207,
+              "name": "Giant Egg",
+              "quantity": 12,
+              "source": "ah",
+              "note": "For Clamlette Surprise quest (Artisan unlock)"
+            },
+            {
+              "itemId": 7974,
+              "name": "Zesty Clam Meat",
+              "quantity": 10,
+              "source": "ah",
+              "note": "For Clamlette Surprise quest (Artisan unlock)"
+            },
+            {
+              "itemId": 8932,
+              "name": "Alterac Swiss",
+              "quantity": 20,
+              "source": "vendor",
+              "vendorPriceCopper": 800,
+              "note": "For Clamlette Surprise quest (Ben Trias SW / Innkeeper Abeqwa / Dwane Wertle; 40s per 5)"
+            },
+            {
+              "itemId": 4603,
+              "name": "Raw Spotted Yellowtail",
+              "quantity": 72,
+              "source": "ah",
+              "note": "225–285; recipe from Gikkix in Steamwheedle Port; alt: Raw Redgill"
+            },
+            {
+              "itemId": 13759,
+              "name": "Raw Nightfin Snapper",
+              "quantity": 18,
+              "source": "ah",
+              "note": "285–300; recipe from Gikkix in Steamwheedle Port"
+            },
+            {
+              "itemId": 159,
+              "name": "Refreshing Spring Water",
+              "quantity": 18,
+              "source": "vendor",
+              "vendorPriceCopper": 5,
+              "note": "Innkeeper / general goods vendor (25c per 5)"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 6887,
+              "name": "Spotted Yellowtail",
+              "quantity": 72,
+              "vendorSellCopper": 5
+            },
+            {
+              "itemId": 13931,
+              "name": "Nightfin Soup",
+              "quantity": 18,
+              "vendorSellCopper": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first_aid",
+      "name": "First Aid",
+      "foreverNotes": "Secondary profession (does not use a primary slot). In WoW Forever, Healing Potions moved from Alchemy to First Aid (Minor Healing Potion, Simple Poultice, Healing Potion, and Major Healing Potion are optional herb-based alternatives to bandages). Expert (150) is unlocked via Expert First Aid - Under Wraps book (1g at skill 125). Artisan (225) is unlocked via the Triage quest (lvl 35, skill 225).",
+      "brackets": [
+        {
+          "id": "1-75",
+          "tier": "Apprentice",
+          "range": "1–75",
+          "recipesSummary": "Linen Bandage (1–40), Heavy Linen Bandage (40–75) — or Minor Healing Potion (Peacebloom)",
+          "materials": [
+            {
+              "itemId": 2589,
+              "name": "Linen Cloth",
+              "quantity": 148,
+              "source": "ah",
+              "note": "50 Linen Bandage + 49 Heavy Linen Bandage"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 1251,
+              "name": "Linen Bandage",
+              "quantity": 50,
+              "vendorSellCopper": 10
+            },
+            {
+              "itemId": 2581,
+              "name": "Heavy Linen Bandage",
+              "quantity": 49,
+              "vendorSellCopper": 20
+            }
+          ]
+        },
+        {
+          "id": "75-150",
+          "tier": "Journeyman",
+          "range": "75–150",
+          "recipesSummary": "Heavy Linen Bandage (75–80), Wool Bandage (80–115), Heavy Wool Bandage (115–150) — or Simple Poultice / Healing Potion",
+          "materials": [
+            {
+              "itemId": 2589,
+              "name": "Linen Cloth",
+              "quantity": 32,
+              "source": "ah",
+              "note": "16 Heavy Linen Bandage (75–80)"
+            },
+            {
+              "itemId": 2592,
+              "name": "Wool Cloth",
+              "quantity": 163,
+              "source": "ah",
+              "note": "55 Wool Bandage + 54 Heavy Wool Bandage"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 2581,
+              "name": "Heavy Linen Bandage",
+              "quantity": 16,
+              "vendorSellCopper": 20
+            },
+            {
+              "itemId": 3530,
+              "name": "Wool Bandage",
+              "quantity": 55,
+              "vendorSellCopper": 28
+            },
+            {
+              "itemId": 3531,
+              "name": "Heavy Wool Bandage",
+              "quantity": 54,
+              "vendorSellCopper": 57
+            }
+          ]
+        },
+        {
+          "id": "150-225",
+          "tier": "Expert",
+          "range": "150–225",
+          "recipesSummary": "Silk Bandage (150–180), Heavy Silk Bandage (180–210, vendor manual), Mageweave Bandage (210–225, vendor manual)",
+          "materials": [
+            {
+              "itemId": 4306,
+              "name": "Silk Cloth",
+              "quantity": 141,
+              "source": "ah",
+              "note": "47 Silk Bandage + 47 Heavy Silk Bandage"
+            },
+            {
+              "itemId": 4338,
+              "name": "Mageweave Cloth",
+              "quantity": 19,
+              "source": "ah",
+              "note": "19 Mageweave Bandage (210–225)"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 6450,
+              "name": "Silk Bandage",
+              "quantity": 47,
+              "vendorSellCopper": 200
+            },
+            {
+              "itemId": 6451,
+              "name": "Heavy Silk Bandage",
+              "quantity": 47,
+              "vendorSellCopper": 400
+            },
+            {
+              "itemId": 8544,
+              "name": "Mageweave Bandage",
+              "quantity": 19,
+              "vendorSellCopper": 400
+            }
+          ]
+        },
+        {
+          "id": "225-300",
+          "tier": "Artisan",
+          "range": "225–300",
+          "recipesSummary": "Mageweave Bandage (225–240), Heavy Mageweave Bandage (240–260), Runecloth Bandage (260–290), Heavy Runecloth Bandage (290–300)",
+          "materials": [
+            {
+              "itemId": 4338,
+              "name": "Mageweave Cloth",
+              "quantity": 89,
+              "source": "ah",
+              "note": "29 Mageweave Bandage + 30 Heavy Mageweave Bandage"
+            },
+            {
+              "itemId": 14047,
+              "name": "Runecloth",
+              "quantity": 71,
+              "source": "ah",
+              "note": "47 Runecloth Bandage + 12 Heavy Runecloth Bandage"
+            }
+          ],
+          "outputs": [
+            {
+              "itemId": 8544,
+              "name": "Mageweave Bandage",
+              "quantity": 29,
+              "vendorSellCopper": 400
+            },
+            {
+              "itemId": 8545,
+              "name": "Heavy Mageweave Bandage",
+              "quantity": 30,
+              "vendorSellCopper": 600
+            },
+            {
+              "itemId": 14529,
+              "name": "Runecloth Bandage",
+              "quantity": 47,
+              "vendorSellCopper": 500
+            },
+            {
+              "itemId": 14530,
+              "name": "Heavy Runecloth Bandage",
+              "quantity": 12,
+              "vendorSellCopper": 1000
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

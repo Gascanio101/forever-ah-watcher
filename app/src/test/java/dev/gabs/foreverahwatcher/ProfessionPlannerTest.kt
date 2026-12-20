@@ -28,16 +28,26 @@ import org.junit.Test
 
 class ProfessionPlannerTest {
     @Test
-    fun bundledCatalogKeepsVerifiedEnchantingTailoringAndLeatherworkingMats() {
+    fun bundledCatalogKeepsVerifiedGuidesAndCraftedOutputsForAllEightProfessions() {
         val catalog = parseProfessionCatalog(catalogJson())
-        assertEquals(listOf("enchanting", "tailoring", "leatherworking"), catalog.map { it.id })
+        assertEquals(
+            listOf("enchanting", "tailoring", "leatherworking", "alchemy", "blacksmithing", "engineering", "cooking", "first_aid"),
+            catalog.map { it.id },
+        )
         catalog.forEach { profession ->
             assertEquals(listOf("1-75", "75-150", "150-225", "225-300"), profession.brackets.map { it.id })
+            assertTrue(profession.notes.isNotBlank())
+            profession.brackets.forEach { bracket ->
+                assertTrue("${profession.id} ${bracket.id} has no materials", bracket.mats.isNotEmpty())
+                bracket.outputs.forEach { output ->
+                    assertTrue(output.itemId > 0L)
+                    assertTrue(output.name.isNotBlank())
+                    assertTrue(output.quantity > 0)
+                    assertTrue(output.vendorSellCopper >= 0L)
+                }
+            }
         }
         val enchanting = catalog.first { it.id == "enchanting" }
-        assertEquals(21, professionAhIds(enchanting).size)
-        assertEquals(10, professionAhIds(catalog.first { it.id == "tailoring" }).size)
-        assertEquals(15, professionAhIds(catalog.first { it.id == "leatherworking" }).size)
         val dust = enchanting.brackets.first().mats.first()
         assertEquals(10940L, dust.itemId)
         assertEquals("Strange Dust", dust.name)
@@ -46,10 +56,23 @@ class ProfessionPlannerTest {
         val rod = enchanting.brackets.first().mats.first { it.itemId == 6217L }
         assertEquals(MatSource.VENDOR, rod.source)
         assertEquals(124L, rod.vendorCopper)
+        val wand = enchanting.brackets.first().outputs.single()
+        assertEquals(11287L, wand.itemId)
+        assertEquals("Lesser Magic Wand", wand.name)
+        assertEquals(5, wand.quantity)
+        assertEquals(110L, wand.vendorSellCopper)
+        assertTrue(enchanting.brackets.drop(1).all { it.outputs.isEmpty() })
         val runecloth = catalog.first { it.id == "tailoring" }.brackets.last().mats.first { it.itemId == 14047L }
         assertEquals(1550, runecloth.quantity)
         val salt = catalog.first { it.id == "leatherworking" }.brackets.first().mats.first { it.itemId == 4289L }
         assertEquals(50L, salt.vendorCopper)
+        val silverleaf = catalog.first { it.id == "alchemy" }.brackets.first().mats.first { it.itemId == 765L }
+        assertEquals(55, silverleaf.quantity)
+        assertTrue(professionAhIds(enchanting).contains(11287L))
+        assertTrue(professionAhIds(catalog.first { it.id == "alchemy" }).isNotEmpty())
+        catalog.forEach { profession ->
+            assertTrue(professionAhIds(profession).isNotEmpty())
+        }
     }
 
     @Test

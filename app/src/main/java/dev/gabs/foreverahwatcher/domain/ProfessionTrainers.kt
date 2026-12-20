@@ -2,6 +2,8 @@ package dev.gabs.foreverahwatcher.domain
 
 enum class HouseFaction { ALLIANCE, HORDE, NEUTRAL }
 
+enum class UnlockKind { TRAINER, VENDOR_BOOK, QUEST }
+
 data class TrainerSpot(
     val npcName: String,
     val zone: String,
@@ -10,6 +12,7 @@ data class TrainerSpot(
     val y: Double,
     val mapUrl: String,
     val note: String? = null,
+    val kind: UnlockKind = UnlockKind.TRAINER,
 )
 
 data class TrainerUnlock(
@@ -47,6 +50,46 @@ fun trainerUnlock(
     bracketId: String,
 ): TrainerUnlock? {
     return trainers.firstOrNull { it.professionId == professionId && it.bracketId == bracketId }
+}
+
+fun gatheringUnlocks(trainers: List<TrainerUnlock>, professionId: String): List<TrainerUnlock> {
+    val order = listOf("75-150", "150-225", "225-300")
+    return order.mapNotNull { bracketId -> trainerUnlock(trainers, professionId, bracketId) }
+}
+
+fun inferUnlockKind(subzone: String?, note: String?): UnlockKind {
+    val haystack = listOfNotNull(subzone, note).joinToString(" ")
+    return when {
+        haystack.contains("Quest", ignoreCase = true) -> UnlockKind.QUEST
+        haystack.contains("Vendor", ignoreCase = true) ||
+            haystack.contains("book", ignoreCase = true) -> UnlockKind.VENDOR_BOOK
+        else -> UnlockKind.TRAINER
+    }
+}
+
+fun unlockKindLabel(kind: UnlockKind): String {
+    return when (kind) {
+        UnlockKind.TRAINER -> "TRAINER"
+        UnlockKind.VENDOR_BOOK -> "VENDOR BOOK"
+        UnlockKind.QUEST -> "QUEST"
+    }
+}
+
+fun rankLabel(bracketId: String): String {
+    return when (bracketId) {
+        "75-150" -> "JOURNEYMAN · 75"
+        "150-225" -> "EXPERT · 150"
+        "225-300" -> "ARTISAN · 225"
+        else -> bracketId
+    }
+}
+
+fun gatheringFaction(
+    houseFaction: HouseFaction,
+    override: HouseFaction?,
+): HouseFaction {
+    if (override == HouseFaction.ALLIANCE || override == HouseFaction.HORDE) return override
+    return if (houseFaction == HouseFaction.HORDE) HouseFaction.HORDE else HouseFaction.ALLIANCE
 }
 
 /**
