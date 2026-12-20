@@ -1,5 +1,6 @@
 package dev.gabs.foreverahwatcher.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,12 +11,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.lazy.LazyColumn
@@ -42,12 +47,10 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -65,9 +68,11 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -75,6 +80,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import dev.gabs.foreverahwatcher.domain.BracketPlan
 import dev.gabs.foreverahwatcher.domain.BracketProgress
@@ -123,6 +129,8 @@ import dev.gabs.foreverahwatcher.domain.verdictLabel
 private val Gold = Color(0xFFE0B15A)
 private val OpportunityPurple = Color(0xFFC084FC)
 private val CheapGreen = Color(0xFF4ADE80)
+private val CompactShape = RoundedCornerShape(10.dp)
+private val PillShape = RoundedCornerShape(50)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -146,7 +154,7 @@ fun ProfessionsScreen(state: UiState, viewModel: WatchlistViewModel) {
     var dropdownOpen by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text("Professions (1–300)") },
+            title = { Text("Professions (1–300)", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             actions = {
                 if (state.professionSection == ProfessionSection.CRAFTING) {
                     IconButton(
@@ -244,29 +252,31 @@ fun ProfessionsScreen(state: UiState, viewModel: WatchlistViewModel) {
 }
 
 @Composable
-private fun ProfessionSectionSwitcher(
+internal fun ProfessionSectionSwitcher(
     section: ProfessionSection,
     onSelect: (ProfessionSection) -> Unit,
 ) {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(50))
+            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .height(40.dp)
+            .clip(PillShape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(4.dp),
+            .padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         SectionPill(
             label = "Crafting (8)",
             selected = section == ProfessionSection.CRAFTING,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).fillMaxHeight(),
             onClick = { onSelect(ProfessionSection.CRAFTING) },
         )
         SectionPill(
             label = "Gathering (4)",
             selected = section == ProfessionSection.GATHERING,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).fillMaxHeight(),
             onClick = { onSelect(ProfessionSection.GATHERING) },
         )
     }
@@ -282,22 +292,25 @@ private fun SectionPill(
     Surface(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(50),
+        shape = PillShape,
         color = if (selected) Gold else Color.Transparent,
     ) {
-        Text(
-            label,
-            modifier = Modifier.padding(vertical = 10.dp).fillMaxWidth(),
-            color = if (selected) Color(0xFF2A210F) else MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        )
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(
+                label,
+                color = if (selected) Color(0xFF2A210F) else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
 @Composable
-private fun ProfessionDropdown(
+internal fun ProfessionDropdown(
     professions: List<dev.gabs.foreverahwatcher.domain.Profession>,
     selectedId: String,
     expanded: Boolean,
@@ -306,13 +319,18 @@ private fun ProfessionDropdown(
 ) {
     val selected = professions.firstOrNull { it.id == selectedId }
     val (primary, secondary) = groupedCraftingChoices(professions)
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val matCount = selected?.brackets?.sumOf { it.mats.size } ?: 0
+    Column(
+        Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Surface(
             onClick = onToggle,
             shape = RoundedCornerShape(16.dp),
             color = MaterialTheme.colorScheme.surface,
             modifier = Modifier
                 .fillMaxWidth()
+                .heightIn(min = 56.dp, max = 64.dp)
                 .border(
                     width = if (expanded) 1.5.dp else 1.dp,
                     color = if (expanded) Gold else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
@@ -320,26 +338,37 @@ private fun ProfessionDropdown(
                 ),
         ) {
             Row(
-                Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 ProfessionIcon(selectedId)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(selected?.name ?: "Choose a profession", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(
+                            selected?.name ?: "Choose a profession",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
                         if (selected != null) {
-                            Text(
-                                if (selected.id in listOf("cooking", "first_aid")) "Secondary" else "Primary",
+                            CompactTag(
+                                text = if (selected.id in listOf("cooking", "first_aid")) "Secondary" else "Primary",
                                 color = Gold,
-                                style = MaterialTheme.typography.labelMedium,
                             )
                         }
                     }
                     Text(
-                        "1–300 · Forever route · 8 professions",
+                        if (matCount > 0) "1–300 · Forever route · $matCount mats" else "1–300 · Forever route · 8 professions",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 Icon(
@@ -353,9 +382,11 @@ private fun ProfessionDropdown(
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), RoundedCornerShape(16.dp)),
             ) {
-                Column(Modifier.padding(vertical = 8.dp)) {
+                Column(Modifier.padding(vertical = 6.dp)) {
                     DropdownGroup("PRIMARY CRAFTING", primary.size, primary, selectedId, onSelect)
                     DropdownGroup("SECONDARY", secondary.size, secondary, selectedId, onSelect)
                 }
@@ -375,8 +406,15 @@ private fun DropdownGroup(
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            title,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            softWrap = false,
+        )
         Text("$count", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     choices.forEach { choice ->
@@ -386,24 +424,22 @@ private fun DropdownGroup(
                 .fillMaxWidth()
                 .clickable { onSelect(choice.id) }
                 .background(if (selected) Gold.copy(alpha = 0.10f) else Color.Transparent)
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ProfessionIcon(choice.id)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(choice.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        choice.name,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                     if (choice.isNew) {
-                        Surface(shape = RoundedCornerShape(50), color = CheapGreen.copy(alpha = 0.18f)) {
-                            Text(
-                                "NEW",
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                color = CheapGreen,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
+                        CompactTag(text = "NEW", color = CheapGreen)
                     }
                 }
                 Text(
@@ -464,7 +500,7 @@ private fun ProfessionBody(
     val buyNow = buyNowCount(plan)
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (!state.professionsError.isNullOrBlank()) {
@@ -524,6 +560,7 @@ private fun ProfessionBody(
                             neutralChoice = neutralChoice,
                             onNeutralChoice = onNeutralChoice,
                             onOpenMap = onOpenMap,
+                            compact = true,
                         )
                     }
                 }
@@ -544,7 +581,7 @@ private fun ProfessionBody(
 }
 
 @Composable
-private fun SkillLevelBar(
+internal fun SkillLevelBar(
     professionId: String,
     skillLevel: Int,
     onSkillLevel: (Int) -> Unit,
@@ -560,38 +597,65 @@ private fun SkillLevelBar(
         if (parsed != null) onSkillLevel(clampSkillLevel(parsed))
         else onSkillLevel(skillLevel)
     }
-    Row(
-        Modifier
+    Surface(
+        modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .then(
+                if (skillLevel > 1) {
+                    Modifier.border(1.dp, Gold.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
+                } else {
+                    Modifier
+                },
+            ),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
     ) {
-        Text(
-            "CURRENT SKILL LEVEL",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        SkillStepButton("−5") {
-            val next = clampSkillLevel(skillLevel - 5)
-            draft = next.toString()
-            onSkillLevel(next)
-        }
-        OutlinedTextField(
-            value = draft,
-            onValueChange = { raw ->
-                val digits = raw.filter { it.isDigit() }.take(3)
-                draft = digits
-                val parsed = digits.toIntOrNull()
-                if (parsed != null && parsed in MIN_SKILL_LEVEL..MAX_SKILL_LEVEL) {
-                    onSkillLevel(parsed)
-                }
-            },
-            modifier = Modifier
-                .width(72.dp)
-                .onFocusChanged { focus ->
-                    focused = focus.isFocused
-                    if (!focus.isFocused) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(40.dp)
+                .padding(horizontal = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Column(Modifier.width(64.dp)) {
+                Text(
+                    "CURRENT",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 8.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+                Text(
+                    "SKILL LEVEL",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 8.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
+            SkillStepButton("−5") {
+                val next = clampSkillLevel(skillLevel - 5)
+                draft = next.toString()
+                onSkillLevel(next)
+            }
+            SkillLevelField(
+                value = draft,
+                focused = focused,
+                onValueChange = { raw ->
+                    val digits = raw.filter { it.isDigit() }.take(3)
+                    draft = digits
+                    val parsed = digits.toIntOrNull()
+                    if (parsed != null && parsed in MIN_SKILL_LEVEL..MAX_SKILL_LEVEL) {
+                        onSkillLevel(parsed)
+                    }
+                },
+                onFocusChanged = { isFocused ->
+                    focused = isFocused
+                    if (!isFocused) {
                         if (draft.isBlank()) {
                             draft = skillLevel.toString()
                         } else {
@@ -600,45 +664,83 @@ private fun SkillLevelBar(
                         }
                     }
                 },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Number,
-                imeAction = ImeAction.Done,
-            ),
-            keyboardActions = KeyboardActions(
                 onDone = {
                     commit(draft)
                     focusManager.clearFocus()
                 },
-            ),
-            textStyle = MaterialTheme.typography.titleMedium.copy(
-                textAlign = TextAlign.Center,
-                fontWeight = FontWeight.SemiBold,
-            ),
-        )
-        SkillStepButton("+5") {
-            val next = clampSkillLevel(skillLevel + 5)
-            draft = next.toString()
-            onSkillLevel(next)
-        }
-        if (skillLevel > 1) {
-            TextButton(onClick = {
-                draft = DEFAULT_SKILL_LEVEL.toString()
-                onSkillLevel(DEFAULT_SKILL_LEVEL)
-            }) {
-                Text("Reset")
+            )
+            SkillStepButton("+5") {
+                val next = clampSkillLevel(skillLevel + 5)
+                draft = next.toString()
+                onSkillLevel(next)
+            }
+            if (skillLevel > 1) {
+                CompactAction(
+                    label = "Reset",
+                    onClick = {
+                        draft = DEFAULT_SKILL_LEVEL.toString()
+                        onSkillLevel(DEFAULT_SKILL_LEVEL)
+                    },
+                )
+            }
+            Spacer(Modifier.weight(1f))
+            Surface(shape = PillShape, color = Gold.copy(alpha = 0.18f)) {
+                Text(
+                    "$skillLevel → 300",
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
+                    color = Gold,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    softWrap = false,
+                )
             }
         }
-        Spacer(Modifier.weight(1f))
-        Surface(shape = RoundedCornerShape(50), color = Gold.copy(alpha = 0.18f)) {
-            Text(
-                "$skillLevel → 300",
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                color = Gold,
-                style = MaterialTheme.typography.labelLarge,
+    }
+}
+
+@Composable
+private fun SkillLevelField(
+    value: String,
+    focused: Boolean,
+    onValueChange: (String) -> Unit,
+    onFocusChanged: (Boolean) -> Unit,
+    onDone: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier
+            .width(52.dp)
+            .height(36.dp),
+        shape = CompactShape,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(1.dp, if (focused) Gold else MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)),
+    ) {
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier
+                .fillMaxSize()
+                .onFocusChanged { onFocusChanged(it.isFocused) }
+                .padding(horizontal = 4.dp),
+            singleLine = true,
+            textStyle = TextStyle(
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
-            )
-        }
+                textAlign = TextAlign.Center,
+            ),
+            cursorBrush = SolidColor(Gold),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Done,
+            ),
+            keyboardActions = KeyboardActions(onDone = { onDone() }),
+            decorationBox = { inner ->
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    inner()
+                }
+            },
+        )
     }
 }
 
@@ -646,15 +748,41 @@ private fun SkillLevelBar(
 private fun SkillStepButton(label: String, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(10.dp),
+        modifier = Modifier
+            .height(32.dp)
+            .widthIn(min = 30.dp),
+        shape = CompactShape,
         color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
-        Text(
-            label,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-        )
+        Box(Modifier.padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
+    }
+}
+
+@Composable
+private fun CompactAction(label: String, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.height(32.dp),
+        shape = CompactShape,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+    ) {
+        Box(Modifier.padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
     }
 }
 
@@ -676,39 +804,54 @@ private fun SummaryCard(
         "Total material cost · $scopeLabel"
     }
     Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             PhaseScopePills(
                 plan = plan,
                 skillLevel = skillLevel,
                 selected = phaseScope,
                 onSelect = onPhaseScope,
             )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(costTitle, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top,
+            ) {
+                Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                    Text(
+                        costTitle.uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                     Text(
                         formatCopper(cash.materialCostCopper),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         savingsLabel(savings, window.label),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = if (savings >= 0L) CheapGreen else Color(0xFFF87171),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 VerdictPill(verdictLabel(plan.verdict, plan.cheapCount), plan.verdict)
             }
             CashBackRows(cash)
             val progress = if (plan.matCount == 0) 0f else plan.ownedCount.toFloat() / plan.matCount.toFloat()
-            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(4.dp).clip(PillShape))
             Text(
                 "Owned ${plan.ownedCount} / ${plan.matCount} mats",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
             )
             if (plan.bestDips.isNotEmpty()) {
-                Text("Best dips right now", style = MaterialTheme.typography.labelLarge)
+                Text("Best dips right now", style = MaterialTheme.typography.labelLarge, maxLines = 1)
                 Row(
                     Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -716,17 +859,19 @@ private fun SummaryCard(
                     plan.bestDips.forEach { dip ->
                         val color = if (dip.band == PriceBand.OPPORTUNITY) OpportunityPurple else CheapGreen
                         Surface(
-                            modifier = Modifier.clip(RoundedCornerShape(50)).clickable {
+                            modifier = Modifier.clip(PillShape).clickable {
                                 onOpenDip(dip.mat.itemId, dip.mat.name)
                             },
                             color = color.copy(alpha = 0.18f),
-                            shape = RoundedCornerShape(50),
+                            shape = PillShape,
                         ) {
                             Text(
                                 "${dip.mat.name} ${formatSignedPercent(dip.deltaPct)}",
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                 color = color,
-                                style = MaterialTheme.typography.labelLarge,
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                softWrap = false,
                             )
                         }
                     }
@@ -750,7 +895,8 @@ private fun PhaseScopePills(
 ) {
     Row(
         Modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         PhasePill(
             label = remainingRangeLabel(skillLevel),
@@ -782,25 +928,29 @@ private fun PhasePill(
     val muted = completed && !selected
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(50),
+        modifier = Modifier.height(32.dp),
+        shape = PillShape,
         color = when {
             selected -> Gold
             completed -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
             else -> MaterialTheme.colorScheme.surfaceVariant
         },
     ) {
-        Text(
-            label,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            color = when {
-                selected -> Color(0xFF2A210F)
-                muted -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
-                else -> MaterialTheme.colorScheme.onSurfaceVariant
-            },
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            textDecoration = if (completed) TextDecoration.LineThrough else TextDecoration.None,
-        )
+        Box(Modifier.padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+            Text(
+                label,
+                color = when {
+                    selected -> Color(0xFF2A210F)
+                    muted -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                textDecoration = if (completed) TextDecoration.LineThrough else TextDecoration.None,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
     }
 }
 
@@ -812,7 +962,7 @@ private fun PhaseBreakdownRow(
 ) {
     Row(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         plan.brackets.forEach { bracket ->
             PhaseTile(
@@ -845,13 +995,17 @@ private fun PhaseTile(
         color = if (selected) Gold.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface,
     ) {
         Column(
-            Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(1.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 bracket.bracket.range.substringAfter("–").ifBlank { bracket.bracket.range },
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
+                fontSize = 12.sp,
+                maxLines = 1,
+                softWrap = false,
                 color = if (bracket.progress == BracketProgress.COMPLETED) {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 } else {
@@ -860,7 +1014,15 @@ private fun PhaseTile(
             )
             when (bracket.progress) {
                 BracketProgress.COMPLETED -> {
-                    Text("Done ✓", color = CheapGreen, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Done ✓",
+                        color = CheapGreen,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
                 }
                 BracketProgress.PARTIAL -> {
                     Text(
@@ -868,15 +1030,24 @@ private fun PhaseTile(
                         color = Gold,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
+                        fontSize = 10.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         "~${formatCopper(bracket.remainingCopper)}",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         formatNetCost(cash.ahNetCopper),
                         style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         color = if (cash.ahProfit) CheapGreen else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -885,15 +1056,24 @@ private fun PhaseTile(
                         formatCopper(bracket.remainingCopper),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         "AH ${formatRecoveryPercent(cash.ahRecoveryPct)}",
                         style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         formatNetCost(cash.ahNetCopper),
                         style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         color = if (cash.ahProfit) CheapGreen else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -904,39 +1084,93 @@ private fun PhaseTile(
 
 @Composable
 private fun CashBackRows(cash: CashBack) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        CashBackLine(
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        CashBackMeter(
             label = "Sell crafts to Vendor",
             value = "${formatCopper(cash.vendorRecoveryCopper)} (${formatRecoveryPercent(cash.vendorRecoveryPct)} back)",
+            fraction = recoveryFraction(cash.vendorRecoveryCopper, cash.materialCostCopper),
+            color = Gold,
         )
-        CashBackLine(
+        CashBackMeter(
             label = "Sell crafts on AH (−5% cut)",
             value = "${formatCopper(cash.ahRecoveryCopper)} (${formatRecoveryPercent(cash.ahRecoveryPct)} back)",
+            fraction = recoveryFraction(cash.ahRecoveryCopper, cash.materialCostCopper),
+            color = CheapGreen,
         )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Est. net cost (AH)", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Column(horizontalAlignment = Alignment.End) {
+        Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = CheapGreen.copy(alpha = 0.12f),
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
-                    formatNetCost(cash.ahNetCopper),
-                    color = if (cash.ahProfit) CheapGreen else MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    "Vendor net ${formatNetCost(cash.vendorNetCopper)}",
+                    "Est. net cost (AH)",
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (cash.vendorProfit) CheapGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
                 )
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        formatNetCost(cash.ahNetCopper),
+                        color = if (cash.ahProfit) CheapGreen else MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                    Text(
+                        "Vendor ${formatNetCost(cash.vendorNetCopper)}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (cash.vendorProfit) CheapGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun CashBackLine(label: String, value: String) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+private fun CashBackMeter(label: String, value: String, fraction: Float, color: Color) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                label,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+            )
+            Text(
+                value,
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
+        LinearProgressIndicator(
+            progress = { fraction },
+            modifier = Modifier.fillMaxWidth().height(6.dp).clip(PillShape),
+            color = color,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+        )
     }
+}
+
+private fun recoveryFraction(recoveryCopper: Long, materialCostCopper: Long): Float {
+    if (materialCostCopper <= 0L) return 0f
+    return (recoveryCopper.toFloat() / materialCostCopper.toFloat()).coerceIn(0f, 1f)
 }
 
 @Composable
@@ -950,35 +1184,53 @@ private fun FilterBar(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
             Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            FilterChip(selected = filter == ProfessionFilter.ALL, onClick = { onFilter(ProfessionFilter.ALL) }, label = { Text("All") })
-            FilterChip(
-                selected = filter == ProfessionFilter.BUY_NOW,
-                onClick = { onFilter(ProfessionFilter.BUY_NOW) },
-                label = { Text("Buy now ($buyNow)") },
-            )
-            FilterChip(
-                selected = filter == ProfessionFilter.REMAINING,
-                onClick = { onFilter(ProfessionFilter.REMAINING) },
-                label = { Text("Remaining") },
-            )
+            CompactFilterChip("All", filter == ProfessionFilter.ALL) { onFilter(ProfessionFilter.ALL) }
+            CompactFilterChip("Buy now ($buyNow)", filter == ProfessionFilter.BUY_NOW) { onFilter(ProfessionFilter.BUY_NOW) }
+            CompactFilterChip("Remaining", filter == ProfessionFilter.REMAINING) { onFilter(ProfessionFilter.REMAINING) }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("vs", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text("vs", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             MedianWindow.entries.forEach { option ->
-                FilterChip(
-                    selected = window == option,
-                    onClick = { onWindow(option) },
-                    label = { Text(option.label) },
-                )
+                CompactFilterChip(option.label, window == option) { onWindow(option) }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             ColorKeyDot(PriceBand.OPPORTUNITY, "≤−40% Opp")
             ColorKeyDot(PriceBand.CHEAP, "Cheap")
             ColorKeyDot(PriceBand.FAIR, "Fair")
             ColorKeyDot(PriceBand.HIGH, "High")
+        }
+    }
+}
+
+@Composable
+private fun CompactFilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.height(32.dp),
+        shape = PillShape,
+        color = if (selected) Gold else MaterialTheme.colorScheme.surfaceVariant,
+    ) {
+        Box(Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+            Text(
+                label,
+                color = if (selected) Color(0xFF2A210F) else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                maxLines = 1,
+                softWrap = false,
+            )
         }
     }
 }
@@ -1007,45 +1259,41 @@ private fun BracketHeader(
             )
             .clickable(onClick = onToggle),
     ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
+                Column(Modifier.weight(1f).padding(end = 8.dp)) {
                     Text(
                         "${plan.bracket.range} · ${plan.bracket.tier}",
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         if (completed) "Skill ${phase?.max ?: ""} reached" else "${formatCopper(plan.remainingCopper)} remaining",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 if (completed) {
-                    Surface(shape = RoundedCornerShape(50), color = CheapGreen.copy(alpha = 0.18f)) {
-                        Text(
-                            "DONE",
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            color = CheapGreen,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
+                    CompactTag(text = "DONE", color = CheapGreen)
                 } else if (partial && phase != null) {
-                    Surface(shape = RoundedCornerShape(50), color = Gold.copy(alpha = 0.18f)) {
-                        Text(
-                            partialPhaseBadge(skillLevel, phase.max, plan.remainingFraction),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            color = Gold,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
+                    CompactTag(
+                        text = partialPhaseBadge(skillLevel, phase.max, plan.remainingFraction),
+                        color = Gold,
+                    )
                 } else {
                     Text(
                         formatSignedPercent(plan.deltaPct),
                         color = priceBandColor(band),
                         fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        softWrap = false,
+                        style = MaterialTheme.typography.labelMedium,
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(6.dp))
                     VerdictPill(bracketVerdictLabel(plan.verdict), plan.verdict)
                 }
                 Icon(
@@ -1053,23 +1301,34 @@ private fun BracketHeader(
                     contentDescription = if (expanded) "Collapse" else "Expand",
                 )
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     "Vendor ${formatRecoveryPercent(cash.vendorRecoveryPct)} · AH ${formatRecoveryPercent(cash.ahRecoveryPct)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
                 )
                 Text(
                     formatNetCost(cash.ahNetCopper),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (cash.ahProfit) CheapGreen else MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
             Text(
                 "${plan.ownedCount} of ${plan.mats.size} owned · ${plan.opportunityCount} opp · ${plan.cheapCount} cheap · ${plan.highCount} high",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             if (plan.bracket.recipesSummary.isNotBlank()) {
                 Text(
@@ -1096,24 +1355,24 @@ private fun MatRow(
 ) {
     Card(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
         Row(
-            Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+            Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Checkbox(checked = row.owned, onCheckedChange = onOwned)
             AsyncImage(
                 model = iconUrl,
                 contentDescription = row.mat.name,
-                modifier = Modifier.size(40.dp).clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
                 contentScale = ContentScale.Crop,
             )
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 val shownQty = if (partial && !row.owned) row.remainingQuantity else row.mat.quantity
                 Text(
                     "×$shownQty ${row.mat.name}",
                     style = MaterialTheme.typography.titleSmall,
                     textDecoration = if (row.owned) TextDecoration.LineThrough else TextDecoration.None,
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (partial && !row.owned && row.remainingQuantity != row.mat.quantity) {
@@ -1121,6 +1380,7 @@ private fun MatRow(
                         "of ${row.mat.quantity}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
                     )
                 }
                 if (!row.mat.note.isNullOrBlank()) {
@@ -1135,13 +1395,7 @@ private fun MatRow(
                 if (row.mat.source == MatSource.VENDOR) {
                     val unit = row.unitCopper?.let(::formatCopper) ?: "—"
                     val total = if (shownQty > 1 && row.stackCopper != null) " · ${formatCopper(row.stackCopper)}" else ""
-                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceVariant) {
-                        Text(
-                            "Vendor · $unit$total",
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
+                    CompactTag(text = "Vendor · $unit$total", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     val unit = row.unitCopper?.let(::formatCopper) ?: "Not listed"
                     val pct = formatSignedPercent(row.deltaPct)
@@ -1150,12 +1404,15 @@ private fun MatRow(
                         color = if (row.band == PriceBand.UNKNOWN) MaterialTheme.colorScheme.onSurface else priceBandColor(row.band),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     if (row.stackCopper != null) {
                         Text(
                             "Stack ${formatCopper(row.stackCopper)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
                         )
                     }
                 }
@@ -1166,11 +1423,13 @@ private fun MatRow(
                         Text(
                             badge.name,
                             color = badgeColor(badge),
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false,
                         )
                     }
-                    IconButton(onClick = onWatch) {
+                    IconButton(onClick = onWatch, modifier = Modifier.size(36.dp)) {
                         Icon(
                             if (watched) Icons.Filled.Notifications else Icons.Outlined.Notifications,
                             contentDescription = if (watched) "Remove from watchlist" else "Add to watchlist",
@@ -1190,13 +1449,21 @@ private fun VerdictPill(label: String, verdict: BuyVerdict) {
         BuyVerdict.BUY_DIPS -> Gold
         BuyVerdict.WAIT -> Color(0xFFF87171)
     }
-    Surface(shape = RoundedCornerShape(50), color = color.copy(alpha = 0.18f)) {
+    CompactTag(text = label, color = color)
+}
+
+@Composable
+private fun CompactTag(text: String, color: Color) {
+    Surface(shape = PillShape, color = color.copy(alpha = 0.18f)) {
         Text(
-            label,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            text,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
             color = color,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

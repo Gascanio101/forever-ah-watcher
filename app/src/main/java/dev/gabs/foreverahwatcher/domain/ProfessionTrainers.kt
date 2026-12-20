@@ -71,7 +71,7 @@ fun unlockKindLabel(kind: UnlockKind): String {
     return when (kind) {
         UnlockKind.TRAINER -> "TRAINER"
         UnlockKind.VENDOR_BOOK -> "VENDOR BOOK"
-        UnlockKind.QUEST -> "QUEST"
+        UnlockKind.QUEST -> "QUEST UNLOCK"
     }
 }
 
