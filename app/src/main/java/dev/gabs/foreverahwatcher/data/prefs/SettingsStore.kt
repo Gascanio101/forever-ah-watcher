@@ -1,6 +1,9 @@
 package dev.gabs.foreverahwatcher.data.prefs
 
 import android.content.Context
+import dev.gabs.foreverahwatcher.domain.DEFAULT_SKILL_LEVEL
+import dev.gabs.foreverahwatcher.domain.clampSkillLevel
+import dev.gabs.foreverahwatcher.domain.skillLevelPrefKey
 
 class SettingsStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences(NAME, Context.MODE_PRIVATE)
@@ -29,6 +32,15 @@ class SettingsStore(context: Context) {
 
     fun setLastUpdateCheckEpochMs(epochMs: Long) {
         prefs.edit().putLong(KEY_UPDATE_CHECK, epochMs).apply()
+    }
+
+    fun skillLevel(professionId: String): Int {
+        val key = skillLevelPrefKey(professionId)
+        return if (prefs.contains(key)) clampSkillLevel(prefs.getInt(key, DEFAULT_SKILL_LEVEL)) else DEFAULT_SKILL_LEVEL
+    }
+
+    fun setSkillLevel(professionId: String, level: Int) {
+        prefs.edit().putInt(skillLevelPrefKey(professionId), clampSkillLevel(level)).apply()
     }
 
     companion object {
