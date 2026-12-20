@@ -51,6 +51,8 @@ import dev.gabs.foreverahwatcher.domain.showsFactionToggle
 import dev.gabs.foreverahwatcher.domain.trainerCoords
 import dev.gabs.foreverahwatcher.domain.trainerPlace
 import dev.gabs.foreverahwatcher.domain.unlockCaption
+import dev.gabs.foreverahwatcher.domain.unlockKindLabel
+import dev.gabs.foreverahwatcher.domain.rankLabel
 import kotlin.math.roundToInt
 
 private val Gold = Color(0xFFE0B15A)
@@ -63,10 +65,22 @@ fun TrainerUnlockCard(
     neutralChoice: HouseFaction,
     onNeutralChoice: (HouseFaction) -> Unit,
     onOpenMap: (TrainerSpot) -> Unit,
+    rankCaption: String? = null,
 ) {
     val spot = selectTrainerSpot(unlock, houseFaction, neutralChoice) ?: return
     Card(Modifier.fillMaxWidth().clickable { onOpenMap(spot) }) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    rankCaption ?: rankLabel(unlock.bracketId),
+                    color = Gold,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                )
+                UnlockKindBadge(unlockKindLabel(spot.kind))
+                Text("Map ↗", color = Gold, style = MaterialTheme.typography.labelLarge)
+            }
             if (unlock.both != null) {
                 FactionPill("Both factions")
             } else if (showsFactionToggle(unlock, houseFaction)) {
@@ -229,6 +243,19 @@ private fun FactionPill(label: String) {
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             color = Gold,
             style = MaterialTheme.typography.labelLarge,
+        )
+    }
+}
+
+@Composable
+internal fun UnlockKindBadge(label: String) {
+    Surface(shape = RoundedCornerShape(50), color = Gold.copy(alpha = 0.16f)) {
+        Text(
+            label,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            color = Gold,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
         )
     }
 }

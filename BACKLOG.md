@@ -1,18 +1,19 @@
 # Forever AH Watcher — Product Backlog
 
 - **App package:** `dev.gabs.foreverahwatcher` (Android — Kotlin, Jetpack Compose, Material 3, Room, WorkManager, Coil)
-- **Current version:** `v1.1.0` (`versionCode` 11, 102 unit tests passing)
+- **Current version:** `v1.2.0` (`versionCode` 12, 109 unit tests passing)
 - **Releases:** https://github.com/Gascanio101/forever-ah-watcher/releases
 - **Default AH:** EU PvP — Alliance (`eu-110`, `house_key` `18` on `forever-ah.com/v1`, `eu-2-110` on `auctionhouse.tk.gg`)
 
 ---
 
-## Shipped (through v1.1.0)
+## Shipped (through v1.2.0)
 - Live Auction House search & watchlist with user-created categories + built-in Favourites
 - 24h / 7d / 30d median comparison with 4-tier dip color coding (customizable Opportunity `%` threshold, default ≤ −40%)
 - Hourly `WorkManager` price-target push alerts (Buy-below / Sell-above, consecutive hours at target, hourly sold count)
 - 3-tab Item Detail: Overview, Price History (24h/7d/30d/All with slider scroll & drag-only scrubbing), Trading (Supply 1h/24h with color-coded curved trend arrows, Market & Depth, single Break-even card)
-- Professions (1–300) planner for Enchanting, Tailoring, and Leatherworking (`1–75`, `75–150`, `150–225`, `225–300`) with Buy/Wait signals, owned checkboxes, Vendor pills, 1-tap Watchlist bell, and lvl 75/150/225 trainer cards with Classic zone maps + tap-to-zoom pins
+- Professions (1–300) planner for all 8 crafting & secondary professions (Alchemy, Blacksmithing, Enchanting, Engineering, Leatherworking, Tailoring, Cooking, First Aid) with a grouped Material 3 dropdown, live material cost, Vendor / AH (−5% cut, vendor floor) cash-back %, owned checkboxes, Buy/Wait signals, Vendor pills, 1-tap Watchlist bell, and lvl 75/150/225 trainer cards with Classic zone maps + tap-to-zoom pins
+- Gathering (4) trainer tab for Herbalism, Mining, Skinning, and Fishing, defaulting to the active AH faction, with Journeyman / Expert / Artisan cards, unlock badges, and zone maps
 - 1-tap in-app GitHub Releases updater with consistent sideload signing key
 
 ---
@@ -28,8 +29,7 @@
 
 ## Backlog — Core Expansions & Differentiators
 6. **Zero-login character sync (`Name + Region`)** — Pull a character's current professions, skill points, and recipes via Blizzard's WoW Forever Profile API (`profile-forever-eu`, `firstname-surname`, level 10+) to auto-check completed profession brackets.
-7. **Remaining crafting professions + crafted-output recovery** — Expand the 1–300 Professions planner beyond Enchanting, Tailoring, and Leatherworking (Alchemy, Blacksmithing, Engineering, Cooking, First Aid) and show net leveling cost after vendoring or selling crafted outputs.
-8. **Merchant's Favor & Craftsman's Writs optimizer (Forever-exclusive)** — Live ranking of the cheapest AH items per point of Merchant's Favor (Waylaid Crates) and Craftsman's Writs reputation.
-9. **Crafting profit ranked by daily sales volume** — Live mat-cost vs. sale-price margins after AH cuts, ranked by gold/day or units sold/day using 24h sold volume so crafters avoid illiquid traps.
-10. **Vendor-flip & Arcane Salvager (Boosted Disenchanting) scanner** — Dedicated deals feed highlighting items listed below NPC vendor price or below expected disenchant value with a loss-risk indicator.
-11. **Hourly live-AH gold farms** — Open-world gold farm rankings repriced hourly from live AH prices.
+7. **Merchant's Favor & Craftsman's Writs optimizer (Forever-exclusive)** — Live ranking of the cheapest AH items per point of Merchant's Favor (Waylaid Crates) and Craftsman's Writs reputation.
+8. **Crafting profit ranked by daily sales volume** — Live mat-cost vs. sale-price margins after AH cuts, ranked by gold/day or units sold/day using 24h sold volume so crafters avoid illiquid traps.
+9. **Vendor-flip & Arcane Salvager (Boosted Disenchanting) scanner** — Dedicated deals feed highlighting items listed below NPC vendor price or below expected disenchant value with a loss-risk indicator.
+10. **Hourly live-AH gold farms** — Open-world gold farm rankings repriced hourly from live AH prices.

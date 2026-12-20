@@ -22,9 +22,12 @@ class ProfessionTrainerTest {
 
     @Test
     fun everyProfessionUnlockHasAValidTrainerAndMap() {
-        val professions = listOf("enchanting", "tailoring", "leatherworking")
+        val professions = listOf(
+            "enchanting", "tailoring", "leatherworking", "alchemy", "blacksmithing",
+            "engineering", "cooking", "first_aid", "herbalism", "mining", "skinning", "fishing",
+        )
         val brackets = listOf("75-150", "150-225", "225-300")
-        assertEquals(9, trainers.size)
+        assertEquals(36, trainers.size)
         professions.forEach { professionId ->
             brackets.forEach { bracketId ->
                 val unlock = trainerUnlock(trainers, professionId, bracketId)

@@ -22,6 +22,8 @@ data class ProfessionBracket(
     val tier: String,
     val range: String,
     val mats: List<ProfessionMat>,
+    val outputs: List<ProfessionOutput> = emptyList(),
+    val recipesSummary: String = "",
 )
 
 data class Profession(
@@ -64,6 +66,7 @@ data class BracketPlan(
     val highCount: Int,
     val verdict: BuyVerdict,
     val deltaPct: Double?,
+    val cashBack: CashBack,
 )
 
 data class ProfessionPlan(
@@ -78,16 +81,26 @@ data class ProfessionPlan(
     val verdict: BuyVerdict,
     val bestDips: List<PlannedMat>,
     val snapshot: String?,
+    val cashBack: CashBack,
 )
 
 fun ownedKey(professionId: String, bracketId: String, itemId: Long): String {
     return "$professionId|$bracketId|$itemId"
 }
 
-fun professionAhIds(profession: Profession): List<Long> {
+fun professionMaterialAhIds(profession: Profession): List<Long> {
     return profession.brackets.flatMap { bracket ->
         bracket.mats.filter { it.source == MatSource.AH }.map { it.itemId }
     }.distinct()
+}
+
+fun professionOutputIds(profession: Profession): List<Long> {
+    return profession.brackets.flatMap { bracket -> bracket.outputs.map { it.itemId } }.distinct()
+}
+
+/** Auction materials plus crafted outputs, so one market batch covers cost and cash-back. */
+fun professionAhIds(profession: Profession): List<Long> {
+    return (professionMaterialAhIds(profession) + professionOutputIds(profession)).distinct()
 }
 
 fun matBadge(band: PriceBand): MatBadge? {
@@ -161,6 +174,11 @@ fun planProfession(
         verdict = verdictFor(buyCount, priced.size),
         bestDips = dips,
         snapshot = quotes.values.mapNotNull { it.snapshot }.maxOrNull(),
+        cashBack = cashBackFor(
+            materialCostCopper = remaining,
+            outputs = profession.brackets.flatMap { it.outputs },
+            quotes = quotes,
+        ),
     )
 }
 
@@ -236,5 +254,6 @@ private fun planBracket(
         highCount = unownedAh.count { it.band == PriceBand.HIGH },
         verdict = verdictFor(buyCount, priced.size),
         deltaPct = percentDelta(remaining.takeIf { medianRemaining > 0L }, medianRemaining.takeIf { it > 0L }),
+        cashBack = cashBackFor(remaining, bracket.outputs, quotes),
     )
 }

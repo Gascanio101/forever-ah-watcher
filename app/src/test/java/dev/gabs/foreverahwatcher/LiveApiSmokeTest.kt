@@ -134,7 +134,7 @@ class LiveApiSmokeTest {
         val catalog = parseProfessionCatalog(professionCatalogJson())
         val enchanting = catalog.first { it.id == "enchanting" }
         val ids = professionAhIds(enchanting)
-        assertEquals(21, ids.size)
+        assertEquals(22, ids.size)
         val api = ForeverAhApi(client(trustManagerFor(bundledAnchors())))
         runBlocking {
             val batch = api.market(18, ids)

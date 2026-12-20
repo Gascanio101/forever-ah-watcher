@@ -49,7 +49,13 @@ import dev.gabs.foreverahwatcher.domain.TrainerUnlock
 import dev.gabs.foreverahwatcher.domain.cleanOpportunityThreshold
 import dev.gabs.foreverahwatcher.domain.ownedKey
 import dev.gabs.foreverahwatcher.domain.periodMedianCopper
+import dev.gabs.foreverahwatcher.domain.DEFAULT_CRAFTING_PROFESSION_ID
+import dev.gabs.foreverahwatcher.domain.DEFAULT_GATHERING_PROFESSION_ID
+import dev.gabs.foreverahwatcher.domain.HouseFaction
+import dev.gabs.foreverahwatcher.domain.ProfessionSection
+import dev.gabs.foreverahwatcher.domain.chunkItemIds
 import dev.gabs.foreverahwatcher.domain.professionAhIds
+import dev.gabs.foreverahwatcher.domain.professionMaterialAhIds
 import dev.gabs.foreverahwatcher.domain.toCopper
 import dev.gabs.foreverahwatcher.domain.watchlistNeedsRefresh
 import android.content.pm.PackageManager
@@ -120,7 +126,10 @@ data class UiState(
     val mainTab: MainTab = MainTab.WATCHLIST,
     val professions: List<Profession> = emptyList(),
     val trainers: List<TrainerUnlock> = emptyList(),
-    val selectedProfessionId: String = "enchanting",
+    val selectedProfessionId: String = DEFAULT_CRAFTING_PROFESSION_ID,
+    val professionSection: ProfessionSection = ProfessionSection.CRAFTING,
+    val selectedGatheringId: String = DEFAULT_GATHERING_PROFESSION_ID,
+    val gatheringFactionOverride: HouseFaction? = null,
     val professionFilter: ProfessionFilter = ProfessionFilter.ALL,
     val expandedBrackets: Set<String> = setOf("1-75"),
     val ownedKeys: Set<String> = emptySet(),
@@ -366,7 +375,14 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
     fun selectHouse(house: House) {
         container.settings.setHouseKey(house.houseKey)
         val detail = _state.value.detail
-        _state.update { it.copy(house = house, showHouses = false, professionQuotes = emptyMap()) }
+        _state.update {
+            it.copy(
+                house = house,
+                showHouses = false,
+                professionQuotes = emptyMap(),
+                gatheringFactionOverride = null,
+            )
+        }
         autoRefreshHouse = null
         refreshHouse(house.houseKey, force = true)
         if (_state.value.mainTab == MainTab.PROFESSIONS) refreshProfessions(force = true)
@@ -1190,9 +1206,23 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         if (tab == MainTab.PROFESSIONS) refreshProfessions(force = false)
     }
 
+    fun selectProfessionSection(section: ProfessionSection) {
+        _state.update { it.copy(professionSection = section) }
+        if (section == ProfessionSection.CRAFTING) refreshProfessions(force = false)
+    }
+
     fun selectProfession(id: String) {
         _state.update { it.copy(selectedProfessionId = id, expandedBrackets = setOf("1-75")) }
         refreshProfessions(force = false)
+    }
+
+    fun selectGathering(id: String) {
+        _state.update { it.copy(selectedGatheringId = id) }
+    }
+
+    fun selectGatheringFaction(faction: HouseFaction) {
+        if (faction != HouseFaction.ALLIANCE && faction != HouseFaction.HORDE) return
+        _state.update { it.copy(gatheringFactionOverride = faction) }
     }
 
     fun selectProfessionFilter(filter: ProfessionFilter) {
@@ -1224,10 +1254,12 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
 
     fun refreshProfessions(force: Boolean = true) {
         val house = _state.value.house ?: return
+        if (_state.value.professionSection != ProfessionSection.CRAFTING) return
         val profession = _state.value.professions.firstOrNull { it.id == _state.value.selectedProfessionId } ?: return
         professionJob?.cancel()
         professionJob = viewModelScope.launch {
             val ids = professionAhIds(profession)
+            val materialIds = professionMaterialAhIds(profession)
             val dao = container.database.professionDao()
             val cached = dao.quotes(house.houseKey).filter { it.itemId in ids }
             val now = System.currentTimeMillis()
@@ -1241,9 +1273,15 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             }
             _state.update { it.copy(professionsLoading = true, professionsError = null) }
             try {
-                val batch = container.api.market(house.houseKey, ids)
+                val marketQuotes = mutableMapOf<Long, dev.gabs.foreverahwatcher.domain.MarketQuote>()
+                var asOf: String? = null
+                for (chunk in chunkItemIds(ids)) {
+                    val batch = container.api.market(house.houseKey, chunk)
+                    marketQuotes.putAll(batch.quotes)
+                    asOf = batch.asOf ?: asOf
+                }
                 val quotes = ids.associateWith { itemId ->
-                    val quote = batch.quotes[itemId]
+                    val quote = marketQuotes[itemId]
                     val previous = _state.value.professionQuotes[itemId]
                     ProfessionQuote(
                         itemId = itemId,
@@ -1251,12 +1289,12 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                         median24 = previous?.median24 ?: quote?.medianUnit,
                         median7d = previous?.median7d ?: quote?.medianUnit,
                         median30d = previous?.median30d ?: quote?.medianUnit,
-                        snapshot = quote?.ts ?: batch.asOf,
+                        snapshot = quote?.ts ?: asOf,
                     )
                 }
                 _state.update { it.copy(professionQuotes = quotes, professionsLoading = false) }
                 persistProfessionQuotes(house.houseKey, quotes, now)
-                for (itemId in ids) {
+                for (itemId in materialIds) {
                     val series = try {
                         container.api.history(house.houseKey, itemId, HistoryRange.DAYS_30)
                     } catch (e: CancellationException) {
