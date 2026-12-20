@@ -19,11 +19,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -38,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -46,13 +44,13 @@ import dev.gabs.foreverahwatcher.domain.HouseFaction
 import dev.gabs.foreverahwatcher.domain.TrainerSpot
 import dev.gabs.foreverahwatcher.domain.TrainerUnlock
 import dev.gabs.foreverahwatcher.domain.pinFraction
+import dev.gabs.foreverahwatcher.domain.rankLabel
 import dev.gabs.foreverahwatcher.domain.selectTrainerSpot
 import dev.gabs.foreverahwatcher.domain.showsFactionToggle
 import dev.gabs.foreverahwatcher.domain.trainerCoords
 import dev.gabs.foreverahwatcher.domain.trainerPlace
 import dev.gabs.foreverahwatcher.domain.unlockCaption
 import dev.gabs.foreverahwatcher.domain.unlockKindLabel
-import dev.gabs.foreverahwatcher.domain.rankLabel
 import kotlin.math.roundToInt
 
 private val Gold = Color(0xFFE0B15A)
@@ -66,77 +64,125 @@ fun TrainerUnlockCard(
     onNeutralChoice: (HouseFaction) -> Unit,
     onOpenMap: (TrainerSpot) -> Unit,
     rankCaption: String? = null,
+    compact: Boolean = false,
 ) {
     val spot = selectTrainerSpot(unlock, houseFaction, neutralChoice) ?: return
     Card(Modifier.fillMaxWidth().clickable { onOpenMap(spot) }) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 Text(
-                    rankCaption ?: rankLabel(unlock.bracketId),
+                    if (compact) {
+                        "${unlockCaption(unlock.thresholdLabel)} · ${spot.npcName}"
+                    } else {
+                        rankCaption ?: rankLabel(unlock.bracketId)
+                    },
                     color = Gold,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                UnlockKindBadge(unlockKindLabel(spot.kind))
-                Text("Map ↗", color = Gold, style = MaterialTheme.typography.labelLarge)
+                if (!compact) {
+                    UnlockKindBadge(unlockKindLabel(spot.kind))
+                }
+                MapActionPill(onClick = { onOpenMap(spot) })
             }
-            if (unlock.both != null) {
+            if (unlock.both != null && !compact) {
                 FactionPill("Both factions")
             } else if (showsFactionToggle(unlock, houseFaction)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    CompactFactionChip(
+                        label = "Alliance",
                         selected = neutralChoice != HouseFaction.HORDE,
                         onClick = { onNeutralChoice(HouseFaction.ALLIANCE) },
-                        label = { Text("Alliance") },
                     )
-                    FilterChip(
+                    CompactFactionChip(
+                        label = "Horde",
                         selected = neutralChoice == HouseFaction.HORDE,
                         onClick = { onNeutralChoice(HouseFaction.HORDE) },
-                        label = { Text("Horde") },
                     )
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (compact) {
+                Text(
+                    "${trainerPlace(spot)} (${trainerCoords(spot)})",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            } else {
+                Text(spot.npcName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    "${trainerPlace(spot)} (${trainerCoords(spot)})",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (!spot.note.isNullOrBlank()) {
                     Text(
-                        unlockCaption(unlock.thresholdLabel),
-                        color = Gold,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Medium,
-                    )
-                    Text(spot.npcName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text(
-                        trainerPlace(spot),
-                        style = MaterialTheme.typography.bodyMedium,
+                        spot.note,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceVariant) {
-                        Text(
-                            trainerCoords(spot),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
-                    if (!spot.note.isNullOrBlank()) {
-                        Text(
-                            spot.note,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
                 }
                 TrainerMap(
                     spot = spot,
                     pulsing = false,
                     modifier = Modifier
-                        .width(96.dp)
-                        .height(64.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .fillMaxWidth()
+                        .height(132.dp)
+                        .clip(RoundedCornerShape(10.dp))
                         .clickable { onOpenMap(spot) },
                 )
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
+        }
+    }
+}
+
+@Composable
+private fun MapActionPill(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.height(28.dp),
+        shape = RoundedCornerShape(50),
+        color = Gold.copy(alpha = 0.16f),
+    ) {
+        Box(Modifier.padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+            Text(
+                "Map ↗",
+                color = Gold,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
+    }
+}
+
+@Composable
+private fun CompactFactionChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.height(28.dp),
+        shape = RoundedCornerShape(50),
+        color = if (selected) Gold else MaterialTheme.colorScheme.surfaceVariant,
+    ) {
+        Box(Modifier.padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+            Text(
+                label,
+                color = if (selected) Color(0xFF2A210F) else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
+            )
         }
     }
 }
@@ -242,7 +288,9 @@ private fun FactionPill(label: String) {
             label,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             color = Gold,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            softWrap = false,
         )
     }
 }
@@ -256,6 +304,8 @@ internal fun UnlockKindBadge(label: String) {
             color = Gold,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false,
         )
     }
 }

@@ -1,19 +1,20 @@
 package dev.gabs.foreverahwatcher.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -22,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.gabs.foreverahwatcher.domain.HouseFaction
 import dev.gabs.foreverahwatcher.domain.TrainerSpot
@@ -48,19 +50,15 @@ fun GatheringBody(
             Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 12.dp, vertical = 4.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             gatheringChoices().forEach { choice ->
-                FilterChip(
+                GatheringChip(
+                    label = choice.name,
                     selected = choice.id == state.selectedGatheringId,
                     onClick = { viewModel.selectGathering(choice.id) },
-                    label = { Text(choice.name) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Gold,
-                        selectedLabelColor = Color(0xFF2A210F),
-                    ),
                 )
             }
         }
@@ -73,8 +71,11 @@ fun GatheringBody(
                 "${professionDisplayName(state.selectedGatheringId)} trainers",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 FactionSwitchPill(
                     label = "Alliance",
                     selected = faction == HouseFaction.ALLIANCE,
@@ -87,13 +88,19 @@ fun GatheringBody(
                 )
             }
         }
-        Text(
-            professionSubtitle(state.selectedGatheringId) +
-                ". Herbalism, Mining & Skinning capital city trainers teach all ranks 1–300. Fishing uses a vendor book (150) & quest (225).",
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Surface(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            color = Gold.copy(alpha = 0.10f),
+        ) {
+            Text(
+                professionSubtitle(state.selectedGatheringId) +
+                    ". Herbalism, Mining & Skinning capital city trainers teach all ranks 1–300. Fishing uses a vendor book (150) & quest (225).",
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (unlocks.isEmpty()) {
             Text(
                 "Trainer locations are unavailable.",
@@ -121,18 +128,46 @@ fun GatheringBody(
 }
 
 @Composable
+private fun GatheringChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.height(32.dp),
+        shape = RoundedCornerShape(50),
+        color = if (selected) Gold.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceVariant,
+        border = if (selected) BorderStroke(1.dp, CheapGreenBorder) else null,
+    ) {
+        Box(Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+            Text(
+                label,
+                color = if (selected) Color(0xFF86EFAC) else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
+    }
+}
+
+private val CheapGreenBorder = Color(0xFF4ADE80)
+
+@Composable
 private fun FactionSwitchPill(label: String, selected: Boolean, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
+        modifier = Modifier.height(28.dp),
         shape = RoundedCornerShape(50),
         color = if (selected) Color(0xFF1E3A5F) else MaterialTheme.colorScheme.surfaceVariant,
     ) {
-        Text(
-            label.uppercase(),
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            color = if (selected) Color(0xFF93C5FD) else MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-        )
+        Box(Modifier.padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+            Text(
+                label.uppercase(),
+                color = if (selected) Color(0xFF93C5FD) else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
     }
 }

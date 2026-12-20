@@ -1,13 +1,14 @@
 # Forever AH Watcher — Product Backlog
 
 - **App package:** `dev.gabs.foreverahwatcher` (Android — Kotlin, Jetpack Compose, Material 3, Room, WorkManager, Coil)
-- **Current version:** `v1.3.0` (`versionCode` 13, 115 unit tests passing)
+- **Current version:** `v1.3.1` (`versionCode` 14, 115 unit tests passing)
 - **Releases:** https://github.com/Gascanio101/forever-ah-watcher/releases
 - **Default AH:** EU PvP — Alliance (`eu-110`, `house_key` `18` on `forever-ah.com/v1`, `eu-2-110` on `auctionhouse.tk.gg`)
 
 ---
 
-## Shipped (through v1.3.0)
+## Shipped (through v1.3.1)
+- Professions (1–300) phone layout cleanup: compact Crafting/Gathering switcher, grouped dropdown, single-row Current Skill Level bar, cash-back meters, 4-column phase tiles, and Gathering trainer cards that stay single-line on 360–412dp screens.
 - Crafting summary phase breakdown for 75 / 150 / 225 / 300, selectable remaining-scope pills, and a per-profession Current Skill Level (0–299) that scales remaining materials, costs, and Vendor/AH cash-back. Completed brackets collapse to Done, the active partial bracket scales with `ceil(quantity × remaining fraction)`, and each profession keeps its saved skill level across switches and restarts.
 - Live Auction House search & watchlist with user-created categories + built-in Favourites
 - 24h / 7d / 30d median comparison with 4-tier dip color coding (customizable Opportunity `%` threshold, default ≤ −40%)
