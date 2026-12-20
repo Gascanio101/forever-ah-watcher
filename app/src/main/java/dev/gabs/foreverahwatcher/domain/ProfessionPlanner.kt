@@ -53,6 +53,7 @@ data class PlannedMat(
     val deltaPct: Double?,
     val band: PriceBand,
     val badge: MatBadge?,
+    val remainingQuantity: Int = mat.quantity,
 )
 
 data class BracketPlan(
@@ -67,6 +68,8 @@ data class BracketPlan(
     val verdict: BuyVerdict,
     val deltaPct: Double?,
     val cashBack: CashBack,
+    val remainingFraction: Double = 1.0,
+    val progress: BracketProgress = BracketProgress.FULL,
 )
 
 data class ProfessionPlan(
@@ -82,6 +85,7 @@ data class ProfessionPlan(
     val bestDips: List<PlannedMat>,
     val snapshot: String?,
     val cashBack: CashBack,
+    val skillLevel: Int = DEFAULT_SKILL_LEVEL,
 )
 
 fun ownedKey(professionId: String, bracketId: String, itemId: Long): String {
@@ -147,6 +151,7 @@ fun planProfession(
     owned: Set<String>,
     quotes: Map<Long, ProfessionQuote>,
     window: MedianWindow,
+    skillLevel: Int = DEFAULT_SKILL_LEVEL,
 ): ProfessionPlan {
     val brackets = profession.brackets.map { bracket ->
         planBracket(profession.id, bracket, owned, quotes, window)
@@ -179,10 +184,14 @@ fun planProfession(
             outputs = profession.brackets.flatMap { it.outputs },
             quotes = quotes,
         ),
-    )
+        skillLevel = DEFAULT_SKILL_LEVEL,
+    ).let { full -> applySkillLevel(full, quotes, skillLevel) }
 }
 
 fun filterBracketMats(bracket: BracketPlan, filter: ProfessionFilter): List<PlannedMat> {
+    if (bracket.progress == BracketProgress.COMPLETED && filter != ProfessionFilter.ALL) {
+        return emptyList()
+    }
     return when (filter) {
         ProfessionFilter.ALL -> bracket.mats
         ProfessionFilter.REMAINING -> bracket.mats.filter { !it.owned }
@@ -193,7 +202,9 @@ fun filterBracketMats(bracket: BracketPlan, filter: ProfessionFilter): List<Plan
 }
 
 fun buyNowCount(plan: ProfessionPlan): Int {
-    return plan.brackets.sumOf { bracket -> filterBracketMats(bracket, ProfessionFilter.BUY_NOW).size }
+    return plan.brackets
+        .filter { it.progress != BracketProgress.COMPLETED }
+        .sumOf { bracket -> filterBracketMats(bracket, ProfessionFilter.BUY_NOW).size }
 }
 
 private fun planBracket(
@@ -218,6 +229,7 @@ private fun planBracket(
                 deltaPct = null,
                 band = PriceBand.UNKNOWN,
                 badge = null,
+                remainingQuantity = mat.quantity,
             )
         } else {
             val quote = quotes[mat.itemId]
@@ -234,6 +246,7 @@ private fun planBracket(
                 deltaPct = percentDelta(quote?.minUnit, median),
                 band = band,
                 badge = matBadge(band),
+                remainingQuantity = mat.quantity,
             )
         }
     }
@@ -255,5 +268,90 @@ private fun planBracket(
         verdict = verdictFor(buyCount, priced.size),
         deltaPct = percentDelta(remaining.takeIf { medianRemaining > 0L }, medianRemaining.takeIf { it > 0L }),
         cashBack = cashBackFor(remaining, bracket.outputs, quotes),
+        remainingFraction = 1.0,
+        progress = BracketProgress.FULL,
+    )
+}
+
+fun applySkillLevel(
+    plan: ProfessionPlan,
+    quotes: Map<Long, ProfessionQuote>,
+    skillLevel: Int,
+): ProfessionPlan {
+    val level = clampSkillLevel(skillLevel)
+    val brackets = plan.brackets.map { bracket -> applySkillToBracket(bracket, quotes, level) }
+    val remainingBrackets = brackets.filter { it.progress != BracketProgress.COMPLETED }
+    val rows = remainingBrackets.flatMap { it.mats }
+    val unownedAh = rows.filter { !it.owned && it.mat.source == MatSource.AH }
+    val priced = unownedAh.filter { it.badge != null }
+    val buyCount = priced.count { it.badge == MatBadge.BUY }
+    val remaining = remainingBrackets.sumOf { it.remainingCopper }
+    val medianRemaining = remainingBrackets.sumOf { it.medianRemainingCopper }
+    val dips = unownedAh
+        .filter { it.band == PriceBand.OPPORTUNITY || it.band == PriceBand.CHEAP }
+        .sortedWith(compareBy<PlannedMat> { it.deltaPct ?: 0.0 }.thenBy { it.mat.name })
+        .distinctBy { it.mat.itemId }
+        .take(3)
+    val outputs = remainingBrackets.flatMap { bracket ->
+        scaleOutputs(bracket.bracket.outputs, bracket.remainingFraction)
+    }
+    return plan.copy(
+        brackets = brackets,
+        remainingCopper = remaining,
+        medianRemainingCopper = medianRemaining,
+        savingsCopper = medianRemaining - remaining,
+        ownedCount = rows.count { it.owned },
+        matCount = rows.size,
+        cheapCount = buyCount,
+        verdict = verdictFor(buyCount, priced.size),
+        bestDips = dips,
+        cashBack = cashBackFor(remaining, outputs, quotes),
+        skillLevel = level,
+    )
+}
+
+private fun applySkillToBracket(
+    plan: BracketPlan,
+    quotes: Map<Long, ProfessionQuote>,
+    skillLevel: Int,
+): BracketPlan {
+    val fraction = bracketRemainingFraction(plan.bracket.id, skillLevel)
+    val progress = bracketProgress(fraction)
+    if (progress == BracketProgress.FULL) {
+        return plan.copy(
+            remainingFraction = 1.0,
+            progress = BracketProgress.FULL,
+            mats = plan.mats.map { it.copy(remainingQuantity = it.mat.quantity) },
+        )
+    }
+    if (progress == BracketProgress.COMPLETED) {
+        return plan.copy(
+            remainingCopper = 0L,
+            medianRemainingCopper = 0L,
+            remainingFraction = 0.0,
+            progress = BracketProgress.COMPLETED,
+            cashBack = cashBackFor(0L, emptyList(), quotes),
+            mats = plan.mats.map { it.copy(remainingQuantity = 0) },
+        )
+    }
+    val mats = plan.mats.map { row ->
+        val remainingQty = if (row.owned) row.mat.quantity else scaledQuantity(row.mat.quantity, fraction)
+        row.copy(
+            remainingQuantity = remainingQty,
+            stackCopper = row.unitCopper?.times(remainingQty.toLong()),
+            medianStackCopper = row.medianCopper?.times(remainingQty.toLong()),
+        )
+    }
+    val remainingRows = mats.filter { !it.owned }
+    val remaining = remainingRows.sumOf { it.stackCopper ?: 0L }
+    val medianRemaining = remainingRows.sumOf { it.medianStackCopper ?: it.stackCopper ?: 0L }
+    return plan.copy(
+        mats = mats,
+        remainingCopper = remaining,
+        medianRemainingCopper = medianRemaining,
+        deltaPct = percentDelta(remaining.takeIf { medianRemaining > 0L }, medianRemaining.takeIf { it > 0L }),
+        cashBack = cashBackFor(remaining, scaleOutputs(plan.bracket.outputs, fraction), quotes),
+        remainingFraction = fraction,
+        progress = BracketProgress.PARTIAL,
     )
 }

@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -45,11 +47,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,29 +61,44 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import dev.gabs.foreverahwatcher.domain.BracketPlan
+import dev.gabs.foreverahwatcher.domain.BracketProgress
 import dev.gabs.foreverahwatcher.domain.BuyVerdict
 import dev.gabs.foreverahwatcher.domain.CashBack
+import dev.gabs.foreverahwatcher.domain.DEFAULT_SKILL_LEVEL
 import dev.gabs.foreverahwatcher.domain.HouseFaction
+import dev.gabs.foreverahwatcher.domain.MAX_SKILL_LEVEL
+import dev.gabs.foreverahwatcher.domain.MIN_SKILL_LEVEL
 import dev.gabs.foreverahwatcher.domain.MatBadge
 import dev.gabs.foreverahwatcher.domain.MatSource
 import dev.gabs.foreverahwatcher.domain.MedianWindow
+import dev.gabs.foreverahwatcher.domain.PhaseScope
 import dev.gabs.foreverahwatcher.domain.PlannedMat
 import dev.gabs.foreverahwatcher.domain.PriceBand
 import dev.gabs.foreverahwatcher.domain.ProfessionChoice
 import dev.gabs.foreverahwatcher.domain.ProfessionFilter
 import dev.gabs.foreverahwatcher.domain.ProfessionPlan
 import dev.gabs.foreverahwatcher.domain.ProfessionSection
+import dev.gabs.foreverahwatcher.domain.SKILL_PHASES
 import dev.gabs.foreverahwatcher.domain.bracketVerdictLabel
 import dev.gabs.foreverahwatcher.domain.buyNowCount
+import dev.gabs.foreverahwatcher.domain.cashBackForScope
+import dev.gabs.foreverahwatcher.domain.clampSkillLevel
 import dev.gabs.foreverahwatcher.domain.classifyPriceBand
 import dev.gabs.foreverahwatcher.domain.filterBracketMats
 import dev.gabs.foreverahwatcher.domain.formatCopper
@@ -88,8 +107,16 @@ import dev.gabs.foreverahwatcher.domain.formatRecoveryPercent
 import dev.gabs.foreverahwatcher.domain.formatSignedPercent
 import dev.gabs.foreverahwatcher.domain.groupedCraftingChoices
 import dev.gabs.foreverahwatcher.domain.houseFaction
+import dev.gabs.foreverahwatcher.domain.partialPhaseBadge
+import dev.gabs.foreverahwatcher.domain.phasePillLabel
+import dev.gabs.foreverahwatcher.domain.phaseScopeFor
 import dev.gabs.foreverahwatcher.domain.planProfession
+import dev.gabs.foreverahwatcher.domain.remainingPercentLabel
+import dev.gabs.foreverahwatcher.domain.remainingRangeLabel
+import dev.gabs.foreverahwatcher.domain.savingsForScope
 import dev.gabs.foreverahwatcher.domain.savingsLabel
+import dev.gabs.foreverahwatcher.domain.scopeSummaryLabel
+import dev.gabs.foreverahwatcher.domain.skillPhase
 import dev.gabs.foreverahwatcher.domain.trainerUnlock
 import dev.gabs.foreverahwatcher.domain.verdictLabel
 
@@ -102,9 +129,13 @@ private val CheapGreen = Color(0xFF4ADE80)
 fun ProfessionsScreen(state: UiState, viewModel: WatchlistViewModel) {
     val profession = state.professions.firstOrNull { it.id == state.selectedProfessionId }
         ?: state.professions.firstOrNull()
-    val plan = remember(profession, state.ownedKeys, state.professionQuotes, state.medianWindow) {
-        profession?.let { planProfession(it, state.ownedKeys, state.professionQuotes, state.medianWindow) }
+    val plan = remember(profession, state.ownedKeys, state.professionQuotes, state.medianWindow, state.skillLevel) {
+        profession?.let {
+            planProfession(it, state.ownedKeys, state.professionQuotes, state.medianWindow, state.skillLevel)
+        }
     }
+    var phaseScopeName by rememberSaveable(profession?.id) { mutableStateOf(PhaseScope.FULL_REMAINING.name) }
+    val phaseScope = PhaseScope.entries.firstOrNull { it.name == phaseScopeName } ?: PhaseScope.FULL_REMAINING
     val watchedIds = remember(state.watches, state.house?.houseKey) {
         val houseKey = state.house?.houseKey
         if (houseKey == null) emptySet() else state.watches.filter { it.houseKey == houseKey }.map { it.itemId }.toSet()
@@ -157,9 +188,17 @@ fun ProfessionsScreen(state: UiState, viewModel: WatchlistViewModel) {
                 onToggle = { dropdownOpen = !dropdownOpen },
                 onSelect = { id ->
                     dropdownOpen = false
+                    phaseScopeName = PhaseScope.FULL_REMAINING.name
                     viewModel.selectProfession(id)
                 },
             )
+            if (profession != null) {
+                SkillLevelBar(
+                    professionId = profession.id,
+                    skillLevel = state.skillLevel,
+                    onSkillLevel = viewModel::setSkillLevel,
+                )
+            }
             when {
                 profession == null || plan == null -> {
                     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -192,6 +231,8 @@ fun ProfessionsScreen(state: UiState, viewModel: WatchlistViewModel) {
                         neutralChoice = neutralChoice,
                         onNeutralChoice = { neutralChoiceName = it.name },
                         onOpenMap = { zoomSpot = it },
+                        phaseScope = phaseScope,
+                        onPhaseScope = { phaseScopeName = it.name },
                     )
                 }
             }
@@ -417,6 +458,8 @@ private fun ProfessionBody(
     neutralChoice: HouseFaction,
     onNeutralChoice: (HouseFaction) -> Unit,
     onOpenMap: (dev.gabs.foreverahwatcher.domain.TrainerSpot) -> Unit,
+    phaseScope: PhaseScope,
+    onPhaseScope: (PhaseScope) -> Unit,
 ) {
     val buyNow = buyNowCount(plan)
     LazyColumn(
@@ -433,7 +476,14 @@ private fun ProfessionBody(
             }
         }
         item {
-            SummaryCard(plan = plan, window = state.medianWindow, onOpenDip = viewModel::openProfessionItem)
+            SummaryCard(
+                plan = plan,
+                window = state.medianWindow,
+                skillLevel = state.skillLevel,
+                phaseScope = phaseScope,
+                onPhaseScope = onPhaseScope,
+                onOpenDip = viewModel::openProfessionItem,
+            )
         }
         item {
             FilterBar(
@@ -459,6 +509,7 @@ private fun ProfessionBody(
             item(key = "header-${bracket.bracket.id}") {
                 BracketHeader(
                     plan = bracket,
+                    skillLevel = state.skillLevel,
                     expanded = bracket.bracket.id in state.expandedBrackets,
                     onToggle = { viewModel.toggleBracket(bracket.bracket.id) },
                 )
@@ -479,6 +530,7 @@ private fun ProfessionBody(
                 items(visible, key = { "${it.bracketId}-${it.mat.itemId}" }) { row ->
                     MatRow(
                         row = row,
+                        partial = bracket.progress == BracketProgress.PARTIAL,
                         watched = row.mat.itemId in watchedIds,
                         iconUrl = viewModel.iconUrl(row.mat.itemId),
                         onOwned = { viewModel.toggleOwned(row.bracketId, row.mat.itemId, it) },
@@ -492,26 +544,157 @@ private fun ProfessionBody(
 }
 
 @Composable
+private fun SkillLevelBar(
+    professionId: String,
+    skillLevel: Int,
+    onSkillLevel: (Int) -> Unit,
+) {
+    val focusManager = LocalFocusManager.current
+    var draft by remember(professionId) { mutableStateOf(skillLevel.toString()) }
+    var focused by remember(professionId) { mutableStateOf(false) }
+    LaunchedEffect(skillLevel, professionId, focused) {
+        if (!focused) draft = skillLevel.toString()
+    }
+    fun commit(raw: String) {
+        val parsed = raw.toIntOrNull()
+        if (parsed != null) onSkillLevel(clampSkillLevel(parsed))
+        else onSkillLevel(skillLevel)
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            "CURRENT SKILL LEVEL",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        SkillStepButton("−5") {
+            val next = clampSkillLevel(skillLevel - 5)
+            draft = next.toString()
+            onSkillLevel(next)
+        }
+        OutlinedTextField(
+            value = draft,
+            onValueChange = { raw ->
+                val digits = raw.filter { it.isDigit() }.take(3)
+                draft = digits
+                val parsed = digits.toIntOrNull()
+                if (parsed != null && parsed in MIN_SKILL_LEVEL..MAX_SKILL_LEVEL) {
+                    onSkillLevel(parsed)
+                }
+            },
+            modifier = Modifier
+                .width(72.dp)
+                .onFocusChanged { focus ->
+                    focused = focus.isFocused
+                    if (!focus.isFocused) {
+                        if (draft.isBlank()) {
+                            draft = skillLevel.toString()
+                        } else {
+                            commit(draft)
+                            draft = clampSkillLevel(draft.toIntOrNull() ?: skillLevel).toString()
+                        }
+                    }
+                },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Done,
+            ),
+            keyboardActions = KeyboardActions(
+                onDone = {
+                    commit(draft)
+                    focusManager.clearFocus()
+                },
+            ),
+            textStyle = MaterialTheme.typography.titleMedium.copy(
+                textAlign = TextAlign.Center,
+                fontWeight = FontWeight.SemiBold,
+            ),
+        )
+        SkillStepButton("+5") {
+            val next = clampSkillLevel(skillLevel + 5)
+            draft = next.toString()
+            onSkillLevel(next)
+        }
+        if (skillLevel > 1) {
+            TextButton(onClick = {
+                draft = DEFAULT_SKILL_LEVEL.toString()
+                onSkillLevel(DEFAULT_SKILL_LEVEL)
+            }) {
+                Text("Reset")
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        Surface(shape = RoundedCornerShape(50), color = Gold.copy(alpha = 0.18f)) {
+            Text(
+                "$skillLevel → 300",
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                color = Gold,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SkillStepButton(label: String, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+    ) {
+        Text(
+            label,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
+}
+
+@Composable
 private fun SummaryCard(
     plan: ProfessionPlan,
     window: MedianWindow,
+    skillLevel: Int,
+    phaseScope: PhaseScope,
+    onPhaseScope: (PhaseScope) -> Unit,
     onOpenDip: (Long, String) -> Unit,
 ) {
-    val cash = plan.cashBack
+    val cash = cashBackForScope(plan, phaseScope)
+    val savings = savingsForScope(plan, phaseScope)
+    val scopeLabel = scopeSummaryLabel(phaseScope, skillLevel)
+    val costTitle = if (phaseScope == PhaseScope.FULL_REMAINING && skillLevel > 1) {
+        "Remaining cost · $scopeLabel"
+    } else {
+        "Total material cost · $scopeLabel"
+    }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            PhaseScopePills(
+                plan = plan,
+                skillLevel = skillLevel,
+                selected = phaseScope,
+                onSelect = onPhaseScope,
+            )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Total material cost · 1–300", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(costTitle, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
                         formatCopper(cash.materialCostCopper),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        savingsLabel(plan.savingsCopper, window.label),
+                        savingsLabel(savings, window.label),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (plan.savingsCopper >= 0L) CheapGreen else Color(0xFFF87171),
+                        color = if (savings >= 0L) CheapGreen else Color(0xFFF87171),
                     )
                 }
                 VerdictPill(verdictLabel(plan.verdict, plan.cheapCount), plan.verdict)
@@ -547,6 +730,172 @@ private fun SummaryCard(
                             )
                         }
                     }
+                }
+            }
+            PhaseBreakdownRow(
+                plan = plan,
+                selected = phaseScope,
+                onSelect = onPhaseScope,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PhaseScopePills(
+    plan: ProfessionPlan,
+    skillLevel: Int,
+    selected: PhaseScope,
+    onSelect: (PhaseScope) -> Unit,
+) {
+    Row(
+        Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        PhasePill(
+            label = remainingRangeLabel(skillLevel),
+            selected = selected == PhaseScope.FULL_REMAINING,
+            completed = false,
+            onClick = { onSelect(PhaseScope.FULL_REMAINING) },
+        )
+        SKILL_PHASES.forEach { phase ->
+            val scope = phaseScopeFor(phase.id)
+            val bracket = plan.brackets.firstOrNull { it.bracket.id == phase.id }
+            val completed = bracket?.progress == BracketProgress.COMPLETED
+            PhasePill(
+                label = phasePillLabel(phase, skillLevel),
+                selected = selected == scope,
+                completed = completed,
+                onClick = { onSelect(scope) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun PhasePill(
+    label: String,
+    selected: Boolean,
+    completed: Boolean,
+    onClick: () -> Unit,
+) {
+    val muted = completed && !selected
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        color = when {
+            selected -> Gold
+            completed -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+            else -> MaterialTheme.colorScheme.surfaceVariant
+        },
+    ) {
+        Text(
+            label,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            color = when {
+                selected -> Color(0xFF2A210F)
+                muted -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            textDecoration = if (completed) TextDecoration.LineThrough else TextDecoration.None,
+        )
+    }
+}
+
+@Composable
+private fun PhaseBreakdownRow(
+    plan: ProfessionPlan,
+    selected: PhaseScope,
+    onSelect: (PhaseScope) -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        plan.brackets.forEach { bracket ->
+            PhaseTile(
+                bracket = bracket,
+                selected = selected == phaseScopeFor(bracket.bracket.id),
+                modifier = Modifier.weight(1f),
+                onClick = { onSelect(phaseScopeFor(bracket.bracket.id)) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun PhaseTile(
+    bracket: BracketPlan,
+    selected: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val cash = bracket.cashBack
+    val border = when {
+        selected -> Gold
+        bracket.progress == BracketProgress.PARTIAL -> Gold.copy(alpha = 0.7f)
+        else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+    }
+    Surface(
+        onClick = onClick,
+        modifier = modifier.border(1.dp, border, RoundedCornerShape(12.dp)),
+        shape = RoundedCornerShape(12.dp),
+        color = if (selected) Gold.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface,
+    ) {
+        Column(
+            Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                bracket.bracket.range.substringAfter("–").ifBlank { bracket.bracket.range },
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = if (bracket.progress == BracketProgress.COMPLETED) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+            )
+            when (bracket.progress) {
+                BracketProgress.COMPLETED -> {
+                    Text("Done ✓", color = CheapGreen, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                }
+                BracketProgress.PARTIAL -> {
+                    Text(
+                        remainingPercentLabel(bracket.remainingFraction),
+                        color = Gold,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        "~${formatCopper(bracket.remainingCopper)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Text(
+                        formatNetCost(cash.ahNetCopper),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (cash.ahProfit) CheapGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                BracketProgress.FULL -> {
+                    Text(
+                        formatCopper(bracket.remainingCopper),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Text(
+                        "AH ${formatRecoveryPercent(cash.ahRecoveryPct)}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        formatNetCost(cash.ahNetCopper),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (cash.ahProfit) CheapGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }
@@ -636,7 +985,8 @@ private fun FilterBar(
 
 @Composable
 private fun BracketHeader(
-    plan: dev.gabs.foreverahwatcher.domain.BracketPlan,
+    plan: BracketPlan,
+    skillLevel: Int,
     expanded: Boolean,
     onToggle: () -> Unit,
 ) {
@@ -645,7 +995,18 @@ private fun BracketHeader(
         plan.medianRemainingCopper.takeIf { it > 0L },
     )
     val cash = plan.cashBack
-    Card(Modifier.fillMaxWidth().clickable(onClick = onToggle)) {
+    val completed = plan.progress == BracketProgress.COMPLETED
+    val partial = plan.progress == BracketProgress.PARTIAL
+    val phase = skillPhase(plan.bracket.id)
+    Card(
+        Modifier
+            .fillMaxWidth()
+            .alpha(if (completed) 0.62f else 1f)
+            .then(
+                if (partial) Modifier.border(1.5.dp, Gold, RoundedCornerShape(12.dp)) else Modifier,
+            )
+            .clickable(onClick = onToggle),
+    ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -654,17 +1015,39 @@ private fun BracketHeader(
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(
-                        "${formatCopper(plan.remainingCopper)} remaining",
+                        if (completed) "Skill ${phase?.max ?: ""} reached" else "${formatCopper(plan.remainingCopper)} remaining",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
-                Text(
-                    formatSignedPercent(plan.deltaPct),
-                    color = priceBandColor(band),
-                    fontWeight = FontWeight.Medium,
-                )
-                Spacer(Modifier.width(8.dp))
-                VerdictPill(bracketVerdictLabel(plan.verdict), plan.verdict)
+                if (completed) {
+                    Surface(shape = RoundedCornerShape(50), color = CheapGreen.copy(alpha = 0.18f)) {
+                        Text(
+                            "DONE",
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            color = CheapGreen,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                } else if (partial && phase != null) {
+                    Surface(shape = RoundedCornerShape(50), color = Gold.copy(alpha = 0.18f)) {
+                        Text(
+                            partialPhaseBadge(skillLevel, phase.max, plan.remainingFraction),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            color = Gold,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                } else {
+                    Text(
+                        formatSignedPercent(plan.deltaPct),
+                        color = priceBandColor(band),
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    VerdictPill(bracketVerdictLabel(plan.verdict), plan.verdict)
+                }
                 Icon(
                     if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                     contentDescription = if (expanded) "Collapse" else "Expand",
@@ -704,6 +1087,7 @@ private fun BracketHeader(
 @Composable
 private fun MatRow(
     row: PlannedMat,
+    partial: Boolean,
     watched: Boolean,
     iconUrl: String,
     onOwned: (Boolean) -> Unit,
@@ -724,13 +1108,21 @@ private fun MatRow(
             )
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
+                val shownQty = if (partial && !row.owned) row.remainingQuantity else row.mat.quantity
                 Text(
-                    "×${row.mat.quantity} ${row.mat.name}",
+                    "×$shownQty ${row.mat.name}",
                     style = MaterialTheme.typography.titleSmall,
                     textDecoration = if (row.owned) TextDecoration.LineThrough else TextDecoration.None,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (partial && !row.owned && row.remainingQuantity != row.mat.quantity) {
+                    Text(
+                        "of ${row.mat.quantity}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 if (!row.mat.note.isNullOrBlank()) {
                     Text(
                         row.mat.note,
@@ -742,7 +1134,7 @@ private fun MatRow(
                 }
                 if (row.mat.source == MatSource.VENDOR) {
                     val unit = row.unitCopper?.let(::formatCopper) ?: "—"
-                    val total = if (row.mat.quantity > 1 && row.stackCopper != null) " · ${formatCopper(row.stackCopper)}" else ""
+                    val total = if (shownQty > 1 && row.stackCopper != null) " · ${formatCopper(row.stackCopper)}" else ""
                     Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceVariant) {
                         Text(
                             "Vendor · $unit$total",

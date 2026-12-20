@@ -51,6 +51,10 @@ import dev.gabs.foreverahwatcher.domain.ownedKey
 import dev.gabs.foreverahwatcher.domain.periodMedianCopper
 import dev.gabs.foreverahwatcher.domain.DEFAULT_CRAFTING_PROFESSION_ID
 import dev.gabs.foreverahwatcher.domain.DEFAULT_GATHERING_PROFESSION_ID
+import dev.gabs.foreverahwatcher.domain.DEFAULT_SKILL_LEVEL
+import dev.gabs.foreverahwatcher.domain.CRAFTING_PROFESSION_IDS
+import dev.gabs.foreverahwatcher.domain.activeBracketId
+import dev.gabs.foreverahwatcher.domain.clampSkillLevel
 import dev.gabs.foreverahwatcher.domain.HouseFaction
 import dev.gabs.foreverahwatcher.domain.ProfessionSection
 import dev.gabs.foreverahwatcher.domain.chunkItemIds
@@ -127,6 +131,8 @@ data class UiState(
     val professions: List<Profession> = emptyList(),
     val trainers: List<TrainerUnlock> = emptyList(),
     val selectedProfessionId: String = DEFAULT_CRAFTING_PROFESSION_ID,
+    val skillLevel: Int = DEFAULT_SKILL_LEVEL,
+    val skillLevels: Map<String, Int> = emptyMap(),
     val professionSection: ProfessionSection = ProfessionSection.CRAFTING,
     val selectedGatheringId: String = DEFAULT_GATHERING_PROFESSION_ID,
     val gatheringFactionOverride: HouseFaction? = null,
@@ -203,11 +209,17 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
 
     init {
         val savedMedian = MedianWindow.entries.firstOrNull { it.label == container.settings.medianWindow() }
+        val savedSkillLevels = CRAFTING_PROFESSION_IDS.associateWith { container.settings.skillLevel(it) }
+        val selectedId = DEFAULT_CRAFTING_PROFESSION_ID
+        val selectedSkill = savedSkillLevels[selectedId] ?: DEFAULT_SKILL_LEVEL
         _state.update {
             it.copy(
                 professions = container.professions,
                 trainers = container.trainers,
                 medianWindow = savedMedian ?: it.medianWindow,
+                skillLevels = savedSkillLevels,
+                skillLevel = selectedSkill,
+                expandedBrackets = setOf(activeBracketId(selectedSkill)),
             )
         }
         viewModelScope.launch {
@@ -1212,8 +1224,28 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun selectProfession(id: String) {
-        _state.update { it.copy(selectedProfessionId = id, expandedBrackets = setOf("1-75")) }
+        val level = _state.value.skillLevels[id] ?: container.settings.skillLevel(id)
+        _state.update {
+            it.copy(
+                selectedProfessionId = id,
+                skillLevel = level,
+                expandedBrackets = setOf(activeBracketId(level)),
+            )
+        }
         refreshProfessions(force = false)
+    }
+
+    fun setSkillLevel(level: Int) {
+        val professionId = _state.value.selectedProfessionId
+        val clamped = clampSkillLevel(level)
+        container.settings.setSkillLevel(professionId, clamped)
+        _state.update { state ->
+            state.copy(
+                skillLevel = clamped,
+                skillLevels = state.skillLevels + (professionId to clamped),
+                expandedBrackets = state.expandedBrackets + activeBracketId(clamped),
+            )
+        }
     }
 
     fun selectGathering(id: String) {
