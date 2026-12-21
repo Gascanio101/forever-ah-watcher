@@ -39,7 +39,22 @@ class TkApi(
             .build()
         val body = getText(url.toString(), allowNotFound = true)
             ?: throw TkNotFoundException(marketKey)
-        return parseTkItemHistory(parseJsonBody(body, source = "auctionhouse.tk.gg"), marketKey, itemId)
+        return withContext(Dispatchers.IO) {
+            parseTkItemHistory(parseJsonBody(body, source = "auctionhouse.tk.gg"), marketKey, itemId)
+        }
+    }
+
+    suspend fun itemHistoryRaw(marketKey: String, itemId: Long, hours: Int = 24): Pair<String, TkItemHistory> {
+        val url = baseUrl.toHttpUrl().newBuilder()
+            .addPathSegments("api/m/$marketKey/item/$itemId")
+            .addQueryParameter("hours", hours.coerceIn(1, 720).toString())
+            .build()
+        val body = getText(url.toString(), allowNotFound = true)
+            ?: throw TkNotFoundException(marketKey)
+        val parsed = withContext(Dispatchers.IO) {
+            parseTkItemHistory(parseJsonBody(body, source = "auctionhouse.tk.gg"), marketKey, itemId)
+        }
+        return body to parsed
     }
 
     private suspend fun getText(pathOrUrl: String, allowNotFound: Boolean = false): String? {

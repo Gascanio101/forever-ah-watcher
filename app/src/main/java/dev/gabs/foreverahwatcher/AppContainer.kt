@@ -8,6 +8,7 @@ import dev.gabs.foreverahwatcher.data.api.GitHubReleaseApi
 import dev.gabs.foreverahwatcher.data.api.TkApi
 import dev.gabs.foreverahwatcher.data.api.parseHouses
 import dev.gabs.foreverahwatcher.data.api.parseJsonBody
+import dev.gabs.foreverahwatcher.data.LocalMarketStore
 import dev.gabs.foreverahwatcher.data.loadProfessionCatalog
 import dev.gabs.foreverahwatcher.data.loadTrainerCatalog
 import dev.gabs.foreverahwatcher.domain.TrainerUnlock
@@ -50,6 +51,7 @@ class AppContainer(
     val tkCache = ItemMemoryCache<String, TkItemHistory>()
     val professions: List<Profession> = loadProfessionCatalog(appContext)
     val trainers: List<TrainerUnlock> = loadTrainerCatalog(appContext)
+    val localStore = LocalMarketStore(database.catalogDao(), api)
 
     val checker = PriceChecker(
         api = api,

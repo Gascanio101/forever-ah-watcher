@@ -72,7 +72,8 @@ class PriceBandTest {
     fun watchlistRefreshRunsWhenCacheIsEmptyOrStale() {
         val now = 1_000_000L
         assertTrue(watchlistNeedsRefresh(listOf(null), now))
-        assertTrue(watchlistNeedsRefresh(listOf(now - 16 * 60 * 1000L), now))
+        assertTrue(watchlistNeedsRefresh(listOf(now - 61 * 60 * 1000L), now))
+        assertFalse(watchlistNeedsRefresh(listOf(now - 16 * 60 * 1000L), now))
         assertFalse(watchlistNeedsRefresh(listOf(now - 60_000L), now))
         assertFalse(watchlistNeedsRefresh(emptyList(), now))
     }

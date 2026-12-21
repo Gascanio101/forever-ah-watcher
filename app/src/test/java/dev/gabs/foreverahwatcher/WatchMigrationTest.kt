@@ -3,6 +3,7 @@ package dev.gabs.foreverahwatcher
 import dev.gabs.foreverahwatcher.data.db.MIGRATION_1_2_SQL
 import dev.gabs.foreverahwatcher.data.db.MIGRATION_2_3_SQL
 import dev.gabs.foreverahwatcher.data.db.MIGRATION_3_4_SQL
+import dev.gabs.foreverahwatcher.data.db.MIGRATION_4_5_SQL
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -89,6 +90,36 @@ class WatchMigrationTest {
                 "INSERT INTO profession_quotes (houseKey, itemId, minUnit, median7d, fetchedAtEpochMs) VALUES (18, 10940, 420, 500, 1);",
             )
             assertEquals("420|500", sqlite(db, "SELECT minUnit, median7d FROM profession_quotes WHERE itemId = 10940;").trim())
+        } finally {
+            db.delete()
+        }
+    }
+
+    @Test
+    fun v140MigrationKeepsProfessionQuotesAndAddsTheLocalCatalog() {
+        assumeTrue("sqlite3 is required for the migration check", File("/usr/bin/sqlite3").canExecute())
+        val db = File.createTempFile("forever-ah-migrate-v5", ".db")
+        try {
+            sqlite(db, V1_SCHEMA + INSERT_WATCH)
+            MIGRATION_1_2_SQL.forEach { sql -> sqlite(db, sql) }
+            MIGRATION_2_3_SQL.forEach { sql -> sqlite(db, sql) }
+            MIGRATION_3_4_SQL.forEach { sql -> sqlite(db, sql) }
+            sqlite(
+                db,
+                "INSERT INTO profession_quotes (houseKey, itemId, minUnit, median7d, fetchedAtEpochMs) VALUES (18, 10940, 420, 500, 1);",
+            )
+            MIGRATION_4_5_SQL.forEach { sql -> sqlite(db, sql) }
+            assertEquals("420|500", sqlite(db, "SELECT minUnit, median7d FROM profession_quotes WHERE itemId = 10940;").trim())
+            sqlite(
+                db,
+                "INSERT INTO catalog_items (itemId, name, nameLower, quality, itemClass, itemSubclass, hasIcon) VALUES (2589, 'Linen Cloth', 'linen cloth', 'COMMON', 'Trade Goods', 'Cloth', 1);",
+            )
+            assertEquals("Linen Cloth", sqlite(db, "SELECT name FROM catalog_items WHERE itemId = 2589;").trim())
+            sqlite(
+                db,
+                "INSERT INTO payload_cache (kind, cacheKey, json, snapshot, fetchedAtEpochMs) VALUES ('history', '18:2589:DAYS_7', '{}', 'snap', 1);",
+            )
+            assertEquals("1", sqlite(db, "SELECT COUNT(*) FROM payload_cache;").trim())
         } finally {
             db.delete()
         }

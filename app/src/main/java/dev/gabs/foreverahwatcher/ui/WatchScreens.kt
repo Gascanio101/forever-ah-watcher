@@ -75,6 +75,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -114,10 +116,16 @@ fun ForeverAhRoot(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
     LaunchedEffect(state.message?.id) {
         val message = state.message ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(message.text)
         viewModel.consumeMessage()
+    }
+    LaunchedEffect(Unit) {
+        viewModel.toasts.collect { text ->
+            Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+        }
     }
     BackHandler(
         enabled = state.detail != null || state.showSearch || state.editing != null || state.showHouses ||
@@ -253,6 +261,10 @@ fun ForeverAhRoot(
             onDismiss = viewModel::dismissAbout,
         )
     }
+    CatalogSyncDialog(
+        progress = state.catalogProgress,
+        onHide = viewModel::hideCatalogProgress,
+    )
     if (state.confirmDelete && editing != null) {
         AlertDialog(
             onDismissRequest = viewModel::dismissDelete,
@@ -302,6 +314,7 @@ private fun WatchlistScreen(
             house = house,
             loading = state.loadingHouses,
             onClick = viewModel::openHouses,
+            snapshot = house?.lastSnapshot,
         )
         if (!state.houseError.isNullOrBlank()) {
             HouseErrorBanner(state.houseError, onRetry = viewModel::refreshHouses)
@@ -706,7 +719,13 @@ private fun SearchScreen(state: UiState, viewModel: WatchlistViewModel) {
             LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
         }
         Text(
-            "Type at least two letters, or a numeric item id.",
+            buildString {
+                append("Type at least two letters, or a numeric item id. Search runs on the local catalog")
+                if (state.catalogCount > 0) append(" (${state.catalogCount} items)")
+                append(".")
+                if (state.catalogSyncing) append(" Updating the catalog…")
+                state.catalogUpdatedAtEpochMs?.let { append(" ${formatChecked(it)}.") }
+            },
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

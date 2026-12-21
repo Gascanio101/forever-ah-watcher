@@ -279,6 +279,41 @@ fun chartScrollPlan(
 /** Slider 0 is the earliest edge. Slider 1 is the latest edge. */
 const val CHART_SLIDER_LATEST = 1f
 
+/** The pan slider is this fraction of the chart width, centered, so edge drags miss the system back gesture. */
+const val CHART_SLIDER_WIDTH_FRACTION = 0.70f
+
+data class SliderWindow(
+    val start: Float,
+    val end: Float,
+) {
+    val width: Float get() = (end - start).coerceAtLeast(0f)
+}
+
+/**
+ * Visible window on the pan track. [visibleFraction] is viewport / plot width,
+ * so a 7-day chart showing 3 days highlights 3/7 of the track. [slider] 0 is
+ * the earliest edge and 1 is the latest edge.
+ */
+fun sliderWindow(slider: Float, visibleFraction: Float): SliderWindow {
+    val visible = visibleFraction.coerceIn(0.05f, 1f)
+    if (visible >= 0.999f) return SliderWindow(0f, 1f)
+    val travel = 1f - visible
+    val start = slider.coerceIn(0f, 1f) * travel
+    return SliderWindow(start = start, end = start + visible)
+}
+
+fun sliderFromWindowStart(start: Float, visibleFraction: Float): Float {
+    val visible = visibleFraction.coerceIn(0.05f, 1f)
+    if (visible >= 0.999f) return CHART_SLIDER_LATEST
+    val travel = 1f - visible
+    return (start / travel).coerceIn(0f, 1f)
+}
+
+fun chartVisibleFraction(plan: ChartScrollPlan, viewportWidthPx: Float): Float {
+    if (!plan.scrolls || plan.plotWidthPx <= 0f) return 1f
+    return (viewportWidthPx / plan.plotWidthPx).coerceIn(0.05f, 1f)
+}
+
 fun sliderToScrollPx(slider: Float, maxScrollPx: Int): Int {
     if (maxScrollPx <= 0) return 0
     return (slider.coerceIn(0f, 1f) * maxScrollPx).roundToInt().coerceIn(0, maxScrollPx)

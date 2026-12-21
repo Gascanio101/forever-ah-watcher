@@ -1,11 +1,16 @@
 # Forever AH Watcher — Product Backlog
 
 - **App package:** `dev.gabs.foreverahwatcher` (Android — Kotlin, Jetpack Compose, Material 3, Room, WorkManager, Coil)
-- **Current version:** `v1.4.0` (`versionCode` 15, 127 unit tests passing)
+- **Current version:** `v1.5.0` (`versionCode` 16)
 - **Releases:** https://github.com/Gascanio101/forever-ah-watcher/releases
 - **Default AH:** EU PvP — Alliance (`eu-110`, `house_key` `18` on `forever-ah.com/v1`, `eu-2-110` on `auctionhouse.tk.gg`)
 
 ---
+
+## Shipped (through v1.5.0)
+- Hourly local cache for item detail, price history, trading data, profession quotes, and a Room item catalog so search is local. Manual refresh still forces a sync. 24h ↔ 7d switching slices cached history instead of refetching.
+- Price-history pan slider is 70% wide, centered, and shows the visible window in the accent color against a gray remainder.
+- Focused-bracket crafted items with an item id open in-app Item Detail. Spell-only enchants show an in-app note with a secondary Wowhead link.
 
 ## Shipped (through v1.4.0)
 - Focused Crafting bracket guide: tapping a 1–75 / 75–150 / 150–225 / 225–300 range hides the rest of the Professions UI and opens a step-by-step Items to Craft list with Wowhead links, Required Recipes in the trainer-card layout, grouped Materials, the tier trainer, and a shared fullscreen zoomable zone-map viewer (pinch, double-tap, drag pan, 1.0×–4.0×) for every Crafting, Recipe, and Gathering `Map ↗` button.

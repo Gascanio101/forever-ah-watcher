@@ -10,6 +10,7 @@ import dev.gabs.foreverahwatcher.domain.ItemSummary
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 
 /**
@@ -73,6 +74,31 @@ private fun parseHouse(obj: JsonObject): House? {
         name = obj.stringOrNull("name") ?: "Auction house",
         lastSnapshot = obj.stringOrNull("last_snapshot"),
         houseType = obj.stringOrNull("house_type") ?: "real",
+    )
+}
+
+fun parseItemDetails(element: JsonElement): ItemSummary? {
+    return (element as? JsonObject)?.let(::parseItem)
+}
+
+data class MarketPage(
+    val asOf: String?,
+    val total: Int,
+    val items: List<ItemSummary>,
+)
+
+fun parseMarketPage(element: JsonElement): MarketPage {
+    val root = element as? JsonObject
+    val rows = root?.arr("rows").orEmpty()
+    val items = rows.mapNotNull { row ->
+        val obj = row.asObj() ?: return@mapNotNull null
+        val item = obj.obj("item") ?: obj
+        parseItem(item)
+    }
+    return MarketPage(
+        asOf = root?.stringOrNull("as_of"),
+        total = root?.longOrNull("total")?.toInt() ?: items.size,
+        items = items,
     )
 }
 
@@ -143,10 +169,12 @@ fun parseStats(element: JsonElement): ItemStats {
 }
 
 fun parseLatestMin(element: JsonElement): Long? {
+    if (element is JsonNull) return null
     return (element as? JsonObject)?.longOrNull("min_unit")
 }
 
 fun parseLatestTs(element: JsonElement): String? {
+    if (element is JsonNull) return null
     return (element as? JsonObject)?.stringOrNull("ts")
 }
 

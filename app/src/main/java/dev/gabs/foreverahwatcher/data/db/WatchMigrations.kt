@@ -70,6 +70,52 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
     }
 }
 
+/**
+ * v1.4.0 watches, categories, owned mats, and profession quotes stay in place.
+ * v1.5.0 adds the local item catalog and persisted hourly payloads.
+ */
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_4_5_SQL.forEach(db::execSQL)
+    }
+}
+
+val MIGRATION_4_5_SQL = listOf(
+    """
+    CREATE TABLE IF NOT EXISTS catalog_items (
+        itemId INTEGER NOT NULL,
+        name TEXT NOT NULL,
+        nameLower TEXT NOT NULL,
+        quality TEXT,
+        itemClass TEXT,
+        itemSubclass TEXT,
+        hasIcon INTEGER NOT NULL,
+        PRIMARY KEY(itemId)
+    )
+    """.trimIndent(),
+    "CREATE INDEX IF NOT EXISTS index_catalog_items_nameLower ON catalog_items (nameLower)",
+    """
+    CREATE TABLE IF NOT EXISTS catalog_sync (
+        houseKey INTEGER NOT NULL,
+        fetchedAtEpochMs INTEGER NOT NULL,
+        snapshot TEXT,
+        itemCount INTEGER NOT NULL,
+        complete INTEGER NOT NULL,
+        PRIMARY KEY(houseKey)
+    )
+    """.trimIndent(),
+    """
+    CREATE TABLE IF NOT EXISTS payload_cache (
+        kind TEXT NOT NULL,
+        cacheKey TEXT NOT NULL,
+        json TEXT NOT NULL,
+        snapshot TEXT,
+        fetchedAtEpochMs INTEGER NOT NULL,
+        PRIMARY KEY(kind, cacheKey)
+    )
+    """.trimIndent(),
+)
+
 val MIGRATION_3_4_SQL = listOf(
     """
     CREATE TABLE IF NOT EXISTS owned_mats (

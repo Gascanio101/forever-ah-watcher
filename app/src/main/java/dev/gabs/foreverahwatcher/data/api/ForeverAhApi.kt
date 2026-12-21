@@ -40,6 +40,20 @@ class ForeverAhApi(
         return parseItems(getElement(itemSearchUrl(baseUrl, trimmed)))
     }
 
+    suspend fun item(itemId: Long): ItemSummary? {
+        return parseItemDetails(getElement("/v1/items/$itemId"))
+    }
+
+    /**
+     * One page of the house market table. Forever AH pages with `limit` and
+     * `offset`. A full house is a few thousand listed items.
+     */
+    suspend fun marketPage(houseKey: Int, limit: Int = MARKET_PAGE_SIZE, offset: Int = 0): MarketPage {
+        val safeLimit = limit.coerceIn(1, MARKET_PAGE_SIZE)
+        val safeOffset = offset.coerceAtLeast(0)
+        return parseMarketPage(getElement("/v1/houses/$houseKey/market?limit=$safeLimit&offset=$safeOffset"))
+    }
+
     suspend fun auctions(houseKey: Int, itemId: Long): AuctionSnapshot {
         val first = auctionPage(houseKey, itemId, limit = 2000)
         if (first.complete) return first
@@ -99,7 +113,9 @@ class ForeverAhApi(
 
     private suspend fun getElement(path: String) = getElement(url(path))
 
-    private suspend fun getElement(url: HttpUrl) = parseJsonBody(getText(url))
+    private suspend fun getElement(url: HttpUrl) = withContext(Dispatchers.IO) {
+        parseJsonBody(getText(url))
+    }
 
     private fun url(path: String): HttpUrl {
         return try {
@@ -152,6 +168,7 @@ class ForeverAhApi(
     companion object {
         const val BASE_URL = "https://forever-ah.com"
         const val USER_AGENT = "ForeverAHWatcher/1.0 (dev.gabs.foreverahwatcher)"
+        const val MARKET_PAGE_SIZE = 100
     }
 }
 
