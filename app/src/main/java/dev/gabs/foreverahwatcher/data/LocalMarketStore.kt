@@ -13,6 +13,7 @@ import dev.gabs.foreverahwatcher.domain.ItemSummary
 import dev.gabs.foreverahwatcher.domain.LOCAL_SEARCH_LIMIT
 import dev.gabs.foreverahwatcher.domain.Profession
 import dev.gabs.foreverahwatcher.domain.TkItemHistory
+import dev.gabs.foreverahwatcher.domain.CatalogSyncProgress
 import dev.gabs.foreverahwatcher.domain.catalogSyncIsFresh
 import dev.gabs.foreverahwatcher.domain.escapeLike
 import dev.gabs.foreverahwatcher.domain.historyCacheKey
@@ -63,7 +64,17 @@ class LocalMarketStore(
         return catalogSyncIsFresh(sync.fetchedAtEpochMs, sync.complete, now)
     }
 
-    suspend fun syncCatalog(houseKey: Int, force: Boolean = false): CatalogSyncEntity {
+    suspend fun detailFetchedAt(houseKey: Int, itemId: Long): Long? {
+        val latest = dao.payload(KIND_LATEST, itemCacheKey(houseKey, itemId))?.fetchedAtEpochMs
+        val history = dao.payload(KIND_HISTORY, historyCacheKey(houseKey, itemId, HistoryRange.DAYS_7.name))?.fetchedAtEpochMs
+        return listOfNotNull(latest, history).maxOrNull()
+    }
+
+    suspend fun syncCatalog(
+        houseKey: Int,
+        force: Boolean = false,
+        onProgress: (CatalogSyncProgress) -> Unit = {},
+    ): CatalogSyncEntity {
         return catalogGate.withLock {
             val existing = dao.sync(houseKey)
             if (!force && existing != null && catalogSyncIsFresh(existing.fetchedAtEpochMs, existing.complete, clock())) {
@@ -73,10 +84,22 @@ class LocalMarketStore(
             var total = Int.MAX_VALUE
             var snapshot: String? = existing?.snapshot
             var stored = dao.itemCount()
+            var pageIndex = 0
+            onProgress(
+                CatalogSyncProgress(
+                    running = true,
+                    visible = true,
+                    page = 0,
+                    pageCount = 0,
+                    itemsCached = stored,
+                ),
+            )
             while (offset < total) {
                 val page = api.marketPage(houseKey, ForeverAhApi.MARKET_PAGE_SIZE, offset)
                 snapshot = page.asOf ?: snapshot
                 total = page.total.coerceAtLeast(0)
+                val pageCount = if (total <= 0) 1 else ((total + ForeverAhApi.MARKET_PAGE_SIZE - 1) / ForeverAhApi.MARKET_PAGE_SIZE)
+                pageIndex += 1
                 if (page.items.isEmpty()) break
                 dao.upsertItems(page.items.map(::catalogEntity))
                 stored = dao.itemCount()
@@ -88,6 +111,17 @@ class LocalMarketStore(
                         snapshot = snapshot,
                         itemCount = stored,
                         complete = false,
+                    ),
+                )
+                onProgress(
+                    CatalogSyncProgress(
+                        running = true,
+                        visible = true,
+                        page = pageIndex,
+                        pageCount = pageCount,
+                        itemsCached = stored,
+                        sampleName = page.items.lastOrNull()?.name,
+                        totalItems = total,
                     ),
                 )
                 if (page.items.size < ForeverAhApi.MARKET_PAGE_SIZE) break
@@ -188,9 +222,13 @@ class LocalMarketStore(
     }
 }
 
-suspend fun LocalMarketStore.syncCatalogQuietly(houseKey: Int, force: Boolean) {
+suspend fun LocalMarketStore.syncCatalogQuietly(
+    houseKey: Int,
+    force: Boolean,
+    onProgress: (CatalogSyncProgress) -> Unit = {},
+) {
     try {
-        syncCatalog(houseKey, force)
+        syncCatalog(houseKey, force, onProgress)
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {

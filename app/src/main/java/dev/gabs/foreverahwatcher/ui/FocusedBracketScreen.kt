@@ -102,7 +102,7 @@ internal fun FocusedBracketGuide(
     val chips = bracketGuideChips(hasRecipes)
     val selected = if (section == BracketGuideSection.RECIPES && !hasRecipes) BracketGuideSection.ALL else section
     val uriHandler = LocalUriHandler.current
-    var spellInfo by remember { mutableStateOf<CraftTap.SpellInfo?>(null) }
+    var craftInfo by remember { mutableStateOf<CraftTap.CraftInfo?>(null) }
     Column(Modifier.fillMaxSize()) {
         FocusedBracketTopBar(
             title = focusedBracketTitle(professionName, plan.bracket.range),
@@ -147,8 +147,7 @@ internal fun FocusedBracketGuide(
                         onOpen = {
                             when (val tap = craftTap(craft)) {
                                 is CraftTap.ItemDetail -> onOpenItem(tap.itemId, tap.name)
-                                is CraftTap.SpellInfo -> spellInfo = tap
-                                is CraftTap.External -> openExternal(uriHandler, tap.wowheadUrl)
+                                is CraftTap.CraftInfo -> craftInfo = tap
                             }
                         },
                     )
@@ -227,30 +226,34 @@ internal fun FocusedBracketGuide(
             }
         }
     }
-    val spell = spellInfo
-    if (spell != null) {
+    val info = craftInfo
+    if (info != null) {
         AlertDialog(
-            onDismissRequest = { spellInfo = null },
-            title = { Text(spell.name) },
+            onDismissRequest = { craftInfo = null },
+            title = { Text(info.name) },
             text = {
                 Text(
                     buildString {
-                        append("This craft is a spell or enchant, so it has no auction-house item to open.")
-                        if (spell.spellId != null) append(" Spell ${spell.spellId}.")
-                        if (spell.matsSummary.isNotBlank()) append(" ${spell.matsSummary}.")
+                        if (info.spellOnly) {
+                            append("This craft is a spell or enchant, so it has no auction-house item to open.")
+                            if (info.spellId != null) append(" Spell ${info.spellId}.")
+                        } else {
+                            append("This craft has no auction-house item to open.")
+                        }
+                        if (info.matsSummary.isNotBlank()) append(" ${info.matsSummary}.")
                     },
                 )
             },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        openExternal(uriHandler, spell.wowheadUrl)
-                        spellInfo = null
+                        openExternal(uriHandler, info.wowheadUrl)
+                        craftInfo = null
                     },
                 ) { Text("Wowhead ↗") }
             },
             dismissButton = {
-                TextButton(onClick = { spellInfo = null }) { Text("Close") }
+                TextButton(onClick = { craftInfo = null }) { Text("Close") }
             },
         )
     }

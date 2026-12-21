@@ -42,7 +42,11 @@ import dev.gabs.foreverahwatcher.domain.tkMarketKey
 import dev.gabs.foreverahwatcher.data.db.OwnedMatEntity
 import dev.gabs.foreverahwatcher.data.db.ProfessionQuoteEntity
 import dev.gabs.foreverahwatcher.data.syncCatalogQuietly
+import dev.gabs.foreverahwatcher.domain.CatalogSyncProgress
 import dev.gabs.foreverahwatcher.domain.ITEM_CACHE_TTL_MS
+import dev.gabs.foreverahwatcher.domain.alreadyUpToDateToast
+import dev.gabs.foreverahwatcher.domain.latestFetchEpochMs
+import dev.gabs.foreverahwatcher.domain.manualRefreshAllowed
 import dev.gabs.foreverahwatcher.domain.searchQueryReady
 import dev.gabs.foreverahwatcher.domain.BracketGuideSection
 import dev.gabs.foreverahwatcher.domain.Profession
@@ -159,6 +163,7 @@ data class UiState(
     val catalogSyncing: Boolean = false,
     val catalogUpdatedAtEpochMs: Long? = null,
     val lastSyncEpochMs: Long? = null,
+    val catalogProgress: CatalogSyncProgress = CatalogSyncProgress(),
 )
 
 sealed class UpdateCommand {
@@ -205,6 +210,8 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
     val state = _state
     private val _updateCommands = MutableSharedFlow<UpdateCommand>(extraBufferCapacity = 1)
     val updateCommands = _updateCommands.asSharedFlow()
+    private val _toasts = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    val toasts = _toasts.asSharedFlow()
 
     private var searchJob: Job? = null
     private var historyJob: Job? = null
@@ -400,8 +407,13 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         if (_state.value.mainTab == MainTab.PROFESSIONS) refreshProfessions(force = false)
     }
 
-    private fun syncCatalog(houseKey: Int, force: Boolean) {
-        catalogJob?.cancel()
+    private fun syncCatalog(houseKey: Int, force: Boolean, manual: Boolean = false) {
+        if (catalogJob?.isActive == true) {
+            _state.update { state ->
+                state.copy(catalogProgress = state.catalogProgress.copy(visible = true, running = true))
+            }
+            return
+        }
         catalogJob = viewModelScope.launch {
             val sync = container.localStore.catalogSync(houseKey)
             _state.update {
@@ -415,8 +427,26 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 _state.update { it.copy(catalogSyncing = false) }
                 return@launch
             }
-            _state.update { it.copy(catalogSyncing = true) }
-            container.localStore.syncCatalogQuietly(houseKey, force)
+            if (manual && !manualRefreshAllowed(sync?.fetchedAtEpochMs, System.currentTimeMillis()) && sync?.complete == true) {
+                toastAlreadyUpToDate(sync.fetchedAtEpochMs)
+                _state.update { it.copy(catalogSyncing = false) }
+                return@launch
+            }
+            _state.update {
+                it.copy(
+                    catalogSyncing = true,
+                    catalogProgress = CatalogSyncProgress(running = true, visible = true, itemsCached = it.catalogCount),
+                )
+            }
+            container.localStore.syncCatalogQuietly(houseKey, force) { progress ->
+                _state.update { state ->
+                    state.copy(
+                        catalogSyncing = true,
+                        catalogCount = progress.itemsCached,
+                        catalogProgress = progress.copy(visible = state.catalogProgress.visible),
+                    )
+                }
+            }
             val updated = container.localStore.catalogSync(houseKey)
             _state.update {
                 it.copy(
@@ -424,9 +454,18 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                     catalogCount = container.localStore.catalogCount(),
                     catalogUpdatedAtEpochMs = updated?.fetchedAtEpochMs,
                     lastSyncEpochMs = updated?.fetchedAtEpochMs ?: it.lastSyncEpochMs,
+                    catalogProgress = it.catalogProgress.copy(running = false, visible = false),
                 )
             }
         }
+    }
+
+    fun hideCatalogProgress() {
+        _state.update { it.copy(catalogProgress = it.catalogProgress.copy(visible = false)) }
+    }
+
+    private fun toastAlreadyUpToDate(fetchedAtEpochMs: Long) {
+        _toasts.tryEmit(alreadyUpToDateToast(fetchedAtEpochMs, System.currentTimeMillis()))
     }
 
     fun selectHouse(house: House) {
@@ -711,8 +750,15 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             message("Add an item to watch first.")
             return
         }
+        val watches = _state.value.watches.filter { it.houseKey == house.houseKey }
+        val fetchedAt = latestFetchEpochMs(watches.map { it.lastCheckedAtEpochMs })
+        val missingCheck = watches.any { it.lastCheckedAtEpochMs == null }
+        if (!missingCheck && !manualRefreshAllowed(fetchedAt, System.currentTimeMillis())) {
+            toastAlreadyUpToDate(fetchedAt!!)
+            return
+        }
         refreshHouse(house.houseKey, force = true, announceFailure = true)
-        syncCatalog(house.houseKey, force = true)
+        syncCatalog(house.houseKey, force = true, manual = true)
         refreshHouses()
     }
 
@@ -913,7 +959,17 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
 
     fun retryHistory() = loadHistory(force = true)
 
-    fun refreshDetail() = startDetailLoads(force = true)
+    fun refreshDetail() {
+        val detail = _state.value.detail ?: return
+        viewModelScope.launch {
+            val fetchedAt = container.localStore.detailFetchedAt(detail.houseKey, detail.itemId)
+            if (!manualRefreshAllowed(fetchedAt, System.currentTimeMillis())) {
+                toastAlreadyUpToDate(fetchedAt!!)
+                return@launch
+            }
+            startDetailLoads(force = true)
+        }
+    }
 
     fun editDetailItem() {
         val detail = _state.value.detail ?: return
@@ -1408,7 +1464,6 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
 
     fun refreshProfessions(force: Boolean = true) {
         val house = _state.value.house ?: return
-        if (force) syncCatalog(house.houseKey, force = true)
         if (_state.value.professionSection != ProfessionSection.CRAFTING) return
         val profession = _state.value.professions.firstOrNull { it.id == _state.value.selectedProfessionId } ?: return
         professionJob?.cancel()
@@ -1418,6 +1473,13 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             val dao = container.database.professionDao()
             val cached = dao.quotes(house.houseKey).filter { it.itemId in ids }
             val now = System.currentTimeMillis()
+            val fetchedAt = latestFetchEpochMs(cached.map { it.fetchedAtEpochMs })
+            if (force && cached.size == ids.size && !manualRefreshAllowed(fetchedAt, now)) {
+                toastAlreadyUpToDate(fetchedAt!!)
+                _state.update { it.copy(professionQuotes = cached.associate { row -> row.itemId to row.toQuote() }, professionsError = null) }
+                return@launch
+            }
+            if (force) syncCatalog(house.houseKey, force = true, manual = true)
             val fresh = cached.isNotEmpty() && cached.all { now - it.fetchedAtEpochMs <= ITEM_CACHE_TTL_MS } && cached.size == ids.size
             if (!force && fresh) {
                 _state.update { it.copy(professionQuotes = cached.associate { row -> row.itemId to row.toQuote() }, professionsError = null) }

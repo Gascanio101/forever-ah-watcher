@@ -75,6 +75,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -114,10 +116,16 @@ fun ForeverAhRoot(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
     LaunchedEffect(state.message?.id) {
         val message = state.message ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(message.text)
         viewModel.consumeMessage()
+    }
+    LaunchedEffect(Unit) {
+        viewModel.toasts.collect { text ->
+            Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+        }
     }
     BackHandler(
         enabled = state.detail != null || state.showSearch || state.editing != null || state.showHouses ||
@@ -253,6 +261,10 @@ fun ForeverAhRoot(
             onDismiss = viewModel::dismissAbout,
         )
     }
+    CatalogSyncDialog(
+        progress = state.catalogProgress,
+        onHide = viewModel::hideCatalogProgress,
+    )
     if (state.confirmDelete && editing != null) {
         AlertDialog(
             onDismissRequest = viewModel::dismissDelete,
