@@ -1,7 +1,7 @@
 package dev.gabs.foreverahwatcher.domain
 
 /** Detail data stays reusable for this long when the house snapshot has not changed. */
-const val ITEM_CACHE_TTL_MS = 15L * 60L * 1000L
+const val ITEM_CACHE_TTL_MS = HOURLY_CACHE_TTL_MS
 
 data class CacheStamp(
     val fetchedAtEpochMs: Long,

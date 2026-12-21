@@ -107,6 +107,7 @@ class FocusedBracketLayoutTest {
                             quantity = 31,
                             iconUrl = null,
                             onOpenWowhead = {},
+                            onOpen = {},
                         )
                         RecipeSourceCard(
                             source = samplePlan().bracket.recipes.first().sources.first(),

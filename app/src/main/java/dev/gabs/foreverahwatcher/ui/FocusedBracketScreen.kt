@@ -21,13 +21,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,8 +57,10 @@ import dev.gabs.foreverahwatcher.domain.TrainerSpot
 import dev.gabs.foreverahwatcher.domain.TrainerUnlock
 import dev.gabs.foreverahwatcher.domain.bracketGuideChipLabel
 import dev.gabs.foreverahwatcher.domain.bracketGuideChips
+import dev.gabs.foreverahwatcher.domain.CraftTap
 import dev.gabs.foreverahwatcher.domain.craftInitials
 import dev.gabs.foreverahwatcher.domain.craftSourceLabel
+import dev.gabs.foreverahwatcher.domain.craftTap
 import dev.gabs.foreverahwatcher.domain.filterBracketMats
 import dev.gabs.foreverahwatcher.domain.focusedBracketCostPill
 import dev.gabs.foreverahwatcher.domain.focusedBracketSubtitle
@@ -94,6 +102,7 @@ internal fun FocusedBracketGuide(
     val chips = bracketGuideChips(hasRecipes)
     val selected = if (section == BracketGuideSection.RECIPES && !hasRecipes) BracketGuideSection.ALL else section
     val uriHandler = LocalUriHandler.current
+    var spellInfo by remember { mutableStateOf<CraftTap.SpellInfo?>(null) }
     Column(Modifier.fillMaxSize()) {
         FocusedBracketTopBar(
             title = focusedBracketTitle(professionName, plan.bracket.range),
@@ -126,7 +135,7 @@ internal fun FocusedBracketGuide(
                 item(key = "crafts-header") {
                     SectionHeader(
                         title = "ITEMS TO CRAFT",
-                        trailing = "${plan.bracket.crafts.size} steps · tap ↗ for Wowhead",
+                        trailing = "${plan.bracket.crafts.size} steps · tap an item for prices",
                     )
                 }
                 items(plan.bracket.crafts, key = { "craft-${it.skillRange}-${it.name}" }) { craft ->
@@ -135,6 +144,13 @@ internal fun FocusedBracketGuide(
                         quantity = scaledCraftQuantity(craft.quantity, plan.remainingFraction, plan.progress),
                         iconUrl = craft.itemId?.let(iconUrl),
                         onOpenWowhead = { openExternal(uriHandler, craft.wowheadUrl) },
+                        onOpen = {
+                            when (val tap = craftTap(craft)) {
+                                is CraftTap.ItemDetail -> onOpenItem(tap.itemId, tap.name)
+                                is CraftTap.SpellInfo -> spellInfo = tap
+                                is CraftTap.External -> openExternal(uriHandler, tap.wowheadUrl)
+                            }
+                        },
                     )
                 }
                 if (plan.bracket.recipesSummary.isNotBlank() && selected == BracketGuideSection.ALL) {
@@ -210,6 +226,33 @@ internal fun FocusedBracketGuide(
                 }
             }
         }
+    }
+    val spell = spellInfo
+    if (spell != null) {
+        AlertDialog(
+            onDismissRequest = { spellInfo = null },
+            title = { Text(spell.name) },
+            text = {
+                Text(
+                    buildString {
+                        append("This craft is a spell or enchant, so it has no auction-house item to open.")
+                        if (spell.spellId != null) append(" Spell ${spell.spellId}.")
+                        if (spell.matsSummary.isNotBlank()) append(" ${spell.matsSummary}.")
+                    },
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        openExternal(uriHandler, spell.wowheadUrl)
+                        spellInfo = null
+                    },
+                ) { Text("Wowhead ↗") }
+            },
+            dismissButton = {
+                TextButton(onClick = { spellInfo = null }) { Text("Close") }
+            },
+        )
     }
 }
 
@@ -313,8 +356,9 @@ internal fun CraftStepRow(
     quantity: Int,
     iconUrl: String?,
     onOpenWowhead: () -> Unit,
+    onOpen: () -> Unit = onOpenWowhead,
 ) {
-    Card(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
         Row(
             Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,

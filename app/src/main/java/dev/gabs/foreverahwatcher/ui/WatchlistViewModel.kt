@@ -41,7 +41,9 @@ import dev.gabs.foreverahwatcher.domain.splitCopper
 import dev.gabs.foreverahwatcher.domain.tkMarketKey
 import dev.gabs.foreverahwatcher.data.db.OwnedMatEntity
 import dev.gabs.foreverahwatcher.data.db.ProfessionQuoteEntity
+import dev.gabs.foreverahwatcher.data.syncCatalogQuietly
 import dev.gabs.foreverahwatcher.domain.ITEM_CACHE_TTL_MS
+import dev.gabs.foreverahwatcher.domain.searchQueryReady
 import dev.gabs.foreverahwatcher.domain.BracketGuideSection
 import dev.gabs.foreverahwatcher.domain.Profession
 import dev.gabs.foreverahwatcher.domain.ProfessionFilter
@@ -153,6 +155,10 @@ data class UiState(
     val updateDownloading: Boolean = false,
     val updateProgress: Int? = null,
     val updateError: String? = null,
+    val catalogCount: Int = 0,
+    val catalogSyncing: Boolean = false,
+    val catalogUpdatedAtEpochMs: Long? = null,
+    val lastSyncEpochMs: Long? = null,
 )
 
 sealed class UpdateCommand {
@@ -210,6 +216,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
     private var professionJob: Job? = null
     private var updateJob: Job? = null
     private var downloadJob: Job? = null
+    private var catalogJob: Job? = null
 
     init {
         val savedMedian = MedianWindow.entries.firstOrNull { it.label == container.settings.medianWindow() }
@@ -256,6 +263,10 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                     state.copy(categories = categories, selectedCategoryId = selected)
                 }
             }
+        }
+        viewModelScope.launch {
+            container.localStore.seedProfessionCatalog(container.professions)
+            _state.update { it.copy(catalogCount = container.localStore.catalogCount()) }
         }
         refreshHouses()
         checkForUpdates(manual = false)
@@ -385,7 +396,37 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         if (selected != null) container.settings.setHouseKey(selected.houseKey)
         _state.update { it.copy(houses = houses, house = selected, houseError = null) }
         maybeAutoRefresh()
+        selected?.let { syncCatalog(it.houseKey, force = false) }
         if (_state.value.mainTab == MainTab.PROFESSIONS) refreshProfessions(force = false)
+    }
+
+    private fun syncCatalog(houseKey: Int, force: Boolean) {
+        catalogJob?.cancel()
+        catalogJob = viewModelScope.launch {
+            val sync = container.localStore.catalogSync(houseKey)
+            _state.update {
+                it.copy(
+                    catalogCount = container.localStore.catalogCount(),
+                    catalogUpdatedAtEpochMs = sync?.fetchedAtEpochMs,
+                    catalogSyncing = force || sync?.complete != true,
+                )
+            }
+            if (!force && container.localStore.catalogIsFresh(houseKey)) {
+                _state.update { it.copy(catalogSyncing = false) }
+                return@launch
+            }
+            _state.update { it.copy(catalogSyncing = true) }
+            container.localStore.syncCatalogQuietly(houseKey, force)
+            val updated = container.localStore.catalogSync(houseKey)
+            _state.update {
+                it.copy(
+                    catalogSyncing = false,
+                    catalogCount = container.localStore.catalogCount(),
+                    catalogUpdatedAtEpochMs = updated?.fetchedAtEpochMs,
+                    lastSyncEpochMs = updated?.fetchedAtEpochMs ?: it.lastSyncEpochMs,
+                )
+            }
+        }
     }
 
     fun selectHouse(house: House) {
@@ -401,6 +442,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         }
         autoRefreshHouse = null
         refreshHouse(house.houseKey, force = true)
+        syncCatalog(house.houseKey, force = true)
         if (_state.value.mainTab == MainTab.PROFESSIONS) refreshProfessions(force = true)
         if (detail != null && detail.houseKey != house.houseKey) {
             _state.update {
@@ -449,20 +491,37 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         _state.update { it.copy(searchQuery = query, searchError = null, searchSettled = false) }
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            delay(350)
             val trimmed = query.trim()
-            val numeric = trimmed.isNotEmpty() && trimmed.all { it.isDigit() }
-            if (trimmed.length < 2 && !numeric) {
+            if (!searchQueryReady(trimmed)) {
                 _state.update { it.copy(searchResults = emptyList(), searching = false, searchError = null, searchSettled = false) }
                 return@launch
             }
+            val local = container.localStore.searchLocal(trimmed)
+            if (local.isNotEmpty()) {
+                _state.update { state ->
+                    if (state.searchQuery.trim() == trimmed) {
+                        state.copy(searchResults = local, searching = false, searchError = null, searchSettled = true)
+                    } else {
+                        state
+                    }
+                }
+                return@launch
+            }
             _state.update { it.copy(searching = true, searchError = null) }
+            delay(200)
             try {
                 val results = container.api.searchItems(trimmed)
+                container.localStore.rememberItems(results)
                 if (!isActive) return@launch
                 _state.update { state ->
                     if (state.searchQuery.trim() == trimmed) {
-                        state.copy(searchResults = results, searching = false, searchError = null, searchSettled = true)
+                        state.copy(
+                            searchResults = results.ifEmpty { local },
+                            searching = false,
+                            searchError = null,
+                            searchSettled = true,
+                            catalogCount = container.localStore.catalogCount(),
+                        )
                     } else {
                         state
                     }
@@ -475,9 +534,9 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 _state.update { state ->
                     if (state.searchQuery.trim() == trimmed) {
                         state.copy(
-                            searchResults = emptyList(),
+                            searchResults = local,
                             searching = false,
-                            searchError = text,
+                            searchError = if (local.isEmpty()) text else null,
                             searchSettled = true,
                         )
                     } else {
@@ -653,6 +712,8 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             return
         }
         refreshHouse(house.houseKey, force = true, announceFailure = true)
+        syncCatalog(house.houseKey, force = true)
+        refreshHouses()
     }
 
     fun selectMedianWindow(window: MedianWindow) {
@@ -837,7 +898,6 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 detail = detail.copy(
                     range = range,
                     tab = DetailTab.HISTORY,
-                    history = null,
                     historyError = null,
                     selectedIndex = null,
                 ),
@@ -941,20 +1001,23 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
     private fun loadLatest(force: Boolean = false) {
         val detail = _state.value.detail ?: return
         val key = itemCacheKey(detail.houseKey, detail.itemId)
-        if (!force) {
-            val cached = container.latestCache.get(key)
-            if (cached != null) {
-                _state.update { state ->
-                    val current = state.detail ?: return@update state
-                    if (current.itemId != detail.itemId || current.houseKey != detail.houseKey) return@update state
-                    state.copy(detail = current.copy(latestCopper = cached.copper, latestTs = cached.ts, latestLoading = false, latestError = null))
-                }
-                cached.copper?.let(::refreshInsightPrice)
-                return
-            }
-        }
         latestJob?.cancel()
         latestJob = viewModelScope.launch {
+            if (!force) {
+                val cached = container.latestCache.get(key)
+                    ?: container.localStore.latest(detail.houseKey, detail.itemId, detail.latestTs, force = false)?.also {
+                        container.latestCache.put(key, it, it.ts)
+                    }
+                if (cached != null) {
+                    _state.update { state ->
+                        val current = state.detail ?: return@update state
+                        if (current.itemId != detail.itemId || current.houseKey != detail.houseKey) return@update state
+                        state.copy(detail = current.copy(latestCopper = cached.copper, latestTs = cached.ts, latestLoading = false, latestError = null))
+                    }
+                    cached.copper?.let(::refreshInsightPrice)
+                    return@launch
+                }
+            }
             _state.update { state ->
                 val current = state.detail ?: return@update state
                 state.copy(detail = current.copy(latestLoading = true, latestError = null))
@@ -971,7 +1034,9 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 }
                 return@launch
             }
-            container.latestCache.put(key, CachedLatest(result.first, result.second), result.second)
+            val cachedLatest = CachedLatest(result.first, result.second)
+            container.latestCache.put(key, cachedLatest, result.second)
+            container.localStore.saveLatest(detail.houseKey, detail.itemId, cachedLatest, result.second)
             _state.update { state ->
                 val current = state.detail ?: return@update state
                 if (current.itemId != detail.itemId || current.houseKey != detail.houseKey) return@update state
@@ -991,19 +1056,22 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
     private fun loadStats(force: Boolean = false) {
         val detail = _state.value.detail ?: return
         val key = itemCacheKey(detail.houseKey, detail.itemId)
-        if (!force) {
-            val cached = container.statsCache.get(key, detail.latestTs)
-            if (cached != null) {
-                _state.update { state ->
-                    val current = state.detail ?: return@update state
-                    if (current.itemId != detail.itemId || current.houseKey != detail.houseKey) return@update state
-                    state.copy(detail = current.copy(marketValue = cached.marketValue ?: current.marketValue))
-                }
-                return
-            }
-        }
         statsJob?.cancel()
         statsJob = viewModelScope.launch {
+            if (!force) {
+                val cached = container.statsCache.get(key, detail.latestTs)
+                    ?: container.localStore.stats(detail.houseKey, detail.itemId, detail.latestTs, force = false)?.also {
+                        container.statsCache.put(key, it, detail.latestTs)
+                    }
+                if (cached != null) {
+                    _state.update { state ->
+                        val current = state.detail ?: return@update state
+                        if (current.itemId != detail.itemId || current.houseKey != detail.houseKey) return@update state
+                        state.copy(detail = current.copy(marketValue = cached.marketValue ?: current.marketValue))
+                    }
+                    return@launch
+                }
+            }
             val stats = try {
                 container.api.stats(detail.houseKey, detail.itemId)
             } catch (e: CancellationException) {
@@ -1012,6 +1080,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 return@launch
             }
             container.statsCache.put(key, stats, _state.value.detail?.latestTs)
+            container.localStore.saveStats(detail.houseKey, detail.itemId, stats, _state.value.detail?.latestTs)
             _state.update { state ->
                 val current = state.detail ?: return@update state
                 if (current.itemId != detail.itemId || current.houseKey != detail.houseKey) return@update state
@@ -1059,6 +1128,9 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             val cacheKey = "$marketKey:${detail.itemId}"
             if (!force) {
                 val cached = container.tkCache.get(cacheKey, detail.latestTs)
+                    ?: container.localStore.tkHistory(cacheKey, marketKey, detail.itemId, detail.latestTs, force = false)?.also {
+                        container.tkCache.put(cacheKey, it, detail.latestTs)
+                    }
                 if (cached != null) {
                     val price = _state.value.detail?.latestCopper
                     val insights = if (!cached.hasHistory) null else buildTradingInsights(cached, house.houseId, price)
@@ -1087,9 +1159,10 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 state.copy(detail = current.copy(insightsLoading = current.insights == null, insightsError = null, insightsNote = null))
             }
             try {
-                val history = container.tkApi.itemHistory(marketKey, detail.itemId, hours = 24)
+                val (raw, history) = container.tkApi.itemHistoryRaw(marketKey, detail.itemId, hours = 24)
                 if (!isActive) return@launch
                 container.tkCache.put(cacheKey, history, _state.value.detail?.latestTs)
+                container.localStore.saveTkHistory(cacheKey, raw, _state.value.detail?.latestTs)
                 val price = _state.value.detail?.latestCopper
                 val insights = if (!history.hasHistory) null else buildTradingInsights(history, house.houseId, price)
                 _state.update { state ->
@@ -1145,29 +1218,37 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
     private fun loadHistory(force: Boolean = false) {
         val detail = _state.value.detail ?: return
         val key = historyCacheKey(detail.houseKey, detail.itemId, detail.range.name)
-        if (!force) {
-            val cached = container.historyCache.get(key, detail.latestTs)
-            if (cached != null) {
-                _state.update { state ->
-                    val current = state.detail ?: return@update state
-                    if (current.itemId != detail.itemId || current.houseKey != detail.houseKey || current.range != detail.range) {
-                        return@update state
-                    }
-                    state.copy(detail = current.copy(history = cached, historyLoading = false, historyError = null))
-                }
-                return
-            }
-        }
         historyJob?.cancel()
         historyJob = viewModelScope.launch {
+            if (!force) {
+                val cached = container.historyCache.get(key, detail.latestTs)
+                    ?: container.localStore.history(
+                        detail.houseKey,
+                        detail.itemId,
+                        detail.range,
+                        detail.latestTs,
+                        force = false,
+                    )?.also { container.historyCache.put(key, it, detail.latestTs) }
+                if (cached != null) {
+                    _state.update { state ->
+                        val current = state.detail ?: return@update state
+                        if (current.itemId != detail.itemId || current.houseKey != detail.houseKey || current.range != detail.range) {
+                            return@update state
+                        }
+                        state.copy(detail = current.copy(history = cached, historyLoading = false, historyError = null))
+                    }
+                    return@launch
+                }
+            }
             _state.update { state ->
                 val current = state.detail ?: return@update state
-                state.copy(detail = current.copy(historyLoading = current.history == null, historyError = null))
+                state.copy(detail = current.copy(history = null, historyLoading = true, historyError = null))
             }
             try {
                 val series = container.api.history(detail.houseKey, detail.itemId, detail.range)
                 if (!isActive) return@launch
                 container.historyCache.put(key, series, _state.value.detail?.latestTs)
+                container.localStore.saveHistory(detail.houseKey, detail.itemId, detail.range, series, _state.value.detail?.latestTs)
                 _state.update { state ->
                     val current = state.detail ?: return@update state
                     if (current.itemId != detail.itemId || current.houseKey != detail.houseKey || current.range != detail.range) {
@@ -1327,6 +1408,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
 
     fun refreshProfessions(force: Boolean = true) {
         val house = _state.value.house ?: return
+        if (force) syncCatalog(house.houseKey, force = true)
         if (_state.value.professionSection != ProfessionSection.CRAFTING) return
         val profession = _state.value.professions.firstOrNull { it.id == _state.value.selectedProfessionId } ?: return
         professionJob?.cancel()
@@ -1368,8 +1450,16 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 _state.update { it.copy(professionQuotes = quotes, professionsLoading = false) }
                 persistProfessionQuotes(house.houseKey, quotes, now)
                 for (itemId in materialIds) {
-                    val series = try {
-                        container.api.history(house.houseKey, itemId, HistoryRange.DAYS_30)
+                    val cachedHistory = if (!force) {
+                        container.localStore.history(house.houseKey, itemId, HistoryRange.DAYS_30, asOf, force = false)
+                    } else {
+                        null
+                    }
+                    val series = cachedHistory ?: try {
+                        container.api.history(house.houseKey, itemId, HistoryRange.DAYS_30).also { fetched ->
+                            container.localStore.saveHistory(house.houseKey, itemId, HistoryRange.DAYS_30, fetched, asOf)
+                            container.historyCache.put(historyCacheKey(house.houseKey, itemId, HistoryRange.DAYS_30.name), fetched, asOf)
+                        }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Exception) {
@@ -1402,7 +1492,20 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             message("Choose an auction house first.")
             return
         }
-        openDetail(itemId, name, null, null, house.houseKey)
+        viewModelScope.launch {
+            val cached = container.localStore.searchLocal(itemId.toString()).firstOrNull { it.itemId == itemId }
+            val remote = if (cached?.quality != null) cached else runCatching { container.api.item(itemId) }.getOrNull()
+            val summary = remote ?: cached
+            if (summary != null) container.localStore.rememberItems(listOf(summary))
+            val subtitle = listOfNotNull(summary?.itemClass, summary?.itemSubclass).joinToString(" · ").ifBlank { null }
+            openDetail(
+                itemId = itemId,
+                name = summary?.name ?: name,
+                quality = summary?.quality,
+                subtitle = subtitle,
+                houseKey = house.houseKey,
+            )
+        }
     }
 
     fun toggleProfessionWatch(itemId: Long, name: String) {

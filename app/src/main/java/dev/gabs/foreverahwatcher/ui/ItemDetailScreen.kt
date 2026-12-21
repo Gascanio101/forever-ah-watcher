@@ -65,6 +65,7 @@ import dev.gabs.foreverahwatcher.domain.recommendTrade
 import dev.gabs.foreverahwatcher.domain.streakPhrase
 import dev.gabs.foreverahwatcher.domain.supplyTrend
 import dev.gabs.foreverahwatcher.domain.targetPhrase
+import dev.gabs.foreverahwatcher.domain.unlistedItemMessage
 import dev.gabs.foreverahwatcher.domain.tradeActionLabel
 import dev.gabs.foreverahwatcher.ui.theme.qualityColor
 import java.time.ZoneId
@@ -158,7 +159,8 @@ private fun OverviewTab(state: UiState, detail: ItemDetailState, viewModel: Watc
         val latest = when {
             detail.latestError != null && detail.latestCopper == null -> detail.latestError
             detail.latestCopper == null && (detail.latestLoading || detail.latestTs == null) -> "Looking up the current lowest price…"
-            detail.latestCopper == null -> "Not listed in this house right now."
+            detail.latestCopper == null -> unlistedItemMessage(detail.latestCopper, detail.history?.let(::chartSamples).orEmpty().isEmpty())
+                ?: "Not listed in this house right now."
             else -> "Lowest buyout ${formatCopper(detail.latestCopper)}"
         }
         Text(latest, style = MaterialTheme.typography.titleMedium)

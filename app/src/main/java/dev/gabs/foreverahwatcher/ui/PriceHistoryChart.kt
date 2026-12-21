@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,6 +45,7 @@ import dev.gabs.foreverahwatcher.domain.TimeMark
 import dev.gabs.foreverahwatcher.domain.CHART_SLIDER_LATEST
 import dev.gabs.foreverahwatcher.domain.chartScrollPlan
 import dev.gabs.foreverahwatcher.domain.chartTimeBounds
+import dev.gabs.foreverahwatcher.domain.chartVisibleFraction
 import dev.gabs.foreverahwatcher.domain.inspectAfterRelease
 import dev.gabs.foreverahwatcher.domain.inspectWhileDragging
 import dev.gabs.foreverahwatcher.domain.sliderToScrollPx
@@ -271,10 +271,10 @@ private fun SegmentPriceHistoryChart(
                 }
             }
             if (plan.scrolls) {
-                Slider(
-                    value = slider,
-                    onValueChange = { slider = it },
-                    valueRange = 0f..1f,
+                HistoryRangeSlider(
+                    slider = slider,
+                    visibleFraction = chartVisibleFraction(plan, with(density) { viewportDp.toPx() }),
+                    onSliderChange = { slider = it },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

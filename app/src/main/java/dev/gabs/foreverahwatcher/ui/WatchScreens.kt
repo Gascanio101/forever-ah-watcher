@@ -302,6 +302,7 @@ private fun WatchlistScreen(
             house = house,
             loading = state.loadingHouses,
             onClick = viewModel::openHouses,
+            snapshot = house?.lastSnapshot,
         )
         if (!state.houseError.isNullOrBlank()) {
             HouseErrorBanner(state.houseError, onRetry = viewModel::refreshHouses)
@@ -706,7 +707,13 @@ private fun SearchScreen(state: UiState, viewModel: WatchlistViewModel) {
             LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
         }
         Text(
-            "Type at least two letters, or a numeric item id.",
+            buildString {
+                append("Type at least two letters, or a numeric item id. Search runs on the local catalog")
+                if (state.catalogCount > 0) append(" (${state.catalogCount} items)")
+                append(".")
+                if (state.catalogSyncing) append(" Updating the catalog…")
+                state.catalogUpdatedAtEpochMs?.let { append(" ${formatChecked(it)}.") }
+            },
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

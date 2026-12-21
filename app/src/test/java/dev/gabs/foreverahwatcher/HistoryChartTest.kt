@@ -15,6 +15,9 @@ import dev.gabs.foreverahwatcher.domain.inspectAfterRelease
 import dev.gabs.foreverahwatcher.domain.inspectWhileDragging
 import dev.gabs.foreverahwatcher.domain.scrollPxToSlider
 import dev.gabs.foreverahwatcher.domain.sliderToScrollPx
+import dev.gabs.foreverahwatcher.domain.CHART_SLIDER_WIDTH_FRACTION
+import dev.gabs.foreverahwatcher.domain.chartVisibleFraction
+import dev.gabs.foreverahwatcher.domain.sliderWindow
 import dev.gabs.foreverahwatcher.domain.chartScrollPlan
 import dev.gabs.foreverahwatcher.domain.chartSummary
 import dev.gabs.foreverahwatcher.domain.formatCopper
@@ -227,6 +230,15 @@ class HistoryChartTest {
         val maxScroll = (plan.plotWidthPx - 300f).roundToInt()
         assertEquals(maxScroll, sliderToScrollPx(plan.initialScrollPx / maxScroll, maxScroll))
         assertEquals(maxScroll, sliderToScrollPx(CHART_SLIDER_LATEST, maxScroll))
+        assertEquals(0.70f, CHART_SLIDER_WIDTH_FRACTION, 0.0f)
+        val visible = chartVisibleFraction(plan, 300f)
+        assertEquals(3f / 7f, visible, 0.02f)
+        val earliest = sliderWindow(0f, visible)
+        val latestWindow = sliderWindow(1f, visible)
+        assertEquals(0f, earliest.start, 0.001f)
+        assertEquals(3f / 7f, earliest.end, 0.02f)
+        assertEquals(1f, latestWindow.end, 0.001f)
+        assertEquals(3f / 7f, latestWindow.width, 0.02f)
     }
 
     @Test

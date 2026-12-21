@@ -14,19 +14,23 @@ import dev.gabs.foreverahwatcher.domain.FAVOURITES_CATEGORY_NAME
         CategoryEntity::class,
         OwnedMatEntity::class,
         ProfessionQuoteEntity::class,
+        CatalogItemEntity::class,
+        CatalogSyncEntity::class,
+        PayloadCacheEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun watchDao(): WatchDao
     abstract fun categoryDao(): CategoryDao
     abstract fun professionDao(): ProfessionDao
+    abstract fun catalogDao(): CatalogDao
 
     companion object {
         fun create(context: Context): AppDatabase {
             return Room.databaseBuilder(context, AppDatabase::class.java, "forever-ah.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         db.execSQL(
