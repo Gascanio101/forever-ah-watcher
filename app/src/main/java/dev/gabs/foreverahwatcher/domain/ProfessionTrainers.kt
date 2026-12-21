@@ -13,7 +13,10 @@ data class TrainerSpot(
     val mapUrl: String,
     val note: String? = null,
     val kind: UnlockKind = UnlockKind.TRAINER,
+    val roleLabel: String? = null,
 )
+
+fun TrainerSpot.displayRole(): String = roleLabel ?: unlockKindLabel(kind)
 
 data class TrainerUnlock(
     val professionId: String,

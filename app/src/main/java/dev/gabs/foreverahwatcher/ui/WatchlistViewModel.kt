@@ -42,9 +42,11 @@ import dev.gabs.foreverahwatcher.domain.tkMarketKey
 import dev.gabs.foreverahwatcher.data.db.OwnedMatEntity
 import dev.gabs.foreverahwatcher.data.db.ProfessionQuoteEntity
 import dev.gabs.foreverahwatcher.domain.ITEM_CACHE_TTL_MS
+import dev.gabs.foreverahwatcher.domain.BracketGuideSection
 import dev.gabs.foreverahwatcher.domain.Profession
 import dev.gabs.foreverahwatcher.domain.ProfessionFilter
 import dev.gabs.foreverahwatcher.domain.ProfessionQuote
+import dev.gabs.foreverahwatcher.domain.coerceBracketSection
 import dev.gabs.foreverahwatcher.domain.TrainerUnlock
 import dev.gabs.foreverahwatcher.domain.cleanOpportunityThreshold
 import dev.gabs.foreverahwatcher.domain.ownedKey
@@ -138,6 +140,8 @@ data class UiState(
     val gatheringFactionOverride: HouseFaction? = null,
     val professionFilter: ProfessionFilter = ProfessionFilter.ALL,
     val expandedBrackets: Set<String> = setOf("1-75"),
+    val focusedBracketId: String? = null,
+    val focusedBracketSection: BracketGuideSection = BracketGuideSection.ALL,
     val ownedKeys: Set<String> = emptySet(),
     val professionQuotes: Map<Long, ProfessionQuote> = emptyMap(),
     val professionsLoading: Boolean = false,
@@ -1214,12 +1218,22 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun selectMainTab(tab: MainTab) {
-        _state.update { it.copy(mainTab = tab) }
+        _state.update {
+            it.copy(
+                mainTab = tab,
+                focusedBracketId = if (tab == MainTab.PROFESSIONS) it.focusedBracketId else null,
+            )
+        }
         if (tab == MainTab.PROFESSIONS) refreshProfessions(force = false)
     }
 
     fun selectProfessionSection(section: ProfessionSection) {
-        _state.update { it.copy(professionSection = section) }
+        _state.update {
+            it.copy(
+                professionSection = section,
+                focusedBracketId = if (section == ProfessionSection.CRAFTING) it.focusedBracketId else null,
+            )
+        }
         if (section == ProfessionSection.CRAFTING) refreshProfessions(force = false)
     }
 
@@ -1230,9 +1244,36 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 selectedProfessionId = id,
                 skillLevel = level,
                 expandedBrackets = setOf(activeBracketId(level)),
+                focusedBracketId = null,
+                focusedBracketSection = BracketGuideSection.ALL,
             )
         }
         refreshProfessions(force = false)
+    }
+
+    fun openFocusedBracket(bracketId: String) {
+        _state.update {
+            it.copy(
+                focusedBracketId = bracketId,
+                focusedBracketSection = BracketGuideSection.ALL,
+            )
+        }
+    }
+
+    fun closeFocusedBracket() {
+        _state.update {
+            it.copy(
+                focusedBracketId = null,
+                focusedBracketSection = BracketGuideSection.ALL,
+            )
+        }
+    }
+
+    fun selectFocusedBracketSection(section: BracketGuideSection) {
+        val profession = _state.value.professions.firstOrNull { it.id == _state.value.selectedProfessionId }
+        val bracket = profession?.brackets?.firstOrNull { it.id == _state.value.focusedBracketId }
+        val hasRecipes = !bracket?.recipes.isNullOrEmpty()
+        _state.update { it.copy(focusedBracketSection = coerceBracketSection(section, hasRecipes)) }
     }
 
     fun setSkillLevel(level: Int) {

@@ -67,7 +67,65 @@
               "vendorSellCopper": 110,
               "note": "Only physical sellable craft; Dust to Motes & Runed Copper Rod are kept; enchants produce no item"
             }
-          ]
+          ],
+          "crafts": [
+            {
+              "skillRange": "1–10",
+              "name": "Dust to Motes",
+              "quantity": 9,
+              "itemId": null,
+              "spellId": null,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=10940",
+              "matsSummary": "1 Strange Dust → 3 Mote of Magic (WoW Forever)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "1",
+              "name": "Runed Copper Rod",
+              "quantity": 1,
+              "itemId": 6218,
+              "spellId": 7421,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=6218",
+              "matsSummary": "1 Copper Rod + 1 Mote of Magic + 1 Lesser Magic Essence",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "10–15",
+              "name": "Lesser Magic Wand",
+              "quantity": 5,
+              "itemId": 11287,
+              "spellId": 14293,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=11287",
+              "matsSummary": "1 Simple Wood + 1 Lesser Magic Essence",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "15–40",
+              "name": "Enchant Chest - Inferior Stamina",
+              "quantity": 25,
+              "itemId": null,
+              "spellId": 7420,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=7420",
+              "matsSummary": "1 Strange Dust (WoW Forever rework of Minor Health)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "40–75",
+              "name": "Enchant Chest - Minor Absorption",
+              "quantity": 35,
+              "itemId": null,
+              "spellId": 7426,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=7426",
+              "matsSummary": "1 Lesser Magic Essence + 2 Strange Dust",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": []
         },
         {
           "id": "75-150",
@@ -140,7 +198,98 @@
               "note": "For Runed Silver Rod"
             }
           ],
-          "outputs": []
+          "outputs": [],
+          "crafts": [
+            {
+              "skillRange": "75–90",
+              "name": "Enchant Chest - Minor Absorption",
+              "quantity": 15,
+              "itemId": null,
+              "spellId": 7426,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=7426",
+              "matsSummary": "1 Lesser Magic Essence + 2 Strange Dust",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "90–100",
+              "name": "Enchant Cloak - Minor Protection",
+              "quantity": 10,
+              "itemId": null,
+              "spellId": 7771,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=7771",
+              "matsSummary": "3 Strange Dust + 1 Greater Magic Essence",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "100",
+              "name": "Runed Silver Rod",
+              "quantity": 1,
+              "itemId": 6339,
+              "spellId": 7795,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=6339",
+              "matsSummary": "1 Silver Rod + 6 Strange Dust + 3 Greater Magic Essence + 1 Shadowgem",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "100–105",
+              "name": "Enchant 2H Weapon - Minor Impact",
+              "quantity": 5,
+              "itemId": null,
+              "spellId": 7745,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=7745",
+              "matsSummary": "4 Strange Dust + 1 Small Glimmering Shard",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "105–125",
+              "name": "Enchant Shield - Minor Stamina",
+              "quantity": 20,
+              "itemId": null,
+              "spellId": 13378,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=13378",
+              "matsSummary": "1 Lesser Astral Essence + 2 Strange Dust",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "125–130",
+              "name": "Enchant Cloak - Lesser Fire Resistance",
+              "quantity": 5,
+              "itemId": null,
+              "spellId": 7861,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=7861",
+              "matsSummary": "1 Fire Oil + 1 Lesser Astral Essence",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "130–145",
+              "name": "Enchant Bracer - Lesser Stamina",
+              "quantity": 15,
+              "itemId": null,
+              "spellId": 13501,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=13501",
+              "matsSummary": "2 Soul Dust",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "145–150",
+              "name": "Enchant Chest - Intellect",
+              "quantity": 5,
+              "itemId": null,
+              "spellId": 13607,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=13607",
+              "matsSummary": "1 Greater Astral Essence + 2 Soul Dust (WoW Forever)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": []
         },
         {
           "id": "150-225",
@@ -217,7 +366,120 @@
               "note": "For Runed Truesilver Rod"
             }
           ],
-          "outputs": []
+          "outputs": [],
+          "crafts": [
+            {
+              "skillRange": "150",
+              "name": "Runed Golden Rod",
+              "quantity": 1,
+              "itemId": 11130,
+              "spellId": 13628,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=11130",
+              "matsSummary": "1 Golden Rod + 1 Iridescent Pearl + 2 Greater Astral Essence + 2 Soul Dust",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "150–155",
+              "name": "Enchant Bracer - Lesser Intellect",
+              "quantity": 5,
+              "itemId": null,
+              "spellId": 13622,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=13622",
+              "matsSummary": "2 Greater Astral Essence",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "155–160",
+              "name": "Enchant Shield - Lesser Stamina",
+              "quantity": 5,
+              "itemId": null,
+              "spellId": 13631,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=13631",
+              "matsSummary": "1 Lesser Mystic Essence + 1 Soul Dust",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "160–165",
+              "name": "Enchant Boots - Lesser Agility",
+              "quantity": 5,
+              "itemId": null,
+              "spellId": 13637,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=13637",
+              "matsSummary": "1 Soul Dust + 1 Lesser Mystic Essence",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "165–180",
+              "name": "Enchant Bracer - Spirit",
+              "quantity": 15,
+              "itemId": null,
+              "spellId": 13642,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=13642",
+              "matsSummary": "1 Lesser Mystic Essence",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "180–185",
+              "name": "Enchant Bracer - Strength",
+              "quantity": 5,
+              "itemId": null,
+              "spellId": 13661,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=13661",
+              "matsSummary": "1 Vision Dust",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "185–200",
+              "name": "Enchant Chest - Greater Intellect",
+              "quantity": 15,
+              "itemId": null,
+              "spellId": 13663,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=13663",
+              "matsSummary": "3 Greater Astral Essence / Mystic Essence (WoW Forever)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "200",
+              "name": "Runed Truesilver Rod",
+              "quantity": 1,
+              "itemId": 11145,
+              "spellId": 13702,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=11145",
+              "matsSummary": "1 Truesilver Rod + 1 Black Pearl + 2 Greater Mystic Essence + 2 Vision Dust",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "205–210",
+              "name": "Enchant Cloak - Greater Defense",
+              "quantity": 5,
+              "itemId": null,
+              "spellId": 13746,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=13746",
+              "matsSummary": "3 Vision Dust",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "210–225",
+              "name": "Enchant Bracer - Intellect",
+              "quantity": 15,
+              "itemId": null,
+              "spellId": 13822,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=13822",
+              "matsSummary": "2 Lesser Nether Essence",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": []
         },
         {
           "id": "225-300",
@@ -252,7 +514,65 @@
               "source": "ah"
             }
           ],
-          "outputs": []
+          "outputs": [],
+          "crafts": [
+            {
+              "skillRange": "225–230",
+              "name": "Enchant Bracer - Intellect",
+              "quantity": 5,
+              "itemId": null,
+              "spellId": 13822,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=13822",
+              "matsSummary": "2 Lesser Nether Essence",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "230–235",
+              "name": "Enchant Chest - Superior Intellect",
+              "quantity": 5,
+              "itemId": null,
+              "spellId": 13917,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=13917",
+              "matsSummary": "1 Greater Nether Essence + 2 Lesser Nether Essence (WoW Forever)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "235–245",
+              "name": "Enchant Boots - Agility",
+              "quantity": 10,
+              "itemId": null,
+              "spellId": 13935,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=13935",
+              "matsSummary": "2 Greater Nether Essence",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "245–250",
+              "name": "Enchant Weapon - Greater Striking",
+              "quantity": 5,
+              "itemId": null,
+              "spellId": 13943,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=13943",
+              "matsSummary": "2 Large Radiant Shard + 2 Greater Nether Essence",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "250–300",
+              "name": "Enchant Gloves - Minor Haste",
+              "quantity": 50,
+              "itemId": null,
+              "spellId": 13948,
+              "wowheadUrl": "https://www.wowhead.com/classic/spell=13948",
+              "matsSummary": "2 Large Radiant Shard + 2 Wildvine (yellow 270–300; +20% buffer)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": []
         }
       ]
     },
@@ -337,7 +657,76 @@
               "quantity": 5,
               "vendorSellCopper": 142
             }
-          ]
+          ],
+          "crafts": [
+            {
+              "skillRange": "1–40",
+              "name": "Bolt of Linen Cloth",
+              "quantity": 49,
+              "itemId": 2996,
+              "spellId": 2963,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=2996",
+              "matsSummary": "2 Linen Cloth (used in Linen crafts below)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "40–49",
+              "name": "White Linen Shirt",
+              "quantity": 9,
+              "itemId": 2576,
+              "spellId": 2393,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=2576",
+              "matsSummary": "1 Bolt of Linen Cloth + 1 Coarse Thread + 1 Bleach",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "49–60",
+              "name": "Brown Linen Vest",
+              "quantity": 15,
+              "itemId": 2568,
+              "spellId": 2385,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=2568",
+              "matsSummary": "1 Bolt of Linen Cloth + 1 Coarse Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "60–70",
+              "name": "Linen Belt",
+              "quantity": 10,
+              "itemId": 7026,
+              "spellId": 8776,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=7026",
+              "matsSummary": "1 Bolt of Linen Cloth + 1 Coarse Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "70–75",
+              "name": "Woolen Bag",
+              "quantity": 10,
+              "itemId": 4240,
+              "spellId": 3757,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4240",
+              "matsSummary": "3 Bolt of Woolen Cloth + 1 Fine Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "75",
+              "name": "Woolen Cape",
+              "quantity": 5,
+              "itemId": 2584,
+              "spellId": 2401,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=2584",
+              "matsSummary": "1 Bolt of Woolen Cloth + 1 Fine Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": []
         },
         {
           "id": "75-150",
@@ -464,7 +853,109 @@
               "quantity": 5,
               "vendorSellCopper": 750
             }
-          ]
+          ],
+          "crafts": [
+            {
+              "skillRange": "75–85",
+              "name": "Woolen Cape",
+              "quantity": 10,
+              "itemId": 2584,
+              "spellId": 2401,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=2584",
+              "matsSummary": "1 Bolt of Woolen Cloth + 1 Fine Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "85–95",
+              "name": "Gray Woolen Shirt",
+              "quantity": 10,
+              "itemId": 2587,
+              "spellId": 2406,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=2587",
+              "matsSummary": "2 Bolt of Woolen Cloth + 1 Fine Thread + 1 Gray Dye",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "95–110",
+              "name": "Bolt of Silk Cloth",
+              "quantity": 80,
+              "itemId": 4305,
+              "spellId": 3839,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4305",
+              "matsSummary": "4 Silk Cloth (used in Silk crafts below)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "110–115",
+              "name": "Lesser Wizard's Robe",
+              "quantity": 5,
+              "itemId": 5766,
+              "spellId": 7624,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=5766",
+              "matsSummary": "2 Bolt of Silk Cloth + 2 Fine Thread + 2 Spider's Silk",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "115–120",
+              "name": "Azure Silk Hood",
+              "quantity": 5,
+              "itemId": 7048,
+              "spellId": 8760,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=7048",
+              "matsSummary": "2 Bolt of Silk Cloth + 2 Blue Dye + 1 Fine Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "120–130",
+              "name": "Silk Headband",
+              "quantity": 10,
+              "itemId": 7050,
+              "spellId": 8762,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=7050",
+              "matsSummary": "3 Bolt of Silk Cloth + 2 Fine Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "130–135",
+              "name": "Formal White Shirt",
+              "quantity": 5,
+              "itemId": 4334,
+              "spellId": 3871,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4334",
+              "matsSummary": "3 Bolt of Silk Cloth + 2 Bleach + 1 Fine Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "135–145",
+              "name": "Bolt of Mageweave",
+              "quantity": 5,
+              "itemId": 4339,
+              "spellId": 3865,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4339",
+              "matsSummary": "5 Mageweave Cloth",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "145–150",
+              "name": "Red Swashbuckler's Shirt",
+              "quantity": 5,
+              "itemId": 6796,
+              "spellId": 8489,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=6796",
+              "matsSummary": "3 Bolt of Silk Cloth + 2 Red Dye + 1 Silken Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": []
         },
         {
           "id": "150-225",
@@ -577,7 +1068,98 @@
               "quantity": 15,
               "vendorSellCopper": 5112
             }
-          ]
+          ],
+          "crafts": [
+            {
+              "skillRange": "150–160",
+              "name": "Green Silken Shoulders",
+              "quantity": 10,
+              "itemId": 7057,
+              "spellId": 8770,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=7057",
+              "matsSummary": "5 Bolt of Silk Cloth + 2 Silken Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "160–170",
+              "name": "Crimson Silk Pantaloons",
+              "quantity": 10,
+              "itemId": 7062,
+              "spellId": 8780,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=7062",
+              "matsSummary": "4 Bolt of Silk Cloth + 2 Red Dye + 2 Silken Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "170–180",
+              "name": "Black Mageweave Robe",
+              "quantity": 10,
+              "itemId": 10001,
+              "spellId": 12046,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=10001",
+              "matsSummary": "2 Bolt of Mageweave + 3 Silken Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "180–190",
+              "name": "Black Mageweave Gloves",
+              "quantity": 10,
+              "itemId": 10003,
+              "spellId": 12047,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=10003",
+              "matsSummary": "2 Bolt of Mageweave + 2 Heavy Silken Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "190–195",
+              "name": "Black Mageweave Headband",
+              "quantity": 5,
+              "itemId": 10024,
+              "spellId": 12065,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=10024",
+              "matsSummary": "3 Bolt of Mageweave + 2 Heavy Silken Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "195–200",
+              "name": "Orange Mageweave Shirt",
+              "quantity": 5,
+              "itemId": 10056,
+              "spellId": 12061,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=10056",
+              "matsSummary": "1 Bolt of Mageweave + 1 Orange Dye + 1 Heavy Silken Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "200–210",
+              "name": "Bolt of Runecloth",
+              "quantity": 45,
+              "itemId": 14048,
+              "spellId": 18401,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=14048",
+              "matsSummary": "5 Runecloth",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "210–225",
+              "name": "Runecloth Belt",
+              "quantity": 15,
+              "itemId": 13856,
+              "spellId": 18402,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=13856",
+              "matsSummary": "3 Bolt of Runecloth + 1 Rune Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": []
         },
         {
           "id": "225-300",
@@ -659,6 +1241,139 @@
               "quantity": 5,
               "vendorSellCopper": 13637
             }
+          ],
+          "crafts": [
+            {
+              "skillRange": "225–240",
+              "name": "Runecloth Belt",
+              "quantity": 15,
+              "itemId": 13856,
+              "spellId": 18402,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=13856",
+              "matsSummary": "3 Bolt of Runecloth + 1 Rune Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "240–260",
+              "name": "Runecloth Cuffs",
+              "quantity": 20,
+              "itemId": 254123,
+              "spellId": null,
+              "wowheadUrl": "https://www.wowhead.com/classic/search?q=Runecloth+Cuffs",
+              "matsSummary": "4 Bolt of Runecloth + 1 Rune Thread (WoW Forever)",
+              "sourceType": "recipe",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "260–285",
+              "name": "Runecloth Cloak",
+              "quantity": 35,
+              "itemId": 13860,
+              "spellId": 18409,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=13860",
+              "matsSummary": "4 Bolt of Runecloth + 1 Ironweb Spider Silk + 1 Rune Thread",
+              "sourceType": "recipe",
+              "recipeItemId": 14472
+            },
+            {
+              "skillRange": "285–290",
+              "name": "Swarmtender's Gloves",
+              "quantity": 5,
+              "itemId": 275607,
+              "spellId": null,
+              "wowheadUrl": "https://www.wowhead.com/classic/search?q=Swarmtender%27s+Gloves",
+              "matsSummary": "Bolt of Runecloth + 1 Small Brilliant Shard + 3 Essence of Water (WoW Forever)",
+              "sourceType": "recipe",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "290–300",
+              "name": "Ghostweave Hood",
+              "quantity": 5,
+              "itemId": 254135,
+              "spellId": null,
+              "wowheadUrl": "https://www.wowhead.com/classic/search?q=Ghostweave+Hood",
+              "matsSummary": "Bolt of Runecloth + 3 Ghost Dye + Ironweb Spider Silk (WoW Forever)",
+              "sourceType": "recipe",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": [
+            {
+              "recipeItemId": null,
+              "name": "Pattern: Runecloth Cuffs",
+              "teaches": "Runecloth Cuffs",
+              "skillRange": "240–260",
+              "wowheadUrl": "https://www.wowhead.com/classic/search?q=Pattern%3A+Runecloth+Cuffs",
+              "sources": [
+                {
+                  "type": "vendor",
+                  "faction": "both",
+                  "title": "WoW Forever Tailoring Pattern",
+                  "note": "BoP pattern added in WoW Forever (10g vendor value); requires Tailoring 250"
+                }
+              ]
+            },
+            {
+              "recipeItemId": 14472,
+              "name": "Pattern: Runecloth Cloak",
+              "teaches": "Runecloth Cloak",
+              "skillRange": "260–285",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=14472",
+              "sources": [
+                {
+                  "type": "vendor",
+                  "faction": "both",
+                  "title": "Darnall",
+                  "npcId": 7940,
+                  "zone": "Moonglade",
+                  "zoneId": 493,
+                  "subzone": "Nighthaven",
+                  "x": 51.4,
+                  "y": 33.2,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/493.jpg",
+                  "note": "1g 20s · BoP, limited supply (1), restocks over time"
+                }
+              ]
+            },
+            {
+              "recipeItemId": null,
+              "name": "Pattern: Swarmtender's Gloves",
+              "teaches": "Swarmtender's Gloves",
+              "skillRange": "285–290",
+              "wowheadUrl": "https://www.wowhead.com/classic/search?q=Pattern%3A+Swarmtender%27s+Gloves",
+              "sources": [
+                {
+                  "type": "reputation",
+                  "faction": "both",
+                  "title": "Mishta",
+                  "npcId": 15179,
+                  "zone": "Silithus",
+                  "zoneId": 1377,
+                  "subzone": "Cenarion Hold",
+                  "x": 49.8,
+                  "y": 36.4,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1377.jpg",
+                  "note": "7g 50s · BoP, always in stock · requires Cenarion Circle reputation (WoW Forever)"
+                }
+              ]
+            },
+            {
+              "recipeItemId": null,
+              "name": "Pattern: Ghostweave Hood",
+              "teaches": "Ghostweave Hood",
+              "skillRange": "290–300",
+              "wowheadUrl": "https://www.wowhead.com/classic/search?q=Pattern%3A+Ghostweave+Hood",
+              "sources": [
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE pattern added in WoW Forever (Tailoring 260) — traded on the Auction House"
+                }
+              ]
+            }
           ]
         }
       ]
@@ -724,7 +1439,43 @@
               "quantity": 5,
               "vendorSellCopper": 125
             }
-          ]
+          ],
+          "crafts": [
+            {
+              "skillRange": "1–35",
+              "name": "Light Armor Kit",
+              "quantity": 34,
+              "itemId": 2304,
+              "spellId": 2152,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=2304",
+              "matsSummary": "1 Light Leather",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "35–65",
+              "name": "Cured Light Hide",
+              "quantity": 30,
+              "itemId": 4231,
+              "spellId": 2881,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4231",
+              "matsSummary": "1 Light Hide + 1 Salt",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "65–75",
+              "name": "Fine Leather Belt",
+              "quantity": 5,
+              "itemId": 4246,
+              "spellId": 3753,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4246",
+              "matsSummary": "6 Light Leather + 2 Coarse Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": []
         },
         {
           "id": "75-150",
@@ -827,7 +1578,65 @@
               "quantity": 5,
               "vendorSellCopper": 1311
             }
-          ]
+          ],
+          "crafts": [
+            {
+              "skillRange": "75–100",
+              "name": "Cured Medium Hide",
+              "quantity": 30,
+              "itemId": 4233,
+              "spellId": 3816,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4233",
+              "matsSummary": "1 Medium Hide + 1 Salt",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "100–120",
+              "name": "Dark Leather Belt",
+              "quantity": 20,
+              "itemId": 4249,
+              "spellId": 3766,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4249",
+              "matsSummary": "1 Fine Leather Belt + 1 Cured Medium Hide + 2 Fine Thread + 1 Gray Dye",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "120–130",
+              "name": "Cured Heavy Hide",
+              "quantity": 10,
+              "itemId": 4236,
+              "spellId": 3817,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4236",
+              "matsSummary": "1 Heavy Hide + 3 Salt",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "130–145",
+              "name": "Heavy Armor Kit",
+              "quantity": 15,
+              "itemId": 4265,
+              "spellId": 3770,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4265",
+              "matsSummary": "5 Heavy Leather + 1 Fine Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "145–150",
+              "name": "Green Leather Belt",
+              "quantity": 5,
+              "itemId": 4257,
+              "spellId": 3769,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4257",
+              "matsSummary": "1 Cured Heavy Hide + 1 Green Dye + 1 Iron Buckle + 2 Fine Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": []
         },
         {
           "id": "150-225",
@@ -940,7 +1749,76 @@
               "quantity": 5,
               "vendorSellCopper": 7158
             }
-          ]
+          ],
+          "crafts": [
+            {
+              "skillRange": "150–155",
+              "name": "Green Leather Belt",
+              "quantity": 5,
+              "itemId": 4257,
+              "spellId": 3769,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4257",
+              "matsSummary": "1 Cured Heavy Hide + 1 Green Dye + 1 Iron Buckle + 2 Fine Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "155–165",
+              "name": "Green Leather Bracers",
+              "quantity": 10,
+              "itemId": 4259,
+              "spellId": 3774,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4259",
+              "matsSummary": "6 Heavy Leather + 1 Green Dye + 2 Silken Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "165–175",
+              "name": "Guardian Gloves",
+              "quantity": 10,
+              "itemId": 5966,
+              "spellId": 7156,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=5966",
+              "matsSummary": "4 Heavy Leather + 1 Cured Heavy Hide + 1 Silken Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "175–190",
+              "name": "Thick Armor Kit",
+              "quantity": 15,
+              "itemId": 8173,
+              "spellId": 10482,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=8173",
+              "matsSummary": "5 Thick Leather + 1 Silken Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "190–215",
+              "name": "Nightscape Headband",
+              "quantity": 15,
+              "itemId": 8176,
+              "spellId": 10499,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=8176",
+              "matsSummary": "5 Thick Leather + 2 Silken Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "215–225",
+              "name": "Nightscape Boots",
+              "quantity": 5,
+              "itemId": 8197,
+              "spellId": 10558,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=8197",
+              "matsSummary": "16 Thick Leather + 2 Heavy Silken Thread",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": []
         },
         {
           "id": "225-300",
@@ -1056,6 +1934,195 @@
               "quantity": 5,
               "vendorSellCopper": 15576
             }
+          ],
+          "crafts": [
+            {
+              "skillRange": "225–240",
+              "name": "Cured Rugged Hide",
+              "quantity": 30,
+              "itemId": 15407,
+              "spellId": 19047,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=15407",
+              "matsSummary": "1 Rugged Hide + 1 Refined Deeprock Salt",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "240–255",
+              "name": "Rugged Armor Kit",
+              "quantity": 15,
+              "itemId": 15564,
+              "spellId": 19058,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=15564",
+              "matsSummary": "5 Rugged Leather",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "255–270",
+              "name": "Wicked Leather Gauntlets",
+              "quantity": 15,
+              "itemId": 15083,
+              "spellId": 19049,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=15083",
+              "matsSummary": "8 Rugged Leather + 1 Black Dye + 1 Rune Thread",
+              "sourceType": "recipe",
+              "recipeItemId": 15725
+            },
+            {
+              "skillRange": "270–285",
+              "name": "Frostsaber Boots",
+              "quantity": 15,
+              "itemId": 15071,
+              "spellId": 19066,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=15071",
+              "matsSummary": "4 Rugged Leather + 6 Frostsaber Leather + 2 Rune Thread",
+              "sourceType": "recipe",
+              "recipeItemId": 15740
+            },
+            {
+              "skillRange": "285–295",
+              "name": "Heavy Scorpid Helm",
+              "quantity": 15,
+              "itemId": 15080,
+              "spellId": 19088,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=15080",
+              "matsSummary": "8 Rugged Leather + 16 Heavy Scorpid Scale + 1 Rune Thread",
+              "sourceType": "recipe",
+              "recipeItemId": 15762
+            },
+            {
+              "skillRange": "295–300",
+              "name": "Timbermaw Brawlers",
+              "quantity": 5,
+              "itemId": 19049,
+              "spellId": 23704,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=19049",
+              "matsSummary": "8 Enchanted Leather + 6 Powerful Mojo + 6 Living Essence + 2 Ironweb Spider Silk",
+              "sourceType": "recipe",
+              "recipeItemId": 19327
+            }
+          ],
+          "recipes": [
+            {
+              "recipeItemId": 15725,
+              "name": "Pattern: Wicked Leather Gauntlets",
+              "teaches": "Wicked Leather Gauntlets",
+              "skillRange": "255–270",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=15725",
+              "sources": [
+                {
+                  "type": "vendor",
+                  "faction": "alliance",
+                  "title": "Leonard Porter",
+                  "npcId": 12942,
+                  "zone": "Western Plaguelands",
+                  "zoneId": 28,
+                  "subzone": "Chillwind Camp",
+                  "x": 43,
+                  "y": 84.2,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/28.jpg",
+                  "note": "~1g 35s · limited supply (1), restocks over time"
+                },
+                {
+                  "type": "vendor",
+                  "faction": "horde",
+                  "title": "Werg Thickblade",
+                  "npcId": 12943,
+                  "zone": "Tirisfal Glades",
+                  "zoneId": 85,
+                  "subzone": "The Bulwark",
+                  "x": 83.2,
+                  "y": 69.6,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/85.jpg",
+                  "note": "~1g 20s · limited supply (1), restocks over time"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE pattern — resold on the AH when vendor stock is bought out"
+                }
+              ]
+            },
+            {
+              "recipeItemId": 15740,
+              "name": "Pattern: Frostsaber Boots",
+              "teaches": "Frostsaber Boots",
+              "skillRange": "270–285",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=15740",
+              "sources": [
+                {
+                  "type": "vendor",
+                  "faction": "both",
+                  "title": "Qia",
+                  "npcId": 11189,
+                  "zone": "Winterspring",
+                  "zoneId": 618,
+                  "subzone": "Everlook",
+                  "x": 61.2,
+                  "y": 37.2,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/618.jpg",
+                  "note": "~1g 60s · limited supply (1), restocks over time"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE pattern — frequently listed on the AH when Qia is out of stock"
+                }
+              ]
+            },
+            {
+              "recipeItemId": 15762,
+              "name": "Pattern: Heavy Scorpid Helm",
+              "teaches": "Heavy Scorpid Helm",
+              "skillRange": "285–295",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=15762",
+              "sources": [
+                {
+                  "type": "vendor",
+                  "faction": "both",
+                  "title": "Zannok Hidepiercer",
+                  "npcId": 12956,
+                  "zone": "Silithus",
+                  "zoneId": 1377,
+                  "subzone": "Cenarion Hold",
+                  "x": 81.8,
+                  "y": 17.8,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1377.jpg",
+                  "note": "~2g 50s · limited supply (1), restocks over time"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE pattern — also traded on the Auction House"
+                }
+              ]
+            },
+            {
+              "recipeItemId": 19327,
+              "name": "Pattern: Timbermaw Brawlers",
+              "teaches": "Timbermaw Brawlers",
+              "skillRange": "295–300",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=19327",
+              "sources": [
+                {
+                  "type": "reputation",
+                  "faction": "both",
+                  "title": "Meilosh",
+                  "npcId": 11557,
+                  "zone": "Felwood",
+                  "zoneId": 361,
+                  "subzone": "Timbermaw Hold (tunnel)",
+                  "x": 65.6,
+                  "y": 2.8,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/361.jpg",
+                  "note": "~4g 21s · BoP, always in stock · requires Friendly with Timbermaw Hold"
+                }
+              ]
+            }
           ]
         }
       ]
@@ -1133,7 +2200,54 @@
               "quantity": 5,
               "vendorSellCopper": 15
             }
-          ]
+          ],
+          "crafts": [
+            {
+              "skillRange": "1–10",
+              "name": "Elixir of Minor Force",
+              "quantity": 10,
+              "itemId": 247755,
+              "spellId": null,
+              "wowheadUrl": "https://www.wowhead.com/classic/search?q=Elixir+of+Minor+Force",
+              "matsSummary": "1 Silverleaf + 1 Empty Vial (WoW Forever)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "10–55",
+              "name": "Elixir of Minor Defense",
+              "quantity": 45,
+              "itemId": 5997,
+              "spellId": 7183,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=5997",
+              "matsSummary": "1 Silverleaf + 1 Peacebloom + 1 Empty Vial",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "55–70",
+              "name": "Minor Mana Potion",
+              "quantity": 15,
+              "itemId": 2455,
+              "spellId": 2331,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=2455",
+              "matsSummary": "1 Mageroyal + 1 Peacebloom + 1 Empty Vial",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "70–75",
+              "name": "Elixir of Minor Fortitude",
+              "quantity": 5,
+              "itemId": 2458,
+              "spellId": 2334,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=2458",
+              "matsSummary": "2 Earthroot + 1 Peacebloom + 1 Empty Vial",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": []
         },
         {
           "id": "75-150",
@@ -1218,7 +2332,54 @@
               "vendorSellCopper": 12,
               "note": "40 crafted; 32 consumed in 150–225 Elixir of Fire Power, 8 leftover"
             }
-          ]
+          ],
+          "crafts": [
+            {
+              "skillRange": "75–90",
+              "name": "Elixir of Minor Fortitude",
+              "quantity": 18,
+              "itemId": 2458,
+              "spellId": 2334,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=2458",
+              "matsSummary": "2 Earthroot + 1 Peacebloom + 1 Empty Vial",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "90–120",
+              "name": "Elixir of Wisdom",
+              "quantity": 30,
+              "itemId": 3383,
+              "spellId": 3171,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=3383",
+              "matsSummary": "1 Mageroyal + 2 Briarthorn + 1 Empty Vial",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "120–130",
+              "name": "Lesser Mana Potion",
+              "quantity": 10,
+              "itemId": 3385,
+              "spellId": 3173,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=3385",
+              "matsSummary": "1 Mageroyal + 1 Stranglekelp + 1 Empty Vial",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "130–150",
+              "name": "Fire Oil",
+              "quantity": 20,
+              "itemId": 6371,
+              "spellId": 7836,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=6371",
+              "matsSummary": "2 Firefin Snapper + 1 Empty Vial (yields 2; keep 32 for 150–166)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": []
         },
         {
           "id": "150-225",
@@ -1274,6 +2435,110 @@
               "name": "Nature Protection Potion",
               "quantity": 36,
               "vendorSellCopper": 300
+            }
+          ],
+          "crafts": [
+            {
+              "skillRange": "150–166",
+              "name": "Elixir of Firepower",
+              "quantity": 16,
+              "itemId": 6373,
+              "spellId": 7845,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=6373",
+              "matsSummary": "2 Fire Oil + 1 Kingsblood + 1 Leaded Vial",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "166–195",
+              "name": "Mana Potion",
+              "quantity": 35,
+              "itemId": 3827,
+              "spellId": 3448,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=3827",
+              "matsSummary": "1 Stranglekelp + 1 Kingsblood + 1 Leaded Vial",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "195–225",
+              "name": "Nature Protection Potion",
+              "quantity": 36,
+              "itemId": 6052,
+              "spellId": 7259,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=6052",
+              "matsSummary": "1 Liferoot + 1 Stranglekelp + 1 Leaded Vial",
+              "sourceType": "recipe",
+              "recipeItemId": 6057
+            }
+          ],
+          "recipes": [
+            {
+              "recipeItemId": 6057,
+              "name": "Recipe: Nature Protection Potion",
+              "teaches": "Nature Protection Potion",
+              "skillRange": "195–225",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=6057",
+              "sources": [
+                {
+                  "type": "vendor",
+                  "faction": "both",
+                  "title": "Glyx Brewright",
+                  "npcId": 2848,
+                  "zone": "Stranglethorn Vale",
+                  "zoneId": 33,
+                  "subzone": "Booty Bay",
+                  "x": 28,
+                  "y": 78,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/33.jpg",
+                  "note": "~20s · limited supply (1), restocks over time"
+                },
+                {
+                  "type": "vendor",
+                  "faction": "both",
+                  "title": "Alchemist Pestlezugg",
+                  "npcId": 5594,
+                  "zone": "Tanaris",
+                  "zoneId": 440,
+                  "subzone": "Gadgetzan",
+                  "x": 50.8,
+                  "y": 27,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/440.jpg",
+                  "note": "~21s · limited supply (1), restocks over time"
+                },
+                {
+                  "type": "vendor",
+                  "faction": "alliance",
+                  "title": "Logannas",
+                  "npcId": 8157,
+                  "zone": "Feralas",
+                  "zoneId": 357,
+                  "subzone": "Feathermoon Stronghold",
+                  "x": 32.6,
+                  "y": 44,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/357.jpg",
+                  "note": "~20s · limited supply (1), right next to Artisan Alchemy trainer"
+                },
+                {
+                  "type": "vendor",
+                  "faction": "horde",
+                  "title": "Bronk",
+                  "npcId": 8158,
+                  "zone": "Feralas",
+                  "zoneId": 357,
+                  "subzone": "Camp Mojache",
+                  "x": 76,
+                  "y": 43.4,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/357.jpg",
+                  "note": "~20s · limited supply (1), restocks over time"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE recipe — often listed on the AH when vendor stock is bought out"
+                }
+              ]
             }
           ]
         },
@@ -1381,6 +2646,173 @@
               "vendorSellCopper": 125,
               "note": "94 crafted; 88 consumed in Elixir of Greater Defense, 6 leftover"
             }
+          ],
+          "crafts": [
+            {
+              "skillRange": "225–235",
+              "name": "Nature Protection Potion",
+              "quantity": 31,
+              "itemId": 6052,
+              "spellId": 7259,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=6052",
+              "matsSummary": "1 Liferoot + 1 Stranglekelp + 1 Leaded Vial",
+              "sourceType": "recipe",
+              "recipeItemId": 6057
+            },
+            {
+              "skillRange": "235–240",
+              "name": "Elixir of Greater Intellect",
+              "quantity": 5,
+              "itemId": 9179,
+              "spellId": 11453,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=9179",
+              "matsSummary": "1 Blindweed + 1 Khadgar's Whisker + 1 Crystal Vial",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "240–265",
+              "name": "Elixir of Greater Agility",
+              "quantity": 19,
+              "itemId": 9187,
+              "spellId": 11467,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=9187",
+              "matsSummary": "1 Sungrass + 1 Goldthorn + 1 Crystal Vial",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "Prep 265",
+              "name": "Stonescale Oil",
+              "quantity": 47,
+              "itemId": 13423,
+              "spellId": 17551,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=13423",
+              "matsSummary": "1 Stonescale Eel + 1 Leaded Vial (yields 2; 88 used below)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "265–300",
+              "name": "Elixir of Greater Defense",
+              "quantity": 44,
+              "itemId": 13445,
+              "spellId": 17554,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=13445",
+              "matsSummary": "2 Stonescale Oil + 1 Sungrass + 1 Crystal Vial (yellow 280–300)",
+              "sourceType": "recipe",
+              "recipeItemId": 13478
+            }
+          ],
+          "recipes": [
+            {
+              "recipeItemId": 6057,
+              "name": "Recipe: Nature Protection Potion",
+              "teaches": "Nature Protection Potion",
+              "skillRange": "225–235",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=6057",
+              "sources": [
+                {
+                  "type": "vendor",
+                  "faction": "both",
+                  "title": "Glyx Brewright",
+                  "npcId": 2848,
+                  "zone": "Stranglethorn Vale",
+                  "zoneId": 33,
+                  "subzone": "Booty Bay",
+                  "x": 28,
+                  "y": 78,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/33.jpg",
+                  "note": "~20s · limited supply (1), restocks over time"
+                },
+                {
+                  "type": "vendor",
+                  "faction": "both",
+                  "title": "Alchemist Pestlezugg",
+                  "npcId": 5594,
+                  "zone": "Tanaris",
+                  "zoneId": 440,
+                  "subzone": "Gadgetzan",
+                  "x": 50.8,
+                  "y": 27,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/440.jpg",
+                  "note": "~21s · limited supply (1), restocks over time"
+                },
+                {
+                  "type": "vendor",
+                  "faction": "alliance",
+                  "title": "Logannas",
+                  "npcId": 8157,
+                  "zone": "Feralas",
+                  "zoneId": 357,
+                  "subzone": "Feathermoon Stronghold",
+                  "x": 32.6,
+                  "y": 44,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/357.jpg",
+                  "note": "~20s · limited supply (1), right next to Artisan Alchemy trainer"
+                },
+                {
+                  "type": "vendor",
+                  "faction": "horde",
+                  "title": "Bronk",
+                  "npcId": 8158,
+                  "zone": "Feralas",
+                  "zoneId": 357,
+                  "subzone": "Camp Mojache",
+                  "x": 76,
+                  "y": 43.4,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/357.jpg",
+                  "note": "~20s · limited supply (1), restocks over time"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE recipe — often listed on the AH when vendor stock is bought out"
+                }
+              ]
+            },
+            {
+              "recipeItemId": 13478,
+              "name": "Recipe: Elixir of Superior Defense",
+              "teaches": "Elixir of Greater Defense",
+              "skillRange": "265–300",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=13478",
+              "sources": [
+                {
+                  "type": "vendor",
+                  "faction": "alliance",
+                  "title": "Soolie Berryfizz",
+                  "npcId": 5178,
+                  "zone": "Ironforge",
+                  "zoneId": 1537,
+                  "subzone": "Tinker Town",
+                  "x": 66.4,
+                  "y": 54.4,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1537.jpg",
+                  "note": "~1g 30s · limited supply (1), restocks over time"
+                },
+                {
+                  "type": "vendor",
+                  "faction": "horde",
+                  "title": "Kor'geld",
+                  "npcId": 3348,
+                  "zone": "Orgrimmar",
+                  "zoneId": 1637,
+                  "subzone": "The Drag",
+                  "x": 56.2,
+                  "y": 34.2,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg",
+                  "note": "~1g 30s · limited supply (1), restocks over time"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE recipe — often listed on the AH when vendor stock is bought out"
+                }
+              ]
+            }
           ]
         }
       ]
@@ -1417,7 +2849,32 @@
               "quantity": 84,
               "vendorSellCopper": 5
             }
-          ]
+          ],
+          "crafts": [
+            {
+              "skillRange": "1–30",
+              "name": "Rough Sharpening Stone",
+              "quantity": 30,
+              "itemId": 2862,
+              "spellId": 2660,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=2862",
+              "matsSummary": "1 Rough Stone",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "30–75",
+              "name": "Rough Grinding Stone",
+              "quantity": 84,
+              "itemId": 3470,
+              "spellId": 3320,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=3470",
+              "matsSummary": "2 Rough Stone",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": []
         },
         {
           "id": "75-150",
@@ -1500,7 +2957,87 @@
               "quantity": 10,
               "vendorSellCopper": 1106
             }
-          ]
+          ],
+          "crafts": [
+            {
+              "skillRange": "75–90",
+              "name": "Coarse Grinding Stone",
+              "quantity": 60,
+              "itemId": 3478,
+              "spellId": 3326,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=3478",
+              "matsSummary": "2 Coarse Stone (reused in Bronze crafts)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "90–100",
+              "name": "Rough Bronze Leggings",
+              "quantity": 11,
+              "itemId": 2865,
+              "spellId": 2668,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=2865",
+              "matsSummary": "6 Bronze Bar",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "100–115",
+              "name": "Patterned Bronze Bracers",
+              "quantity": 16,
+              "itemId": 2868,
+              "spellId": 2672,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=2868",
+              "matsSummary": "5 Bronze Bar + 2 Coarse Grinding Stone",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "115–125",
+              "name": "Heavy Grinding Stone",
+              "quantity": 30,
+              "itemId": 3486,
+              "spellId": 3337,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=3486",
+              "matsSummary": "3 Heavy Stone (keep for Golden Scale Bracers at 185)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "125–135",
+              "name": "Silvered Bronze Boots",
+              "quantity": 10,
+              "itemId": 3482,
+              "spellId": 3331,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=3482",
+              "matsSummary": "6 Bronze Bar + 1 Silver Bar + 2 Coarse Grinding Stone",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "135–140",
+              "name": "Silvered Bronze Gauntlets",
+              "quantity": 4,
+              "itemId": 3483,
+              "spellId": 3333,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=3483",
+              "matsSummary": "8 Bronze Bar + 1 Silver Bar + 2 Coarse Grinding Stone",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "140–150",
+              "name": "Green Iron Bracers",
+              "quantity": 10,
+              "itemId": 3835,
+              "spellId": 3501,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=3835",
+              "matsSummary": "6 Iron Bar + 1 Green Dye",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": []
         },
         {
           "id": "150-225",
@@ -1583,6 +3120,97 @@
               "quantity": 15,
               "vendorSellCopper": 250
             }
+          ],
+          "crafts": [
+            {
+              "skillRange": "150–175",
+              "name": "Green Iron Bracers",
+              "quantity": 30,
+              "itemId": 3835,
+              "spellId": 3501,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=3835",
+              "matsSummary": "6 Iron Bar + 1 Green Dye",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "175–185",
+              "name": "Solid Grinding Stone",
+              "quantity": 53,
+              "itemId": 7966,
+              "spellId": 9920,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=7966",
+              "matsSummary": "4 Solid Stone (45 kept for Mithril Spurs)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "175–185",
+              "name": "Solid Sharpening Stone",
+              "quantity": 28,
+              "itemId": 7964,
+              "spellId": 9918,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=7964",
+              "matsSummary": "1 Solid Stone",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "185–200",
+              "name": "Golden Scale Bracers",
+              "quantity": 15,
+              "itemId": 6040,
+              "spellId": 7224,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=6040",
+              "matsSummary": "5 Steel Bar + 2 Heavy Grinding Stone",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "200–210",
+              "name": "Mithril Scale Pants",
+              "quantity": 17,
+              "itemId": 7920,
+              "spellId": 9926,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=7920",
+              "matsSummary": "12 Mithril Bar",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "210–225",
+              "name": "Mithril Spurs",
+              "quantity": 15,
+              "itemId": 7969,
+              "spellId": 9964,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=7969",
+              "matsSummary": "4 Mithril Bar + 3 Solid Grinding Stone",
+              "sourceType": "recipe",
+              "recipeItemId": 7989
+            }
+          ],
+          "recipes": [
+            {
+              "recipeItemId": 7989,
+              "name": "Plans: Mithril Spurs",
+              "teaches": "Mithril Spurs",
+              "skillRange": "210–225",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=7989",
+              "sources": [
+                {
+                  "type": "drop",
+                  "faction": "both",
+                  "title": "World Drop (lvl 38–50 mobs)",
+                  "note": "Low-rate BoE drop from mid-level mobs (e.g. Swamp of Sorrows, Stranglethorn Vale, Tanaris)"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE plans — easiest source is buying directly off the Auction House"
+                }
+              ]
+            }
           ]
         },
         {
@@ -1659,6 +3287,118 @@
               "quantity": 27,
               "vendorSellCopper": 17376
             }
+          ],
+          "crafts": [
+            {
+              "skillRange": "225–235",
+              "name": "Dense Sharpening Stone",
+              "quantity": 16,
+              "itemId": 12404,
+              "spellId": 16641,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=12404",
+              "matsSummary": "1 Dense Stone",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "235–245",
+              "name": "Mithril Spurs",
+              "quantity": 28,
+              "itemId": 7969,
+              "spellId": 9964,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=7969",
+              "matsSummary": "4 Mithril Bar + 3 Solid Grinding Stone",
+              "sourceType": "recipe",
+              "recipeItemId": 7989
+            },
+            {
+              "skillRange": "245–275",
+              "name": "Imperial Plate Bracers",
+              "quantity": 35,
+              "itemId": 12425,
+              "spellId": 16649,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=12425",
+              "matsSummary": "20 Thorium Bar + 1 Star Ruby",
+              "sourceType": "recipe",
+              "recipeItemId": 12690
+            },
+            {
+              "skillRange": "275–300",
+              "name": "Thorium Leggings",
+              "quantity": 27,
+              "itemId": 12414,
+              "spellId": 16662,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=12414",
+              "matsSummary": "26 Thorium Bar + 4 Red Power Crystal",
+              "sourceType": "recipe",
+              "recipeItemId": 12704
+            }
+          ],
+          "recipes": [
+            {
+              "recipeItemId": 7989,
+              "name": "Plans: Mithril Spurs",
+              "teaches": "Mithril Spurs",
+              "skillRange": "235–245",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=7989",
+              "sources": [
+                {
+                  "type": "drop",
+                  "faction": "both",
+                  "title": "World Drop (lvl 38–50 mobs)",
+                  "note": "Low-rate BoE drop from mid-level mobs (e.g. Swamp of Sorrows, Stranglethorn Vale, Tanaris)"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE plans — easiest source is buying directly off the Auction House"
+                }
+              ]
+            },
+            {
+              "recipeItemId": 12690,
+              "name": "Plans: Imperial Plate Bracers",
+              "teaches": "Imperial Plate Bracers",
+              "skillRange": "245–275",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=12690",
+              "sources": [
+                {
+                  "type": "quest",
+                  "faction": "both",
+                  "title": "Derotain Mudsipper",
+                  "npcId": 14567,
+                  "zone": "Tanaris",
+                  "zoneId": 440,
+                  "subzone": "Gadgetzan",
+                  "x": 51.4,
+                  "y": 28.4,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/440.jpg",
+                  "note": "Quest: Imperial Plate Bracer (lvl 50, requires turning in Thorium Bars) · BoP reward"
+                }
+              ]
+            },
+            {
+              "recipeItemId": 12704,
+              "name": "Plans: Thorium Leggings",
+              "teaches": "Thorium Leggings",
+              "skillRange": "275–300",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=12704",
+              "sources": [
+                {
+                  "type": "drop",
+                  "faction": "both",
+                  "title": "World Drop (lvl 50–60 mobs)",
+                  "note": "BoE drop from high-level mobs (e.g. Western Plaguelands, Burning Steppes, Wetlands dragonspawn)"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE plans — commonly bought directly on the Auction House"
+                }
+              ]
+            }
           ]
         }
       ]
@@ -1704,7 +3444,54 @@
               "vendorSellCopper": 60,
               "note": "Arclight Spanner kept as tool; powder & bolts consumed"
             }
-          ]
+          ],
+          "crafts": [
+            {
+              "skillRange": "1–30",
+              "name": "Rough Blasting Powder",
+              "quantity": 56,
+              "itemId": 4357,
+              "spellId": 3918,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4357",
+              "matsSummary": "1 Rough Stone (keep all for bombs)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "30–50",
+              "name": "Handful of Copper Bolts",
+              "quantity": 28,
+              "itemId": 4359,
+              "spellId": 3922,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4359",
+              "matsSummary": "1 Copper Bar (keep for bombs)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "50–51",
+              "name": "Arclight Spanner",
+              "quantity": 1,
+              "itemId": 6219,
+              "spellId": 7430,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=6219",
+              "matsSummary": "6 Copper Bar (keep tool)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "51–75",
+              "name": "Rough Copper Bomb",
+              "quantity": 28,
+              "itemId": 4360,
+              "spellId": 3923,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4360",
+              "matsSummary": "1 Copper Bar + 1 Handful of Copper Bolts + 2 Rough Blasting Powder + 1 Linen Cloth",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": []
         },
         {
           "id": "75-150",
@@ -1775,7 +3562,76 @@
               "quantity": 7,
               "vendorSellCopper": 500
             }
-          ]
+          ],
+          "crafts": [
+            {
+              "skillRange": "75–90",
+              "name": "Coarse Blasting Powder",
+              "quantity": 27,
+              "itemId": 4364,
+              "spellId": 3929,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4364",
+              "matsSummary": "1 Coarse Stone",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "90–95",
+              "name": "Coarse Dynamite",
+              "quantity": 9,
+              "itemId": 4365,
+              "spellId": 3931,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4365",
+              "matsSummary": "3 Coarse Blasting Powder + 1 Linen Cloth",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "95–105",
+              "name": "Silver Contact",
+              "quantity": 10,
+              "itemId": 4404,
+              "spellId": 3973,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4404",
+              "matsSummary": "1 Silver Bar (yields 5; keep 49 for Big Bronze Bombs)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "105–125",
+              "name": "Bronze Tube",
+              "quantity": 27,
+              "itemId": 4371,
+              "spellId": 3938,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4371",
+              "matsSummary": "2 Bronze Bar + 1 Weak Flux",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "125–145",
+              "name": "Heavy Blasting Powder",
+              "quantity": 98,
+              "itemId": 4377,
+              "spellId": 3946,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4377",
+              "matsSummary": "1 Heavy Stone (14 used now + 84 saved for 150–170)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "145–150",
+              "name": "Big Bronze Bomb",
+              "quantity": 7,
+              "itemId": 4380,
+              "spellId": 3950,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4380",
+              "matsSummary": "2 Heavy Blasting Powder + 3 Bronze Bar + 1 Silver Contact",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": []
         },
         {
           "id": "150-225",
@@ -1853,7 +3709,98 @@
               "vendorSellCopper": 750,
               "note": "Keep 6 if choosing Gnomish Engineering at 200"
             }
-          ]
+          ],
+          "crafts": [
+            {
+              "skillRange": "150–170",
+              "name": "Big Bronze Bomb",
+              "quantity": 42,
+              "itemId": 4380,
+              "spellId": 3950,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4380",
+              "matsSummary": "2 Heavy Blasting Powder + 3 Bronze Bar + 1 Silver Contact",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "170–173",
+              "name": "Gold Power Core",
+              "quantity": 3,
+              "itemId": 10558,
+              "spellId": 12594,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=10558",
+              "matsSummary": "1 Gold Bar (yields 3)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "173–175",
+              "name": "Gyrochronatom",
+              "quantity": 9,
+              "itemId": 4389,
+              "spellId": 3962,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4389",
+              "matsSummary": "1 Iron Bar + 1 Gold Power Core",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "175–195",
+              "name": "Solid Blasting Powder",
+              "quantity": 69,
+              "itemId": 10505,
+              "spellId": 12585,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=10505",
+              "matsSummary": "2 Solid Stone (keep all for 200–260)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "195",
+              "name": "Gyromatic Micro-Adjustor",
+              "quantity": 1,
+              "itemId": 10498,
+              "spellId": 12584,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=10498",
+              "matsSummary": "4 Steel Bar (keep tool)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "195–200",
+              "name": "Mithril Tube",
+              "quantity": 6,
+              "itemId": 10559,
+              "spellId": 12595,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=10559",
+              "matsSummary": "3 Mithril Bar",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "200–215",
+              "name": "Unstable Trigger",
+              "quantity": 21,
+              "itemId": 10560,
+              "spellId": 12596,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=10560",
+              "matsSummary": "1 Mithril Bar + 1 Mageweave Cloth + 1 Solid Blasting Powder",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "215–225",
+              "name": "Mithril Casing",
+              "quantity": 12,
+              "itemId": 10561,
+              "spellId": 12599,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=10561",
+              "matsSummary": "3 Mithril Bar",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": []
         },
         {
           "id": "225-300",
@@ -1917,6 +3864,138 @@
               "vendorSellCopper": 10,
               "note": "15 crafts × 200 shells"
             }
+          ],
+          "crafts": [
+            {
+              "skillRange": "225–235",
+              "name": "Mithril Casing",
+              "quantity": 28,
+              "itemId": 10561,
+              "spellId": 12599,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=10561",
+              "matsSummary": "3 Mithril Bar",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "235–250",
+              "name": "Hi-Explosive Bomb",
+              "quantity": 20,
+              "itemId": 10562,
+              "spellId": 12603,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=10562",
+              "matsSummary": "2 Mithril Casing + 1 Unstable Trigger + 2 Solid Blasting Powder",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "250–255",
+              "name": "Dense Blasting Powder",
+              "quantity": 15,
+              "itemId": 15992,
+              "spellId": 19788,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=15992",
+              "matsSummary": "2 Dense Stone (keep for Thorium Shells)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "255–260",
+              "name": "Mithril Gyro-Shot",
+              "quantity": 4,
+              "itemId": 10513,
+              "spellId": 12591,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=10513",
+              "matsSummary": "2 Mithril Bar + 2 Solid Blasting Powder (yields 200)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "260–285",
+              "name": "Thorium Widget",
+              "quantity": 27,
+              "itemId": 15994,
+              "spellId": 19791,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=15994",
+              "matsSummary": "3 Thorium Bar + 1 Runecloth",
+              "sourceType": "recipe",
+              "recipeItemId": 16042
+            },
+            {
+              "skillRange": "285–300",
+              "name": "Thorium Shells",
+              "quantity": 15,
+              "itemId": 15997,
+              "spellId": 19800,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=15997",
+              "matsSummary": "2 Thorium Bar + 1 Dense Blasting Powder (yields 200)",
+              "sourceType": "recipe",
+              "recipeItemId": 16051
+            }
+          ],
+          "recipes": [
+            {
+              "recipeItemId": 16042,
+              "name": "Schematic: Thorium Widget",
+              "teaches": "Thorium Widget",
+              "skillRange": "260–285",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=16042",
+              "sources": [
+                {
+                  "type": "vendor",
+                  "faction": "alliance",
+                  "title": "Gearcutter Cogspinner",
+                  "npcId": 5175,
+                  "zone": "Ironforge",
+                  "zoneId": 1537,
+                  "subzone": "Tinker Town",
+                  "x": 67.8,
+                  "y": 43,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1537.jpg",
+                  "note": "~1g 26s · limited supply (1), restocks over time"
+                },
+                {
+                  "type": "vendor",
+                  "faction": "horde",
+                  "title": "Sovik",
+                  "npcId": 3413,
+                  "zone": "Orgrimmar",
+                  "zoneId": 1637,
+                  "subzone": "Valley of Honor",
+                  "x": 75,
+                  "y": 24.4,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1637.jpg",
+                  "note": "~1g 20s · limited supply (1), restocks over time"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE schematic — often listed on the AH when vendor stock is bought out"
+                }
+              ]
+            },
+            {
+              "recipeItemId": 16051,
+              "name": "Schematic: Thorium Shells",
+              "teaches": "Thorium Shells",
+              "skillRange": "285–300",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=16051",
+              "sources": [
+                {
+                  "type": "drop",
+                  "faction": "both",
+                  "title": "World Drop (lvl 50–60 mobs)",
+                  "note": "BoE drop from high-level mobs (e.g. Western Plaguelands, Eastern Plaguelands, Winterspring)"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE schematic — easiest source is buying directly on the Auction House"
+                }
+              ]
+            }
           ]
         }
       ]
@@ -1960,6 +4039,114 @@
               "quantity": 28,
               "vendorSellCopper": 1
             }
+          ],
+          "crafts": [
+            {
+              "skillRange": "1–50",
+              "name": "Brilliant Smallfish",
+              "quantity": 55,
+              "itemId": 6290,
+              "spellId": 7751,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=6290",
+              "matsSummary": "1 Raw Brilliant Smallfish",
+              "sourceType": "recipe",
+              "recipeItemId": 6325
+            },
+            {
+              "skillRange": "50–75",
+              "name": "Longjaw Mud Snapper",
+              "quantity": 28,
+              "itemId": 4592,
+              "spellId": 7753,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4592",
+              "matsSummary": "1 Raw Longjaw Mud Snapper",
+              "sourceType": "recipe",
+              "recipeItemId": 6328
+            }
+          ],
+          "recipes": [
+            {
+              "recipeItemId": 6325,
+              "name": "Recipe: Brilliant Smallfish",
+              "teaches": "Brilliant Smallfish",
+              "skillRange": "1–50",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=6325",
+              "sources": [
+                {
+                  "type": "vendor",
+                  "faction": "alliance",
+                  "title": "Catherine Leland",
+                  "npcId": 5494,
+                  "zone": "Stormwind City",
+                  "zoneId": 1519,
+                  "subzone": "Trade District (Canal)",
+                  "x": 45.4,
+                  "y": 57.6,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg",
+                  "note": "42c · unlimited stock (also sold by starting-zone Fishing Supplies vendors)"
+                },
+                {
+                  "type": "vendor",
+                  "faction": "horde",
+                  "title": "Lizbeth Cromwell",
+                  "npcId": 4574,
+                  "zone": "Undercity",
+                  "zoneId": 1497,
+                  "subzone": "Magic Quarter",
+                  "x": 81,
+                  "y": 29.2,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1497.jpg",
+                  "note": "42c · unlimited stock (also sold in Thunder Bluff & starting zones)"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE recipe — sometimes listed on the AH for convenience"
+                }
+              ]
+            },
+            {
+              "recipeItemId": 6328,
+              "name": "Recipe: Longjaw Mud Snapper",
+              "teaches": "Longjaw Mud Snapper",
+              "skillRange": "50–75",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=6328",
+              "sources": [
+                {
+                  "type": "vendor",
+                  "faction": "alliance",
+                  "title": "Tansy Puddlefizz",
+                  "npcId": 5162,
+                  "zone": "Ironforge",
+                  "zoneId": 1537,
+                  "subzone": "The Forlorn Cavern",
+                  "x": 47.8,
+                  "y": 6.4,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1537.jpg",
+                  "note": "4s · unlimited stock (also sold in Elwynn, Loch Modan & Teldrassil)"
+                },
+                {
+                  "type": "vendor",
+                  "faction": "horde",
+                  "title": "Lizbeth Cromwell",
+                  "npcId": 4574,
+                  "zone": "Undercity",
+                  "zoneId": 1497,
+                  "subzone": "Magic Quarter",
+                  "x": 81,
+                  "y": 29.2,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1497.jpg",
+                  "note": "4s 21c · unlimited stock (also sold in Thunder Bluff & Silverpine)"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE recipe — sometimes listed on the AH"
+                }
+              ]
+            }
           ]
         },
         {
@@ -1995,6 +4182,127 @@
               "name": "Bristle Whisker Catfish",
               "quantity": 53,
               "vendorSellCopper": 4
+            }
+          ],
+          "crafts": [
+            {
+              "skillRange": "75–100",
+              "name": "Longjaw Mud Snapper",
+              "quantity": 27,
+              "itemId": 4592,
+              "spellId": 7753,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4592",
+              "matsSummary": "1 Raw Longjaw Mud Snapper",
+              "sourceType": "recipe",
+              "recipeItemId": 6328
+            },
+            {
+              "skillRange": "100–150",
+              "name": "Bristle Whisker Catfish",
+              "quantity": 53,
+              "itemId": 4593,
+              "spellId": 7755,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=4593",
+              "matsSummary": "1 Raw Bristle Whisker Catfish",
+              "sourceType": "recipe",
+              "recipeItemId": 6330
+            }
+          ],
+          "recipes": [
+            {
+              "recipeItemId": 6328,
+              "name": "Recipe: Longjaw Mud Snapper",
+              "teaches": "Longjaw Mud Snapper",
+              "skillRange": "75–100",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=6328",
+              "sources": [
+                {
+                  "type": "vendor",
+                  "faction": "alliance",
+                  "title": "Tansy Puddlefizz",
+                  "npcId": 5162,
+                  "zone": "Ironforge",
+                  "zoneId": 1537,
+                  "subzone": "The Forlorn Cavern",
+                  "x": 47.8,
+                  "y": 6.4,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1537.jpg",
+                  "note": "4s · unlimited stock (also sold in Elwynn, Loch Modan & Teldrassil)"
+                },
+                {
+                  "type": "vendor",
+                  "faction": "horde",
+                  "title": "Lizbeth Cromwell",
+                  "npcId": 4574,
+                  "zone": "Undercity",
+                  "zoneId": 1497,
+                  "subzone": "Magic Quarter",
+                  "x": 81,
+                  "y": 29.2,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1497.jpg",
+                  "note": "4s 21c · unlimited stock (also sold in Thunder Bluff & Silverpine)"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE recipe — sometimes listed on the AH"
+                }
+              ]
+            },
+            {
+              "recipeItemId": 6330,
+              "name": "Recipe: Bristle Whisker Catfish",
+              "teaches": "Bristle Whisker Catfish",
+              "skillRange": "100–150",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=6330",
+              "sources": [
+                {
+                  "type": "vendor",
+                  "faction": "alliance",
+                  "title": "Catherine Leland",
+                  "npcId": 5494,
+                  "zone": "Stormwind City",
+                  "zoneId": 1519,
+                  "subzone": "Trade District (Canal)",
+                  "x": 45.4,
+                  "y": 57.6,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1519.jpg",
+                  "note": "12s 63c · unlimited stock (also sold in Southshore)"
+                },
+                {
+                  "type": "vendor",
+                  "faction": "horde",
+                  "title": "Ronald Burch",
+                  "npcId": 4553,
+                  "zone": "Undercity",
+                  "zoneId": 1497,
+                  "subzone": "Trade Quarter",
+                  "x": 62.4,
+                  "y": 43.4,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/1497.jpg",
+                  "note": "10s 66c · unlimited stock (also sold in Thunder Bluff & Tarren Mill)"
+                },
+                {
+                  "type": "vendor",
+                  "faction": "both",
+                  "title": "Kilxx",
+                  "npcId": 3497,
+                  "zone": "The Barrens",
+                  "zoneId": 17,
+                  "subzone": "Ratchet",
+                  "x": 62.8,
+                  "y": 38.2,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/17.jpg",
+                  "note": "12s · unlimited stock (neutral vendor in Ratchet)"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE recipe — sometimes listed on the AH"
+                }
+              ]
             }
           ]
         },
@@ -2039,6 +4347,73 @@
               "name": "Roast Raptor",
               "quantity": 55,
               "vendorSellCopper": 300
+            }
+          ],
+          "crafts": [
+            {
+              "skillRange": "150–175",
+              "name": "Goblin Deviled Clams",
+              "quantity": 28,
+              "itemId": 5527,
+              "spellId": 6500,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=5527",
+              "matsSummary": "1 Tangy Clam Meat + 1 Hot Spices",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "175–225",
+              "name": "Roast Raptor",
+              "quantity": 55,
+              "itemId": 12210,
+              "spellId": 15855,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=12210",
+              "matsSummary": "1 Raptor Flesh + 1 Hot Spices",
+              "sourceType": "recipe",
+              "recipeItemId": 12228
+            }
+          ],
+          "recipes": [
+            {
+              "recipeItemId": 12228,
+              "name": "Recipe: Roast Raptor",
+              "teaches": "Roast Raptor",
+              "skillRange": "175–225",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=12228",
+              "sources": [
+                {
+                  "type": "vendor",
+                  "faction": "alliance",
+                  "title": "Hammon Karwn",
+                  "npcId": 2810,
+                  "zone": "Arathi Highlands",
+                  "zoneId": 45,
+                  "subzone": "Refuge Pointe",
+                  "x": 46.4,
+                  "y": 47.4,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/45.jpg",
+                  "note": "52s 63c · unlimited stock (also Corporal Bluth in STV & Helenia Olden in Theramore)"
+                },
+                {
+                  "type": "vendor",
+                  "faction": "horde",
+                  "title": "Keena",
+                  "npcId": 2821,
+                  "zone": "Arathi Highlands",
+                  "zoneId": 45,
+                  "subzone": "Hammerfall",
+                  "x": 74,
+                  "y": 32.6,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/45.jpg",
+                  "note": "50s · unlimited stock (also Nerrist in Grom'gol & Ogg'marr in Brackenwall)"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE recipe — often listed on the Auction House"
+                }
+              ]
             }
           ]
         },
@@ -2106,6 +4481,121 @@
               "quantity": 18,
               "vendorSellCopper": 12
             }
+          ],
+          "crafts": [
+            {
+              "skillRange": "225",
+              "name": "Clamlette Surprise (Artisan Unlock)",
+              "quantity": 1,
+              "itemId": null,
+              "spellId": null,
+              "wowheadUrl": "https://www.wowhead.com/classic/quest=6610",
+              "matsSummary": "12 Giant Egg + 10 Zesty Clam Meat + 20 Alterac Swiss",
+              "sourceType": "recipe",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "225–285",
+              "name": "Spotted Yellowtail",
+              "quantity": 72,
+              "itemId": 6887,
+              "spellId": 18238,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=6887",
+              "matsSummary": "1 Raw Spotted Yellowtail",
+              "sourceType": "recipe",
+              "recipeItemId": 13939
+            },
+            {
+              "skillRange": "285–300",
+              "name": "Nightfin Soup",
+              "quantity": 18,
+              "itemId": 13931,
+              "spellId": 18243,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=13931",
+              "matsSummary": "1 Raw Nightfin Snapper + 1 Refreshing Spring Water",
+              "sourceType": "recipe",
+              "recipeItemId": 13945
+            }
+          ],
+          "recipes": [
+            {
+              "recipeItemId": null,
+              "name": "Quest: Clamlette Surprise",
+              "teaches": "Artisan Cooking (225–300)",
+              "skillRange": "225",
+              "wowheadUrl": "https://www.wowhead.com/classic/quest=6610",
+              "sources": [
+                {
+                  "type": "quest",
+                  "faction": "both",
+                  "title": "Dirge Quikcleave",
+                  "npcId": 8125,
+                  "zone": "Tanaris",
+                  "zoneId": 440,
+                  "subzone": "Gadgetzan",
+                  "x": 52.6,
+                  "y": 28,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/440.jpg",
+                  "note": "Lvl 35 & Cooking 225 required · bring 12 Giant Egg, 10 Zesty Clam Meat, 20 Alterac Swiss"
+                }
+              ]
+            },
+            {
+              "recipeItemId": 13939,
+              "name": "Recipe: Spotted Yellowtail",
+              "teaches": "Spotted Yellowtail",
+              "skillRange": "225–285",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=13939",
+              "sources": [
+                {
+                  "type": "vendor",
+                  "faction": "both",
+                  "title": "Gikkix",
+                  "npcId": 8137,
+                  "zone": "Tanaris",
+                  "zoneId": 440,
+                  "subzone": "Steamwheedle Port",
+                  "x": 66.6,
+                  "y": 22,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/440.jpg",
+                  "note": "~1g 68s · unlimited stock"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE recipe — often listed on the Auction House"
+                }
+              ]
+            },
+            {
+              "recipeItemId": 13945,
+              "name": "Recipe: Nightfin Soup",
+              "teaches": "Nightfin Soup",
+              "skillRange": "285–300",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=13945",
+              "sources": [
+                {
+                  "type": "vendor",
+                  "faction": "both",
+                  "title": "Gikkix",
+                  "npcId": 8137,
+                  "zone": "Tanaris",
+                  "zoneId": 440,
+                  "subzone": "Steamwheedle Port",
+                  "x": 66.6,
+                  "y": 22,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/440.jpg",
+                  "note": "~2g 10s · unlimited stock"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE recipe — often listed on the Auction House"
+                }
+              ]
+            }
           ]
         }
       ]
@@ -2142,7 +4632,32 @@
               "quantity": 49,
               "vendorSellCopper": 20
             }
-          ]
+          ],
+          "crafts": [
+            {
+              "skillRange": "1–40",
+              "name": "Linen Bandage",
+              "quantity": 50,
+              "itemId": 1251,
+              "spellId": 3275,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=1251",
+              "matsSummary": "1 Linen Cloth",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "40–75",
+              "name": "Heavy Linen Bandage",
+              "quantity": 49,
+              "itemId": 2581,
+              "spellId": 3276,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=2581",
+              "matsSummary": "2 Linen Cloth",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": []
         },
         {
           "id": "75-150",
@@ -2184,7 +4699,43 @@
               "quantity": 54,
               "vendorSellCopper": 57
             }
-          ]
+          ],
+          "crafts": [
+            {
+              "skillRange": "75–80",
+              "name": "Heavy Linen Bandage",
+              "quantity": 16,
+              "itemId": 2581,
+              "spellId": 3276,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=2581",
+              "matsSummary": "2 Linen Cloth",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "80–115",
+              "name": "Wool Bandage",
+              "quantity": 55,
+              "itemId": 3530,
+              "spellId": 3277,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=3530",
+              "matsSummary": "1 Wool Cloth",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "115–150",
+              "name": "Heavy Wool Bandage",
+              "quantity": 54,
+              "itemId": 3531,
+              "spellId": 3278,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=3531",
+              "matsSummary": "2 Wool Cloth",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": []
         },
         {
           "id": "150-225",
@@ -2225,6 +4776,125 @@
               "name": "Mageweave Bandage",
               "quantity": 19,
               "vendorSellCopper": 400
+            }
+          ],
+          "crafts": [
+            {
+              "skillRange": "150–180",
+              "name": "Silk Bandage",
+              "quantity": 47,
+              "itemId": 6450,
+              "spellId": 7928,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=6450",
+              "matsSummary": "1 Silk Cloth",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "180–210",
+              "name": "Heavy Silk Bandage",
+              "quantity": 47,
+              "itemId": 6451,
+              "spellId": 7929,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=6451",
+              "matsSummary": "2 Silk Cloth",
+              "sourceType": "recipe",
+              "recipeItemId": 16112
+            },
+            {
+              "skillRange": "210–225",
+              "name": "Mageweave Bandage",
+              "quantity": 19,
+              "itemId": 8544,
+              "spellId": 10840,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=8544",
+              "matsSummary": "1 Mageweave Cloth",
+              "sourceType": "recipe",
+              "recipeItemId": 16113
+            }
+          ],
+          "recipes": [
+            {
+              "recipeItemId": 16112,
+              "name": "Manual: Heavy Silk Bandage",
+              "teaches": "Heavy Silk Bandage",
+              "skillRange": "180–210",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=16112",
+              "sources": [
+                {
+                  "type": "vendor",
+                  "faction": "alliance",
+                  "title": "Deneb Walker",
+                  "npcId": 2805,
+                  "zone": "Arathi Highlands",
+                  "zoneId": 45,
+                  "subzone": "Stromgarde Keep",
+                  "x": 27,
+                  "y": 58.8,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/45.jpg",
+                  "note": "22s · unlimited stock (requires First Aid 180)"
+                },
+                {
+                  "type": "vendor",
+                  "faction": "horde",
+                  "title": "Balai Lok'Wein",
+                  "npcId": 13476,
+                  "zone": "Dustwallow Marsh",
+                  "zoneId": 15,
+                  "subzone": "Brackenwall Village",
+                  "x": 36.4,
+                  "y": 30.4,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/15.jpg",
+                  "note": "~20s 70c · unlimited stock (requires First Aid 180)"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE manual — often resold on the Auction House"
+                }
+              ]
+            },
+            {
+              "recipeItemId": 16113,
+              "name": "Manual: Mageweave Bandage",
+              "teaches": "Mageweave Bandage",
+              "skillRange": "210–225",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=16113",
+              "sources": [
+                {
+                  "type": "vendor",
+                  "faction": "alliance",
+                  "title": "Deneb Walker",
+                  "npcId": 2805,
+                  "zone": "Arathi Highlands",
+                  "zoneId": 45,
+                  "subzone": "Stromgarde Keep",
+                  "x": 27,
+                  "y": 58.8,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/45.jpg",
+                  "note": "50s · unlimited stock (requires First Aid 210)"
+                },
+                {
+                  "type": "vendor",
+                  "faction": "horde",
+                  "title": "Balai Lok'Wein",
+                  "npcId": 13476,
+                  "zone": "Dustwallow Marsh",
+                  "zoneId": 15,
+                  "subzone": "Brackenwall Village",
+                  "x": 36.4,
+                  "y": 30.4,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/15.jpg",
+                  "note": "~47s · unlimited stock (requires First Aid 210)"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE manual — often resold on the Auction House"
+                }
+              ]
             }
           ]
         },
@@ -2273,6 +4943,95 @@
               "name": "Heavy Runecloth Bandage",
               "quantity": 12,
               "vendorSellCopper": 1000
+            }
+          ],
+          "crafts": [
+            {
+              "skillRange": "225–240",
+              "name": "Mageweave Bandage",
+              "quantity": 29,
+              "itemId": 8544,
+              "spellId": 10840,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=8544",
+              "matsSummary": "1 Mageweave Cloth",
+              "sourceType": "recipe",
+              "recipeItemId": 16113
+            },
+            {
+              "skillRange": "240–260",
+              "name": "Heavy Mageweave Bandage",
+              "quantity": 30,
+              "itemId": 8545,
+              "spellId": 10841,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=8545",
+              "matsSummary": "2 Mageweave Cloth (learned from Artisan First Aid trainer)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "260–290",
+              "name": "Runecloth Bandage",
+              "quantity": 47,
+              "itemId": 14529,
+              "spellId": 18629,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=14529",
+              "matsSummary": "1 Runecloth (learned from Artisan First Aid trainer)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            },
+            {
+              "skillRange": "290–300",
+              "name": "Heavy Runecloth Bandage",
+              "quantity": 12,
+              "itemId": 14530,
+              "spellId": 18630,
+              "wowheadUrl": "https://www.wowhead.com/classic/item=14530",
+              "matsSummary": "2 Runecloth (learned from Artisan First Aid trainer)",
+              "sourceType": "trainer",
+              "recipeItemId": null
+            }
+          ],
+          "recipes": [
+            {
+              "recipeItemId": 16113,
+              "name": "Manual: Mageweave Bandage",
+              "teaches": "Mageweave Bandage",
+              "skillRange": "225–240",
+              "wowheadUrl": "https://www.wowhead.com/classic/item=16113",
+              "sources": [
+                {
+                  "type": "vendor",
+                  "faction": "alliance",
+                  "title": "Deneb Walker",
+                  "npcId": 2805,
+                  "zone": "Arathi Highlands",
+                  "zoneId": 45,
+                  "subzone": "Stromgarde Keep",
+                  "x": 27,
+                  "y": 58.8,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/45.jpg",
+                  "note": "50s · unlimited stock (requires First Aid 210)"
+                },
+                {
+                  "type": "vendor",
+                  "faction": "horde",
+                  "title": "Balai Lok'Wein",
+                  "npcId": 13476,
+                  "zone": "Dustwallow Marsh",
+                  "zoneId": 15,
+                  "subzone": "Brackenwall Village",
+                  "x": 36.4,
+                  "y": 30.4,
+                  "mapUrl": "https://wow.zamimg.com/images/wow/classic/maps/enus/normal/15.jpg",
+                  "note": "~47s · unlimited stock (requires First Aid 210)"
+                },
+                {
+                  "type": "ah",
+                  "faction": "both",
+                  "title": "Auction House",
+                  "note": "BoE manual — often resold on the Auction House"
+                }
+              ]
             }
           ]
         }
