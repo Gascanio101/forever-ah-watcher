@@ -1,5 +1,6 @@
 package dev.gabs.foreverahwatcher.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,7 +25,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -152,6 +152,35 @@ fun ProfessionsScreen(state: UiState, viewModel: WatchlistViewModel) {
     var neutralChoiceName by rememberSaveable { mutableStateOf(HouseFaction.ALLIANCE.name) }
     val neutralChoice = HouseFaction.entries.firstOrNull { it.name == neutralChoiceName } ?: HouseFaction.ALLIANCE
     var dropdownOpen by rememberSaveable { mutableStateOf(false) }
+    val focusedPlan = plan?.brackets?.firstOrNull { it.bracket.id == state.focusedBracketId }
+    BackHandler(enabled = state.focusedBracketId != null && zoomSpot == null) {
+        viewModel.closeFocusedBracket()
+    }
+    if (focusedPlan != null && profession != null && state.professionSection == ProfessionSection.CRAFTING) {
+        FocusedBracketGuide(
+            professionName = profession.name,
+            plan = focusedPlan,
+            skillLevel = state.skillLevel,
+            section = state.focusedBracketSection,
+            trainer = trainerUnlock(state.trainers, profession.id, focusedPlan.bracket.id),
+            houseFaction = houseFaction(state.house),
+            neutralChoice = neutralChoice,
+            watchedIds = watchedIds,
+            professionFilter = state.professionFilter,
+            iconUrl = viewModel::iconUrl,
+            onBack = viewModel::closeFocusedBracket,
+            onSection = viewModel::selectFocusedBracketSection,
+            onNeutralChoice = { neutralChoiceName = it.name },
+            onOpenMap = { zoomSpot = it },
+            onOwned = { itemId, owned -> viewModel.toggleOwned(focusedPlan.bracket.id, itemId, owned) },
+            onOpenItem = viewModel::openProfessionItem,
+            onWatch = viewModel::toggleProfessionWatch,
+        )
+        zoomSpot?.let { spot ->
+            TrainerMapDialog(spot = spot, onDismiss = { zoomSpot = null })
+        }
+        return
+    }
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
             title = { Text("Professions (1–300)", maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -234,11 +263,7 @@ fun ProfessionsScreen(state: UiState, viewModel: WatchlistViewModel) {
                     ProfessionBody(
                         state = state,
                         plan = plan,
-                        watchedIds = watchedIds,
                         viewModel = viewModel,
-                        neutralChoice = neutralChoice,
-                        onNeutralChoice = { neutralChoiceName = it.name },
-                        onOpenMap = { zoomSpot = it },
                         phaseScope = phaseScope,
                         onPhaseScope = { phaseScopeName = it.name },
                     )
@@ -489,11 +514,7 @@ private fun professionIcon(id: String): Pair<ImageVector, Color> {
 private fun ProfessionBody(
     state: UiState,
     plan: ProfessionPlan,
-    watchedIds: Set<Long>,
     viewModel: WatchlistViewModel,
-    neutralChoice: HouseFaction,
-    onNeutralChoice: (HouseFaction) -> Unit,
-    onOpenMap: (dev.gabs.foreverahwatcher.domain.TrainerSpot) -> Unit,
     phaseScope: PhaseScope,
     onPhaseScope: (PhaseScope) -> Unit,
 ) {
@@ -518,6 +539,7 @@ private fun ProfessionBody(
                 skillLevel = state.skillLevel,
                 phaseScope = phaseScope,
                 onPhaseScope = onPhaseScope,
+                onOpenBracket = viewModel::openFocusedBracket,
                 onOpenDip = viewModel::openProfessionItem,
             )
         }
@@ -546,35 +568,8 @@ private fun ProfessionBody(
                 BracketHeader(
                     plan = bracket,
                     skillLevel = state.skillLevel,
-                    expanded = bracket.bracket.id in state.expandedBrackets,
-                    onToggle = { viewModel.toggleBracket(bracket.bracket.id) },
+                    onOpen = { viewModel.openFocusedBracket(bracket.bracket.id) },
                 )
-            }
-            if (bracket.bracket.id in state.expandedBrackets) {
-                val unlock = trainerUnlock(state.trainers, plan.profession.id, bracket.bracket.id)
-                if (unlock != null) {
-                    item(key = "trainer-${bracket.bracket.id}") {
-                        TrainerUnlockCard(
-                            unlock = unlock,
-                            houseFaction = houseFaction(state.house),
-                            neutralChoice = neutralChoice,
-                            onNeutralChoice = onNeutralChoice,
-                            onOpenMap = onOpenMap,
-                            compact = true,
-                        )
-                    }
-                }
-                items(visible, key = { "${it.bracketId}-${it.mat.itemId}" }) { row ->
-                    MatRow(
-                        row = row,
-                        partial = bracket.progress == BracketProgress.PARTIAL,
-                        watched = row.mat.itemId in watchedIds,
-                        iconUrl = viewModel.iconUrl(row.mat.itemId),
-                        onOwned = { viewModel.toggleOwned(row.bracketId, row.mat.itemId, it) },
-                        onOpen = { viewModel.openProfessionItem(row.mat.itemId, row.mat.name) },
-                        onWatch = { viewModel.toggleProfessionWatch(row.mat.itemId, row.mat.name) },
-                    )
-                }
             }
         }
     }
@@ -793,6 +788,7 @@ private fun SummaryCard(
     skillLevel: Int,
     phaseScope: PhaseScope,
     onPhaseScope: (PhaseScope) -> Unit,
+    onOpenBracket: (String) -> Unit,
     onOpenDip: (Long, String) -> Unit,
 ) {
     val cash = cashBackForScope(plan, phaseScope)
@@ -881,6 +877,7 @@ private fun SummaryCard(
                 plan = plan,
                 selected = phaseScope,
                 onSelect = onPhaseScope,
+                onOpenBracket = onOpenBracket,
             )
         }
     }
@@ -959,6 +956,7 @@ private fun PhaseBreakdownRow(
     plan: ProfessionPlan,
     selected: PhaseScope,
     onSelect: (PhaseScope) -> Unit,
+    onOpenBracket: (String) -> Unit,
 ) {
     Row(
         Modifier.fillMaxWidth(),
@@ -969,7 +967,10 @@ private fun PhaseBreakdownRow(
                 bracket = bracket,
                 selected = selected == phaseScopeFor(bracket.bracket.id),
                 modifier = Modifier.weight(1f),
-                onClick = { onSelect(phaseScopeFor(bracket.bracket.id)) },
+                onClick = {
+                    onSelect(phaseScopeFor(bracket.bracket.id))
+                    onOpenBracket(bracket.bracket.id)
+                },
             )
         }
     }
@@ -1239,8 +1240,7 @@ private fun CompactFilterChip(label: String, selected: Boolean, onClick: () -> U
 private fun BracketHeader(
     plan: BracketPlan,
     skillLevel: Int,
-    expanded: Boolean,
-    onToggle: () -> Unit,
+    onOpen: () -> Unit,
 ) {
     val band = classifyPriceBand(
         plan.remainingCopper.takeIf { plan.medianRemainingCopper > 0L },
@@ -1257,7 +1257,7 @@ private fun BracketHeader(
             .then(
                 if (partial) Modifier.border(1.5.dp, Gold, RoundedCornerShape(12.dp)) else Modifier,
             )
-            .clickable(onClick = onToggle),
+            .clickable(onClick = onOpen),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1297,8 +1297,8 @@ private fun BracketHeader(
                     VerdictPill(bracketVerdictLabel(plan.verdict), plan.verdict)
                 }
                 Icon(
-                    if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                    contentDescription = if (expanded) "Collapse" else "Expand",
+                    Icons.Filled.KeyboardArrowDown,
+                    contentDescription = "Open bracket guide",
                 )
             }
             Row(
@@ -1344,7 +1344,7 @@ private fun BracketHeader(
 }
 
 @Composable
-private fun MatRow(
+internal fun MatRow(
     row: PlannedMat,
     partial: Boolean,
     watched: Boolean,

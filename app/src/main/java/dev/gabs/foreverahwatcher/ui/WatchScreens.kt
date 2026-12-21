@@ -121,7 +121,8 @@ fun ForeverAhRoot(
     }
     BackHandler(
         enabled = state.detail != null || state.showSearch || state.editing != null || state.showHouses ||
-            state.showAbout || state.categoryEditor != null || state.confirmDeleteCategory != null,
+            state.showAbout || state.categoryEditor != null || state.confirmDeleteCategory != null ||
+            state.focusedBracketId != null,
     ) {
         when {
             state.confirmDelete -> viewModel.dismissDelete()
@@ -132,6 +133,7 @@ fun ForeverAhRoot(
             state.showHouses -> viewModel.dismissHouses()
             state.detail != null -> viewModel.closeDetail()
             state.showSearch -> viewModel.closeSearch()
+            state.focusedBracketId != null -> viewModel.closeFocusedBracket()
         }
     }
     val onMainScreen = state.detail == null && !state.showSearch

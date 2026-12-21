@@ -24,6 +24,8 @@ data class ProfessionBracket(
     val mats: List<ProfessionMat>,
     val outputs: List<ProfessionOutput> = emptyList(),
     val recipesSummary: String = "",
+    val crafts: List<ProfessionCraft> = emptyList(),
+    val recipes: List<ProfessionRecipe> = emptyList(),
 )
 
 data class Profession(
