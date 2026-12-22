@@ -3,6 +3,7 @@ package dev.gabs.foreverahwatcher
 import dev.gabs.foreverahwatcher.data.api.parseJsonBody
 import dev.gabs.foreverahwatcher.data.api.parseLatestTs
 import dev.gabs.foreverahwatcher.data.api.parseMarketBatch
+import dev.gabs.foreverahwatcher.data.api.parseMarketPage
 import dev.gabs.foreverahwatcher.data.api.parseTkOverview
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -24,6 +25,10 @@ class MarketParseTest {
         assertEquals("2026-12-19T16:00:00Z", linen.ts)
         assertNull(batch.quotes[1])
         assertEquals("2026-12-19T16:00:00Z", parseLatestTs(parseJsonBody("""{"ts":"2026-12-19T16:00:00Z","min_unit":4200}""")))
+        val page = parseMarketPage(parseJsonBody(MARKET_JSON))
+        assertEquals("Linen Cloth", page.items.single().name)
+        assertEquals(4200L, page.quotes.getValue(2589).minUnit)
+        assertEquals(5100L, page.stats.getValue(2589).marketValue)
     }
 
     @Test

@@ -13,13 +13,29 @@ import org.junit.Test
 class RefreshGuardTest {
     @Test
     fun manualRefreshHitsTheNetworkOnlyWhenTheScopeIsAtLeastOneHourOld() {
-        val now = 10_000_000L
+        val now = 20_000_000L
         assertTrue(manualRefreshAllowed(null, now))
         assertTrue(manualRefreshAllowed(0L, now))
         assertFalse(manualRefreshAllowed(now - 12 * 60_000L, now))
         assertFalse(manualRefreshAllowed(now - 59 * 60_000L, now))
         assertTrue(manualRefreshAllowed(now - 60 * 60_000L, now))
         assertTrue(manualRefreshAllowed(now - 61 * 60_000L, now))
+        assertFalse(
+            manualRefreshAllowed(
+                now - 3 * 60 * 60_000L,
+                now,
+                cachedSnapshot = "snap-1",
+                currentSnapshot = "snap-1",
+            ),
+        )
+        assertTrue(
+            manualRefreshAllowed(
+                now - 1_000L,
+                now,
+                cachedSnapshot = "snap-1",
+                currentSnapshot = "snap-2",
+            ),
+        )
         assertEquals(now - 1_000L, latestFetchEpochMs(listOf(null, now - 5_000L, now - 1_000L)))
         assertNull(latestFetchEpochMs(listOf(null, 0L)))
     }
@@ -52,5 +68,9 @@ class RefreshGuardTest {
         assertEquals("1200 items cached", progress.itemsLabel)
         assertEquals(15, progress.percent)
         assertEquals("Fetching catalog…", CatalogSyncProgress(running = true).pageLabel)
+        assertEquals(
+            "Caching profession charts 3 / 84",
+            CatalogSyncProgress(running = true, page = 3, pageCount = 84, phase = "history").pageLabel,
+        )
     }
 }

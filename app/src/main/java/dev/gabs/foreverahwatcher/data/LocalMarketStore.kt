@@ -5,7 +5,6 @@ import dev.gabs.foreverahwatcher.data.api.ForeverAhApi
 import dev.gabs.foreverahwatcher.data.db.CatalogDao
 import dev.gabs.foreverahwatcher.data.db.CatalogSyncEntity
 import dev.gabs.foreverahwatcher.data.db.PayloadCacheEntity
-import dev.gabs.foreverahwatcher.domain.HOURLY_CACHE_TTL_MS
 import dev.gabs.foreverahwatcher.domain.HistoryRange
 import dev.gabs.foreverahwatcher.domain.HistorySeries
 import dev.gabs.foreverahwatcher.domain.ItemStats
@@ -18,8 +17,8 @@ import dev.gabs.foreverahwatcher.domain.catalogSyncIsFresh
 import dev.gabs.foreverahwatcher.domain.escapeLike
 import dev.gabs.foreverahwatcher.domain.historyCacheKey
 import dev.gabs.foreverahwatcher.domain.historyDonors
-import dev.gabs.foreverahwatcher.domain.hourlyCacheIsFresh
 import dev.gabs.foreverahwatcher.domain.itemCacheKey
+import dev.gabs.foreverahwatcher.domain.payloadIsReusable
 import dev.gabs.foreverahwatcher.domain.normalizeSearchQuery
 import dev.gabs.foreverahwatcher.domain.professionCatalogItems
 import dev.gabs.foreverahwatcher.domain.searchCatalog
@@ -59,25 +58,35 @@ class LocalMarketStore(
 
     suspend fun catalogSync(houseKey: Int): CatalogSyncEntity? = dao.sync(houseKey)
 
-    suspend fun catalogIsFresh(houseKey: Int, now: Long = clock()): Boolean {
+    suspend fun catalogIsFresh(houseKey: Int, currentSnapshot: String? = null, now: Long = clock()): Boolean {
         val sync = dao.sync(houseKey) ?: return false
-        return catalogSyncIsFresh(sync.fetchedAtEpochMs, sync.complete, now)
+        return catalogSyncIsFresh(
+            fetchedAtEpochMs = sync.fetchedAtEpochMs,
+            complete = sync.complete,
+            nowEpochMs = now,
+            snapshot = sync.snapshot,
+            currentSnapshot = currentSnapshot,
+        )
     }
+
+    suspend fun item(itemId: Long): ItemSummary? = dao.find(itemId)?.let(::catalogSummary)
 
     suspend fun detailFetchedAt(houseKey: Int, itemId: Long): Long? {
         val latest = dao.payload(KIND_LATEST, itemCacheKey(houseKey, itemId))?.fetchedAtEpochMs
-        val history = dao.payload(KIND_HISTORY, historyCacheKey(houseKey, itemId, HistoryRange.DAYS_7.name))?.fetchedAtEpochMs
-        return listOfNotNull(latest, history).maxOrNull()
+        val history30 = dao.payload(KIND_HISTORY, historyCacheKey(houseKey, itemId, HistoryRange.DAYS_30.name))?.fetchedAtEpochMs
+        val history7 = dao.payload(KIND_HISTORY, historyCacheKey(houseKey, itemId, HistoryRange.DAYS_7.name))?.fetchedAtEpochMs
+        return listOfNotNull(latest, history30, history7).maxOrNull()
     }
 
     suspend fun syncCatalog(
         houseKey: Int,
         force: Boolean = false,
+        currentSnapshot: String? = null,
         onProgress: (CatalogSyncProgress) -> Unit = {},
     ): CatalogSyncEntity {
         return catalogGate.withLock {
             val existing = dao.sync(houseKey)
-            if (!force && existing != null && catalogSyncIsFresh(existing.fetchedAtEpochMs, existing.complete, clock())) {
+            if (!force && existing != null && catalogIsFresh(houseKey, currentSnapshot ?: existing.snapshot)) {
                 return@withLock existing
             }
             var offset = 0
@@ -102,6 +111,7 @@ class LocalMarketStore(
                 pageIndex += 1
                 if (page.items.isEmpty()) break
                 dao.upsertItems(page.items.map(::catalogEntity))
+                persistMarketQuotes(houseKey, page.quotes, page.stats, snapshot)
                 stored = dao.itemCount()
                 offset += page.items.size
                 dao.saveSync(
@@ -168,7 +178,8 @@ class LocalMarketStore(
     ): HistorySeries? {
         if (force) return null
         freshPayload(KIND_HISTORY, historyCacheKey(houseKey, itemId, range.name), snapshot)?.let {
-            return decodeHistory(it.json)
+            val series = decodeHistory(it.json)
+            return if (range.hours != null) sliceHistory(series, range, now) else series
         }
         for (donor in historyDonors(range)) {
             val cached = freshPayload(KIND_HISTORY, historyCacheKey(houseKey, itemId, donor.name), snapshot) ?: continue
@@ -195,10 +206,22 @@ class LocalMarketStore(
         return dao.payload(kind, cacheKey)?.fetchedAtEpochMs
     }
 
+    suspend fun persistMarketQuotes(
+        houseKey: Int,
+        quotes: Map<Long, dev.gabs.foreverahwatcher.domain.MarketQuote>,
+        stats: Map<Long, ItemStats>,
+        snapshot: String?,
+    ) {
+        quotes.forEach { (itemId, quote) ->
+            val ts = quote.ts ?: snapshot
+            saveLatest(houseKey, itemId, CachedLatest(quote.minUnit, ts), snapshot ?: ts)
+            stats[itemId]?.let { saveStats(houseKey, itemId, it, snapshot ?: ts) }
+        }
+    }
+
     private suspend fun freshPayload(kind: String, cacheKey: String, snapshot: String?): PayloadCacheEntity? {
         val row = dao.payload(kind, cacheKey) ?: return null
-        if (!hourlyCacheIsFresh(row.fetchedAtEpochMs, clock(), HOURLY_CACHE_TTL_MS)) return null
-        if (!snapshot.isNullOrBlank() && !row.snapshot.isNullOrBlank() && row.snapshot != snapshot) return null
+        if (!payloadIsReusable(row.fetchedAtEpochMs, row.snapshot, snapshot, clock())) return null
         return row
     }
 
@@ -225,10 +248,11 @@ class LocalMarketStore(
 suspend fun LocalMarketStore.syncCatalogQuietly(
     houseKey: Int,
     force: Boolean,
+    currentSnapshot: String? = null,
     onProgress: (CatalogSyncProgress) -> Unit = {},
 ) {
     try {
-        syncCatalog(houseKey, force, onProgress)
+        syncCatalog(houseKey, force, currentSnapshot, onProgress)
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {

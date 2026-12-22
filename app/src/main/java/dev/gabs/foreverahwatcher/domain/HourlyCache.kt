@@ -3,7 +3,11 @@ package dev.gabs.foreverahwatcher.domain
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 
-/** Forever AH publishes a new snapshot about once an hour. */
+/**
+ * Fallback age window used only when the current API snapshot is unknown.
+ * Forever AH publishes a new snapshot about once an hour, but a house can
+ * keep the same `last_snapshot` for longer than 60 minutes.
+ */
 const val HOURLY_CACHE_TTL_MS = 60L * 60L * 1000L
 
 fun hourlyCacheIsFresh(
@@ -15,6 +19,24 @@ fun hourlyCacheIsFresh(
     return nowEpochMs - fetchedAtEpochMs <= ttlMs
 }
 
+/**
+ * Cached payloads stay reusable while they belong to the current API snapshot.
+ * Age is only a fallback when either snapshot id is missing.
+ */
+fun payloadIsReusable(
+    fetchedAtEpochMs: Long?,
+    cachedSnapshot: String?,
+    currentSnapshot: String?,
+    nowEpochMs: Long,
+    ttlMs: Long = HOURLY_CACHE_TTL_MS,
+): Boolean {
+    if (fetchedAtEpochMs == null || fetchedAtEpochMs <= 0L) return false
+    if (!currentSnapshot.isNullOrBlank() && !cachedSnapshot.isNullOrBlank()) {
+        return cachedSnapshot == currentSnapshot
+    }
+    return hourlyCacheIsFresh(fetchedAtEpochMs, nowEpochMs, ttlMs)
+}
+
 fun hourlyCacheIsFresh(
     stamp: CacheStamp?,
     nowEpochMs: Long,
@@ -22,9 +44,15 @@ fun hourlyCacheIsFresh(
     ttlMs: Long = HOURLY_CACHE_TTL_MS,
 ): Boolean {
     if (stamp == null) return false
-    if (!hourlyCacheIsFresh(stamp.fetchedAtEpochMs, nowEpochMs, ttlMs)) return false
-    if (!snapshot.isNullOrBlank() && !stamp.snapshot.isNullOrBlank() && stamp.snapshot != snapshot) return false
-    return true
+    return payloadIsReusable(stamp.fetchedAtEpochMs, stamp.snapshot, snapshot, nowEpochMs, ttlMs)
+}
+
+/**
+ * Hourly 24h / 7d / 30d windows share the same snapshot resolution.
+ * Fetch 30d once; slice the shorter charts locally. All stays daily.
+ */
+fun historyNetworkRange(range: HistoryRange): HistoryRange {
+    return if (range == HistoryRange.ALL) HistoryRange.ALL else HistoryRange.DAYS_30
 }
 
 /**
@@ -65,5 +93,11 @@ fun catalogSyncIsFresh(
     fetchedAtEpochMs: Long?,
     complete: Boolean,
     nowEpochMs: Long,
+    snapshot: String? = null,
+    currentSnapshot: String? = null,
     ttlMs: Long = HOURLY_CACHE_TTL_MS,
-): Boolean = complete && hourlyCacheIsFresh(fetchedAtEpochMs, nowEpochMs, ttlMs)
+): Boolean = complete && payloadIsReusable(fetchedAtEpochMs, snapshot, currentSnapshot, nowEpochMs, ttlMs)
+
+fun allProfessionMaterialIds(professions: List<Profession>): List<Long> {
+    return professions.flatMap(::professionMaterialAhIds).distinct()
+}

@@ -55,7 +55,10 @@ class CategoryAndCacheTest {
         assertNull(cache.get("18:2589", "snap-2"))
         cache.put("18:2589", "linen", "snap-1")
         now = 1_200L
-        assertNull(cache.get("18:2589", "snap-1"))
+        assertEquals("linen", cache.get("18:2589", "snap-1"))
+        cache.put("18:2589", "linen", null)
+        now = 1_400L
+        assertNull(cache.get("18:2589"))
     }
 
     @Test
