@@ -12,8 +12,10 @@ import dev.gabs.foreverahwatcher.data.api.parseHouses
 import dev.gabs.foreverahwatcher.data.api.parseJsonBody
 import dev.gabs.foreverahwatcher.data.LocalMarketStore
 import dev.gabs.foreverahwatcher.data.SnapshotHydrator
+import dev.gabs.foreverahwatcher.data.loadCraftRecipes
 import dev.gabs.foreverahwatcher.data.loadProfessionCatalog
 import dev.gabs.foreverahwatcher.data.loadTrainerCatalog
+import dev.gabs.foreverahwatcher.domain.CraftRecipe
 import dev.gabs.foreverahwatcher.domain.TrainerUnlock
 import dev.gabs.foreverahwatcher.data.db.AppDatabase
 import dev.gabs.foreverahwatcher.domain.Profession
@@ -55,6 +57,8 @@ class AppContainer(
     val tkCache = ItemMemoryCache<String, TkItemHistory>()
     val professions: List<Profession> = loadProfessionCatalog(appContext)
     val trainers: List<TrainerUnlock> = loadTrainerCatalog(appContext)
+    val craftRecipes: List<CraftRecipe> = loadCraftRecipes(appContext)
+    val craftRecipesById: Map<Long, CraftRecipe> = craftRecipes.associateBy { it.itemId }
     val localStore = LocalMarketStore(
         dao = database.catalogDao(),
         api = api,

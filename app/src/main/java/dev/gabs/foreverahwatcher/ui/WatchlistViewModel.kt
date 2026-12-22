@@ -69,6 +69,22 @@ import dev.gabs.foreverahwatcher.domain.activeBracketId
 import dev.gabs.foreverahwatcher.domain.clampSkillLevel
 import dev.gabs.foreverahwatcher.domain.HouseFaction
 import dev.gabs.foreverahwatcher.domain.ProfessionSection
+import dev.gabs.foreverahwatcher.domain.CatalogMarketQuote
+import dev.gabs.foreverahwatcher.domain.CraftBreakEven
+import dev.gabs.foreverahwatcher.domain.CraftFlip
+import dev.gabs.foreverahwatcher.domain.CraftSellFilter
+import dev.gabs.foreverahwatcher.domain.MarginStepMode
+import dev.gabs.foreverahwatcher.domain.MoverFilter
+import dev.gabs.foreverahwatcher.domain.ProfitMode
+import dev.gabs.foreverahwatcher.domain.SellTarget
+import dev.gabs.foreverahwatcher.domain.TopMover
+import dev.gabs.foreverahwatcher.domain.craftBreakEven
+import dev.gabs.foreverahwatcher.domain.defaultSellTarget
+import dev.gabs.foreverahwatcher.domain.parseMarginStepMode
+import dev.gabs.foreverahwatcher.domain.parseSellTarget
+import dev.gabs.foreverahwatcher.domain.rankCraftFlips
+import dev.gabs.foreverahwatcher.domain.rankTopMovers
+import dev.gabs.foreverahwatcher.domain.revenueForTarget
 import dev.gabs.foreverahwatcher.domain.chunkItemIds
 import dev.gabs.foreverahwatcher.domain.professionAhIds
 import dev.gabs.foreverahwatcher.domain.professionMaterialAhIds
@@ -169,6 +185,15 @@ data class UiState(
     val catalogUpdatedAtEpochMs: Long? = null,
     val lastSyncEpochMs: Long? = null,
     val catalogProgress: CatalogSyncProgress = CatalogSyncProgress(),
+    val profitMode: ProfitMode = ProfitMode.CRAFT_FLIPS,
+    val craftSellFilter: CraftSellFilter = CraftSellFilter.BEST,
+    val moverFilter: MoverFilter = MoverFilter.ALL,
+    val marginStepMode: MarginStepMode = MarginStepMode.FIVE,
+    val sellTargetPreference: SellTarget? = null,
+    val craftFlips: List<CraftFlip> = emptyList(),
+    val topMovers: List<TopMover> = emptyList(),
+    val profitLoading: Boolean = false,
+    val catalogQuotes: Map<Long, CatalogMarketQuote> = emptyMap(),
 )
 
 sealed class UpdateCommand {
@@ -176,7 +201,7 @@ sealed class UpdateCommand {
     data class InstallApk(val file: File) : UpdateCommand()
 }
 
-enum class MainTab { WATCHLIST, PROFESSIONS }
+enum class MainTab { WATCHLIST, PROFIT, PROFESSIONS }
 
 enum class DetailTab { OVERVIEW, HISTORY, TRADING }
 
@@ -208,6 +233,7 @@ data class ItemDetailState(
     val insightsNote: String? = null,
     val insights: TradingInsights? = null,
     val tkHistory: TkItemHistory? = null,
+    val craftBreakEven: CraftBreakEven? = null,
 )
 
 class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
@@ -244,6 +270,8 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 skillLevels = savedSkillLevels,
                 skillLevel = selectedSkill,
                 expandedBrackets = setOf(activeBracketId(selectedSkill)),
+                marginStepMode = parseMarginStepMode(container.settings.marginStepMode()),
+                sellTargetPreference = parseSellTarget(container.settings.sellTarget()),
             )
         }
         viewModelScope.launch {
@@ -394,12 +422,14 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                         applyHouses(hydrated.houses, syncCatalogNow = false)
                         stampHouseSnapshot(hydrated.houseKey, hydrated.lastSnapshot)
                         finishCatalogSync(hydrated.fetchedAtEpochMs)
+                        if (_state.value.mainTab == MainTab.PROFIT) refreshProfit()
                     }
                     is SnapshotHydrateResult.AlreadyCurrent -> {
                         stampHouseSnapshot(hydrated.houseKey, hydrated.lastSnapshot)
                         finishCatalogSync(hydrated.fetchedAtEpochMs)
                         maybeAutoRefresh()
                         if (_state.value.mainTab == MainTab.PROFESSIONS) refreshProfessions(force = false)
+                        if (_state.value.mainTab == MainTab.PROFIT) refreshProfit()
                     }
                     SnapshotHydrateResult.Unavailable -> {
                         val document = container.api.fetchHouses()
@@ -429,6 +459,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         maybeAutoRefresh()
         if (syncCatalogNow) selected?.let { syncCatalog(it.houseKey, force = false) }
         if (_state.value.mainTab == MainTab.PROFESSIONS) refreshProfessions(force = false)
+        if (_state.value.mainTab == MainTab.PROFIT) refreshProfit()
     }
 
     private fun stampHouseSnapshot(houseKey: Int, lastSnapshot: String) {
@@ -474,6 +505,15 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 catalogProgress = it.catalogProgress.copy(running = false, visible = false),
             )
         }
+        if (_state.value.mainTab == MainTab.PROFIT) refreshProfit()
+        if (_state.value.detail != null) {
+            val houseKey = _state.value.detail?.houseKey ?: return
+            viewModelScope.launch {
+                val quotes = container.localStore.catalogQuoteMap(houseKey)
+                _state.update { it.copy(catalogQuotes = quotes) }
+                refreshCraftBreakEven()
+            }
+        }
     }
 
     private fun currentSnapshot(houseKey: Int): String? {
@@ -503,12 +543,14 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 is SnapshotHydrateResult.Applied -> {
                     stampHouseSnapshot(hydrated.houseKey, hydrated.lastSnapshot)
                     finishCatalogSync(hydrated.fetchedAtEpochMs)
+                    if (_state.value.mainTab == MainTab.PROFIT) refreshProfit()
                     return@launch
                 }
                 is SnapshotHydrateResult.AlreadyCurrent -> {
                     stampHouseSnapshot(hydrated.houseKey, hydrated.lastSnapshot)
                     prefetchProfessionHistories(houseKey, hydrated.lastSnapshot, showProgress = false)
                     finishCatalogSync(hydrated.fetchedAtEpochMs)
+                    if (_state.value.mainTab == MainTab.PROFIT) refreshProfit()
                     return@launch
                 }
                 SnapshotHydrateResult.Unavailable -> Unit
@@ -618,6 +660,9 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 house = house,
                 showHouses = false,
                 professionQuotes = emptyMap(),
+                catalogQuotes = emptyMap(),
+                craftFlips = emptyList(),
+                topMovers = emptyList(),
                 gatheringFactionOverride = null,
             )
         }
@@ -625,6 +670,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         refreshHouse(house.houseKey, force = true)
         syncCatalog(house.houseKey, force = true)
         if (_state.value.mainTab == MainTab.PROFESSIONS) refreshProfessions(force = true)
+        if (_state.value.mainTab == MainTab.PROFIT) refreshProfit()
         if (detail != null && detail.houseKey != house.houseKey) {
             _state.update {
                 it.copy(
@@ -1215,6 +1261,11 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         ).withWatch(_state.value.watches)
         _state.update { it.copy(detail = detail) }
         startDetailLoads(force = false)
+        viewModelScope.launch {
+            val quotes = container.localStore.catalogQuoteMap(houseKey)
+            _state.update { it.copy(catalogQuotes = quotes) }
+            refreshCraftBreakEven()
+        }
     }
 
     private fun startDetailLoads(force: Boolean) {
@@ -1249,6 +1300,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                         state.copy(detail = current.copy(latestCopper = cached.copper, latestTs = cached.ts, latestLoading = false, latestError = null))
                     }
                     cached.copper?.let(::refreshInsightPrice)
+                    refreshCraftBreakEven()
                     return@launch
                 }
             }
@@ -1284,6 +1336,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 )
             }
             result.first?.let(::refreshInsightPrice)
+            refreshCraftBreakEven()
         }
     }
 
@@ -1552,6 +1605,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             )
         }
         if (tab == MainTab.PROFESSIONS) refreshProfessions(force = false)
+        if (tab == MainTab.PROFIT) refreshProfit()
     }
 
     fun selectProfessionSection(section: ProfessionSection) {
@@ -1765,6 +1819,91 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 subtitle = subtitle,
                 houseKey = house.houseKey,
             )
+        }
+    }
+
+    fun openProfitItem(itemId: Long, name: String) = openProfessionItem(itemId, name)
+
+    fun selectProfitMode(mode: ProfitMode) {
+        _state.update { it.copy(profitMode = mode) }
+        refreshProfit()
+    }
+
+    fun selectCraftSellFilter(filter: CraftSellFilter) {
+        _state.update { it.copy(craftSellFilter = filter) }
+        refreshProfit()
+    }
+
+    fun selectMoverFilter(filter: MoverFilter) {
+        _state.update { it.copy(moverFilter = filter) }
+        refreshProfit()
+    }
+
+    fun toggleMarginStepMode() {
+        val next = if (_state.value.marginStepMode == MarginStepMode.FIVE) MarginStepMode.TEN else MarginStepMode.FIVE
+        selectMarginStepMode(next)
+    }
+
+    fun selectMarginStepMode(mode: MarginStepMode) {
+        container.settings.setMarginStepMode(if (mode == MarginStepMode.TEN) "10" else "5")
+        _state.update { it.copy(marginStepMode = mode) }
+        refreshCraftBreakEven()
+    }
+
+    fun selectSellTarget(target: SellTarget) {
+        container.settings.setSellTarget(target.name)
+        _state.update { it.copy(sellTargetPreference = target) }
+        refreshCraftBreakEven()
+    }
+
+    fun refreshProfit() {
+        val house = _state.value.house ?: return
+        viewModelScope.launch {
+            _state.update { it.copy(profitLoading = true) }
+            val quotes = container.localStore.catalogQuoteMap(house.houseKey)
+            val flips = rankCraftFlips(container.craftRecipes, quotes, _state.value.craftSellFilter)
+            val movers = rankTopMovers(quotes.values.toList(), _state.value.moverFilter)
+            _state.update {
+                it.copy(
+                    catalogQuotes = quotes,
+                    craftFlips = flips,
+                    topMovers = movers,
+                    profitLoading = false,
+                    catalogCount = container.localStore.catalogCount(),
+                )
+            }
+            refreshCraftBreakEven()
+        }
+    }
+
+    private fun refreshCraftBreakEven() {
+        val detail = _state.value.detail ?: return
+        val recipe = container.craftRecipesById[detail.itemId] ?: run {
+            _state.update { state ->
+                val current = state.detail ?: return@update state
+                state.copy(detail = current.copy(craftBreakEven = null))
+            }
+            return
+        }
+        val quotes = _state.value.catalogQuotes.toMutableMap()
+        detail.latestCopper?.let { latest ->
+            val existing = quotes[detail.itemId]
+            quotes[detail.itemId] = CatalogMarketQuote(
+                itemId = detail.itemId,
+                name = existing?.name ?: detail.name,
+                minUnit = latest,
+                marketValue = existing?.marketValue ?: detail.marketValue,
+                quantity = existing?.quantity,
+            )
+        }
+        val vendorRevenue = revenueForTarget(recipe, quotes, SellTarget.VENDOR) ?: 0L
+        val ahRevenue = revenueForTarget(recipe, quotes, SellTarget.AH)
+        val target = _state.value.sellTargetPreference ?: defaultSellTarget(vendorRevenue, ahRevenue)
+        val card = craftBreakEven(recipe, quotes, target, _state.value.marginStepMode)
+        _state.update { state ->
+            val current = state.detail ?: return@update state
+            if (current.itemId != detail.itemId) return@update state
+            state.copy(detail = current.copy(craftBreakEven = card), catalogQuotes = quotes)
         }
     }
 

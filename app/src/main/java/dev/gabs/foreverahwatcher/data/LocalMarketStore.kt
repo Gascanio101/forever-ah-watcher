@@ -3,8 +3,10 @@ package dev.gabs.foreverahwatcher.data
 import dev.gabs.foreverahwatcher.CachedLatest
 import dev.gabs.foreverahwatcher.data.api.ForeverAhApi
 import dev.gabs.foreverahwatcher.data.db.CatalogDao
+import dev.gabs.foreverahwatcher.data.db.CatalogQuoteEntity
 import dev.gabs.foreverahwatcher.data.db.CatalogSyncEntity
 import dev.gabs.foreverahwatcher.data.db.PayloadCacheEntity
+import dev.gabs.foreverahwatcher.domain.CatalogMarketQuote
 import dev.gabs.foreverahwatcher.domain.HistoryRange
 import dev.gabs.foreverahwatcher.domain.HistorySeries
 import dev.gabs.foreverahwatcher.domain.ItemStats
@@ -169,12 +171,22 @@ class LocalMarketStore(
                 val payloads = ArrayList<PayloadCacheEntity>(
                     snapshot.marketItems.size * 2 + snapshot.professionHistory30d.size,
                 )
+                val catalogQuotes = ArrayList<CatalogQuoteEntity>(snapshot.marketItems.size)
                 snapshot.marketItems.forEach { row ->
                     val ts = row.ts ?: lastSnapshot
                     payloads += PayloadCacheEntity(
                         kind = KIND_LATEST,
                         cacheKey = itemCacheKey(houseKey, row.item.itemId),
                         json = encodeLatest(CachedLatest(row.minUnit, ts)),
+                        snapshot = lastSnapshot,
+                        fetchedAtEpochMs = now,
+                    )
+                    catalogQuotes += CatalogQuoteEntity(
+                        houseKey = houseKey,
+                        itemId = row.item.itemId,
+                        minUnit = row.minUnit,
+                        marketValue = row.stats.marketValue,
+                        quantity = row.quantity,
                         snapshot = lastSnapshot,
                         fetchedAtEpochMs = now,
                     )
@@ -203,6 +215,7 @@ class LocalMarketStore(
                     )
                 }
                 payloads.chunked(IMPORT_CHUNK).forEach { dao.savePayloads(it) }
+                catalogQuotes.chunked(IMPORT_CHUNK).forEach { dao.saveQuotes(it) }
                 val marketById = snapshot.marketItems.associateBy { it.item.itemId }
                 val quoteIds = professions.flatMap(::professionAhIds).distinct()
                 val quotes = quoteIds.map { itemId ->
@@ -244,6 +257,18 @@ class LocalMarketStore(
 
     suspend fun saveLatest(houseKey: Int, itemId: Long, value: CachedLatest, snapshot: String?) {
         savePayload(KIND_LATEST, itemCacheKey(houseKey, itemId), encodeLatest(value), snapshot)
+        val previous = dao.quote(houseKey, itemId)
+        dao.saveQuote(
+            CatalogQuoteEntity(
+                houseKey = houseKey,
+                itemId = itemId,
+                minUnit = value.copper,
+                marketValue = previous?.marketValue,
+                quantity = previous?.quantity,
+                snapshot = snapshot ?: value.ts,
+                fetchedAtEpochMs = clock(),
+            ),
+        )
     }
 
     suspend fun stats(houseKey: Int, itemId: Long, snapshot: String?, force: Boolean): ItemStats? {
@@ -254,6 +279,18 @@ class LocalMarketStore(
 
     suspend fun saveStats(houseKey: Int, itemId: Long, stats: ItemStats, snapshot: String?) {
         savePayload(KIND_STATS, itemCacheKey(houseKey, itemId), encodeStats(stats), snapshot)
+        val previous = dao.quote(houseKey, itemId)
+        dao.saveQuote(
+            CatalogQuoteEntity(
+                houseKey = houseKey,
+                itemId = itemId,
+                minUnit = previous?.minUnit,
+                marketValue = stats.marketValue ?: previous?.marketValue,
+                quantity = previous?.quantity,
+                snapshot = snapshot ?: previous?.snapshot,
+                fetchedAtEpochMs = clock(),
+            ),
+        )
     }
 
     suspend fun history(
@@ -300,11 +337,64 @@ class LocalMarketStore(
         stats: Map<Long, ItemStats>,
         snapshot: String?,
     ) {
+        val now = clock()
+        val rows = ArrayList<CatalogQuoteEntity>(quotes.size)
         quotes.forEach { (itemId, quote) ->
             val ts = quote.ts ?: snapshot
-            saveLatest(houseKey, itemId, CachedLatest(quote.minUnit, ts), snapshot ?: ts)
-            stats[itemId]?.let { saveStats(houseKey, itemId, it, snapshot ?: ts) }
+            savePayload(KIND_LATEST, itemCacheKey(houseKey, itemId), encodeLatest(CachedLatest(quote.minUnit, ts)), snapshot ?: ts)
+            stats[itemId]?.let { savePayload(KIND_STATS, itemCacheKey(houseKey, itemId), encodeStats(it), snapshot ?: ts) }
+            rows += CatalogQuoteEntity(
+                houseKey = houseKey,
+                itemId = itemId,
+                minUnit = quote.minUnit,
+                marketValue = stats[itemId]?.marketValue ?: quote.marketValue,
+                quantity = quote.quantity,
+                snapshot = snapshot ?: ts,
+                fetchedAtEpochMs = now,
+            )
         }
+        if (rows.isNotEmpty()) dao.saveQuotes(rows)
+    }
+
+    suspend fun catalogQuotes(houseKey: Int): List<CatalogMarketQuote> {
+        ensureCatalogQuotes(houseKey)
+        return dao.quoteRows(houseKey).map { row ->
+            CatalogMarketQuote(
+                itemId = row.itemId,
+                name = row.name,
+                minUnit = row.minUnit,
+                marketValue = row.marketValue,
+                quantity = row.quantity,
+            )
+        }
+    }
+
+    suspend fun catalogQuoteMap(houseKey: Int): Map<Long, CatalogMarketQuote> {
+        return catalogQuotes(houseKey).associateBy { it.itemId }
+    }
+
+    private suspend fun ensureCatalogQuotes(houseKey: Int) {
+        if (dao.quoteCount(houseKey) > 0) return
+        val prefix = "$houseKey:"
+        val latest = dao.payloadsForHouse(KIND_LATEST, prefix)
+        if (latest.isEmpty()) return
+        val stats = dao.payloadsForHouse(KIND_STATS, prefix).associateBy { it.cacheKey }
+        val now = clock()
+        val rows = latest.mapNotNull { payload ->
+            val itemId = payload.cacheKey.substringAfter(':').toLongOrNull() ?: return@mapNotNull null
+            val decoded = decodeLatest(payload.json)
+            val stat = stats[payload.cacheKey]?.let { decodeStats(it.json) }
+            CatalogQuoteEntity(
+                houseKey = houseKey,
+                itemId = itemId,
+                minUnit = decoded.copper,
+                marketValue = stat?.marketValue,
+                quantity = null,
+                snapshot = payload.snapshot,
+                fetchedAtEpochMs = payload.fetchedAtEpochMs.takeIf { it > 0L } ?: now,
+            )
+        }
+        if (rows.isNotEmpty()) dao.saveQuotes(rows)
     }
 
     private suspend fun freshPayload(kind: String, cacheKey: String, snapshot: String?): PayloadCacheEntity? {

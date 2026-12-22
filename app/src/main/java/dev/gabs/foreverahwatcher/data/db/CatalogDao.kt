@@ -16,6 +16,9 @@ interface CatalogDao {
     @Query("SELECT * FROM catalog_items WHERE itemId = :itemId LIMIT 1")
     suspend fun find(itemId: Long): CatalogItemEntity?
 
+    @Query("SELECT * FROM catalog_items")
+    suspend fun allItems(): List<CatalogItemEntity>
+
     @Query(
         """
         SELECT * FROM catalog_items
@@ -52,4 +55,30 @@ interface CatalogDao {
 
     @Query("DELETE FROM payload_cache WHERE kind = :kind AND cacheKey = :cacheKey")
     suspend fun deletePayload(kind: String, cacheKey: String)
+
+    @Query("SELECT * FROM payload_cache WHERE kind = :kind AND cacheKey LIKE :prefix || '%'")
+    suspend fun payloadsForHouse(kind: String, prefix: String): List<PayloadCacheEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveQuotes(rows: List<CatalogQuoteEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveQuote(row: CatalogQuoteEntity)
+
+    @Query("SELECT COUNT(*) FROM catalog_quotes WHERE houseKey = :houseKey")
+    suspend fun quoteCount(houseKey: Int): Int
+
+    @Query("SELECT * FROM catalog_quotes WHERE houseKey = :houseKey AND itemId = :itemId LIMIT 1")
+    suspend fun quote(houseKey: Int, itemId: Long): CatalogQuoteEntity?
+
+    @Query(
+        """
+        SELECT i.itemId AS itemId, i.name AS name, q.minUnit AS minUnit,
+               q.marketValue AS marketValue, q.quantity AS quantity
+        FROM catalog_quotes q
+        INNER JOIN catalog_items i ON i.itemId = q.itemId
+        WHERE q.houseKey = :houseKey
+        """,
+    )
+    suspend fun quoteRows(houseKey: Int): List<CatalogQuoteRow>
 }

@@ -149,25 +149,10 @@ fun ForeverAhRoot(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (onMainScreen) {
-                NavigationBar {
-                    NavigationBarItem(
-                        selected = state.mainTab == MainTab.WATCHLIST,
-                        onClick = { viewModel.selectMainTab(MainTab.WATCHLIST) },
-                        icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Watchlist") },
-                        label = { Text("Watchlist") },
-                    )
-                    NavigationBarItem(
-                        selected = state.mainTab == MainTab.PROFESSIONS,
-                        onClick = { viewModel.selectMainTab(MainTab.PROFESSIONS) },
-                        icon = { Icon(Icons.Filled.Build, contentDescription = "Professions") },
-                        label = { Text("Professions") },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Color(0xFFE0B15A),
-                            selectedTextColor = Color(0xFFE0B15A),
-                            indicatorColor = Color(0xFF4A3818),
-                        ),
-                    )
-                }
+                MainBottomBar(
+                    selected = state.mainTab,
+                    onSelect = viewModel::selectMainTab,
+                )
             }
         },
         floatingActionButton = {
@@ -193,6 +178,8 @@ fun ForeverAhRoot(
                     SearchScreen(state, viewModel)
                 } else if (state.mainTab == MainTab.PROFESSIONS) {
                     ProfessionsScreen(state, viewModel)
+                } else if (state.mainTab == MainTab.PROFIT) {
+                    ProfitScreen(state, viewModel)
                 } else {
                     WatchlistScreen(
                         state = state,

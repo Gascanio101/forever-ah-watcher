@@ -212,6 +212,14 @@ private fun OverviewTab(state: UiState, detail: ItemDetailState, viewModel: Watc
         Text("Quality ${detail.quality ?: "unknown"}")
         Text("Item id ${detail.itemId}")
         if (!detail.subtitle.isNullOrBlank()) Text(detail.subtitle)
+        detail.craftBreakEven?.let { card ->
+            CraftBreakEvenCard(
+                card = card,
+                stepMode = state.marginStepMode,
+                onSellTarget = viewModel::selectSellTarget,
+                onStepMode = viewModel::selectMarginStepMode,
+            )
+        }
     }
 }
 

@@ -27,7 +27,7 @@ MANIFEST_URL = (
     "https://raw.githubusercontent.com/Gascanio101/forever-ah-watcher/"
     "ah-snapshots/manifest.json"
 )
-USER_AGENT = "ForeverAHWatcher-snapshot/1.6.0 (Gascanio101/forever-ah-watcher)"
+USER_AGENT = "ForeverAHWatcher-snapshot/1.7.0 (Gascanio101/forever-ah-watcher)"
 MARKET_PAGE_SIZE = 100
 REQUEST_SPACING_S = 1.0
 MAX_ATTEMPTS = 8

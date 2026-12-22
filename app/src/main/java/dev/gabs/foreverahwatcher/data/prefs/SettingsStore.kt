@@ -43,11 +43,25 @@ class SettingsStore(context: Context) {
         prefs.edit().putInt(skillLevelPrefKey(professionId), clampSkillLevel(level)).apply()
     }
 
+    fun marginStepMode(): String? = prefs.getString(KEY_MARGIN_STEP, null)
+
+    fun setMarginStepMode(mode: String) {
+        prefs.edit().putString(KEY_MARGIN_STEP, mode).apply()
+    }
+
+    fun sellTarget(): String? = prefs.getString(KEY_SELL_TARGET, null)
+
+    fun setSellTarget(target: String) {
+        prefs.edit().putString(KEY_SELL_TARGET, target).apply()
+    }
+
     companion object {
         private const val NAME = "forever_ah"
         private const val KEY_HOUSE = "house_key"
         private const val KEY_HOUSES = "houses_json"
         private const val KEY_MEDIAN = "median_window"
         private const val KEY_UPDATE_CHECK = "update_check_at"
+        private const val KEY_MARGIN_STEP = "margin_step"
+        private const val KEY_SELL_TARGET = "craft_sell_target"
     }
 }
