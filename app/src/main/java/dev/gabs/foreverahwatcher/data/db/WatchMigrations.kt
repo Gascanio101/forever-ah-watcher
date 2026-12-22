@@ -105,6 +105,25 @@ val MIGRATION_5_6_SQL = listOf(
     """.trimIndent(),
 )
 
+/**
+ * v1.8.0 adds non-unique lookup indices for the enabled-watch scan and the
+ * per-house watch scan. Data is untouched; only indexes are created.
+ */
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_6_7_SQL.forEach(db::execSQL)
+    }
+}
+
+val MIGRATION_6_7_SQL = listOf(
+    """
+    CREATE INDEX IF NOT EXISTS `index_watches_enabled` ON `watches` (`enabled`)
+    """.trimIndent(),
+    """
+    CREATE INDEX IF NOT EXISTS `index_watches_houseKey` ON `watches` (`houseKey`)
+    """.trimIndent(),
+)
+
 val MIGRATION_4_5_SQL = listOf(
     """
     CREATE TABLE IF NOT EXISTS catalog_items (

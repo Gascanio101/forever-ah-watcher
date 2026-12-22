@@ -8,8 +8,13 @@ import dev.gabs.foreverahwatcher.domain.MatSource
 import dev.gabs.foreverahwatcher.domain.SellTarget
 import dev.gabs.foreverahwatcher.domain.ahNetRevenueCopper
 import dev.gabs.foreverahwatcher.domain.copperPerUnit
+import dev.gabs.foreverahwatcher.domain.CraftSellFilter
+import dev.gabs.foreverahwatcher.domain.MoverFilter
 import dev.gabs.foreverahwatcher.domain.craftBreakEven
+import dev.gabs.foreverahwatcher.domain.rankCraftFlips
+import dev.gabs.foreverahwatcher.domain.rankTopMovers
 import dev.gabs.foreverahwatcher.domain.stepBudgetCopper
+import dev.gabs.foreverahwatcher.domain.topN
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -127,6 +132,36 @@ class CraftBreakEvenTest {
         assertTrue(above.liveAboveBreakEven)
         assertTrue(above.steps.none { it.beaten })
         assertTrue(above.banner.contains("above break-even"))
+    }
+
+    @Test
+    fun boundedTopNMatchesFullSortForCraftFlipsAndMovers() {
+        val quotes = mapOf(
+            14048L to quote(14048, "Bolt of Runecloth", 2751, 2800),
+            14047L to quote(14047, "Runecloth", 488, 500),
+            2576L to quote(2576, "White Linen Shirt", 200, 210),
+            2996L to quote(2996, "Bolt of Linen Cloth", 40, 45),
+        )
+        val recipes = listOf(runeclothBolt, linenShirt)
+        val flips = rankCraftFlips(recipes, quotes, CraftSellFilter.BEST, limit = 1)
+        assertEquals(1, flips.size)
+        assertEquals(1, flips.single().rank)
+        val allFlips = rankCraftFlips(recipes, quotes, CraftSellFilter.BEST, limit = 10)
+        assertEquals(allFlips.take(1).map { it.recipe.itemId }, flips.map { it.recipe.itemId })
+
+        val movers = rankTopMovers(quotes.values.toList(), MoverFilter.ALL, limit = 1)
+        val allMovers = rankTopMovers(quotes.values.toList(), MoverFilter.ALL, limit = 10)
+        assertEquals(allMovers.take(1).map { it.quote.itemId }, movers.map { it.quote.itemId })
+        assertEquals(
+            allMovers.map { it.quote.itemId },
+            topN(
+                allMovers,
+                allMovers.size,
+                compareByDescending<dev.gabs.foreverahwatcher.domain.TopMover> { kotlin.math.abs(it.deltaPct) }
+                    .thenByDescending { it.quote.quantity ?: 0L }
+                    .thenBy { it.quote.name },
+            ).map { it.quote.itemId },
+        )
     }
 
     private fun quote(id: Long, name: String, min: Long, market: Long) = CatalogMarketQuote(

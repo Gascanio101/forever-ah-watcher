@@ -71,6 +71,9 @@ interface CatalogDao {
     @Query("SELECT * FROM catalog_quotes WHERE houseKey = :houseKey AND itemId = :itemId LIMIT 1")
     suspend fun quote(houseKey: Int, itemId: Long): CatalogQuoteEntity?
 
+    @Query("SELECT * FROM catalog_quotes WHERE houseKey = :houseKey AND itemId IN (:itemIds)")
+    suspend fun quotesForItems(houseKey: Int, itemIds: List<Long>): List<CatalogQuoteEntity>
+
     @Query(
         """
         SELECT i.itemId AS itemId, i.name AS name, q.minUnit AS minUnit,

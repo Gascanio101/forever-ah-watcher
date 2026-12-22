@@ -11,6 +11,17 @@ fun searchQueryReady(query: String): Boolean {
     return numeric || trimmed.length >= 2
 }
 
+private data class RankedItemSummary(
+    val rank: Int,
+    val nameLower: String,
+    val item: ItemSummary,
+)
+
+private val RANKED_ITEM_ORDER: Comparator<RankedItemSummary> =
+    compareBy<RankedItemSummary> { it.rank }
+        .thenBy { it.nameLower }
+        .thenBy { it.item.itemId }
+
 /**
  * Rank local catalog hits the same way a name search is scanned:
  * exact id, exact name, prefix, then substring. Case is ignored.
@@ -24,15 +35,17 @@ fun searchCatalog(
     if (!searchQueryReady(trimmed) || limit <= 0) return emptyList()
     val numeric = trimmed.all { it.isDigit() }
     val needle = trimmed.lowercase()
-    val scored = items.mapNotNull { item ->
-        val rank = catalogRank(item, needle, numeric, trimmed) ?: return@mapNotNull null
-        rank to item
+    val best = LinkedHashMap<Long, RankedItemSummary>()
+    items.forEach { item ->
+        val nameLower = item.name.lowercase()
+        val rank = catalogRank(item, nameLower, needle, numeric, trimmed) ?: return@forEach
+        val previous = best[item.itemId]
+        if (previous == null || RANKED_ITEM_ORDER.compare(previous, RankedItemSummary(rank, nameLower, item)) > 0) {
+            best[item.itemId] = RankedItemSummary(rank, nameLower, item)
+        }
     }
-    return scored
-        .sortedWith(compareBy<Pair<Int, ItemSummary>> { it.first }.thenBy { it.second.name.lowercase() }.thenBy { it.second.itemId })
-        .map { it.second }
-        .distinctBy { it.itemId }
-        .take(limit)
+    if (best.isEmpty()) return emptyList()
+    return topN(best.values.toList(), limit, RANKED_ITEM_ORDER).map { it.item }
 }
 
 fun mergeCatalog(existing: List<ItemSummary>, incoming: List<ItemSummary>): List<ItemSummary> {
@@ -65,13 +78,18 @@ fun professionCatalogItems(professions: List<Profession>): List<ItemSummary> {
     return mergeCatalog(emptyList(), items)
 }
 
-private fun catalogRank(item: ItemSummary, needle: String, numeric: Boolean, raw: String): Int? {
+private fun catalogRank(
+    item: ItemSummary,
+    nameLower: String,
+    needle: String,
+    numeric: Boolean,
+    raw: String,
+): Int? {
     if (numeric && item.itemId.toString() == raw) return 0
-    val name = item.name.lowercase()
     return when {
-        name == needle -> 1
-        name.startsWith(needle) -> 2
-        name.contains(needle) -> 3
+        nameLower == needle -> 1
+        nameLower.startsWith(needle) -> 2
+        nameLower.contains(needle) -> 3
         numeric && item.itemId.toString().contains(raw) -> 4
         else -> null
     }

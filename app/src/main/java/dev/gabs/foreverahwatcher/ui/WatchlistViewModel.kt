@@ -99,13 +99,18 @@ import dev.gabs.foreverahwatcher.domain.shouldCheckForUpdates
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 
 data class UserMessage(val id: Long, val text: String)
 
@@ -566,7 +571,10 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             }
             when (val hydrated = hydrateFromSnapshot(houseKey, manual = manual)) {
                 is SnapshotHydrateResult.Applied -> {
-                    stampHouseSnapshot(hydrated.houseKey, hydrated.lastSnapshot)
+                    // Stale-but-complete snapshot import: catalog is usable now, so finish
+                    // sync immediately instead of waiting on a live 84-chart sync.
+                    (hydrated.lastSnapshot.takeIf { it.isNotBlank() }
+                        ?: hydrated.liveSnapshot)?.let { stampHouseSnapshot(hydrated.houseKey, it) }
                     finishCatalogSync(hydrated.fetchedAtEpochMs)
                     if (_state.value.mainTab == MainTab.PROFIT) refreshProfit()
                     return@launch
@@ -976,7 +984,8 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             when (val hydrated = hydrateFromSnapshot(house.houseKey, manual = true)) {
                 is SnapshotHydrateResult.AlreadyCurrent -> return@launch
                 is SnapshotHydrateResult.Applied -> {
-                    stampHouseSnapshot(hydrated.houseKey, hydrated.lastSnapshot)
+                    (hydrated.lastSnapshot.takeIf { it.isNotBlank() }
+                        ?: hydrated.liveSnapshot)?.let { stampHouseSnapshot(hydrated.houseKey, it) }
                     finishCatalogSync(hydrated.fetchedAtEpochMs)
                     refreshHouse(house.houseKey, force = true, announceFailure = true)
                     return@launch
@@ -1762,7 +1771,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             val ids = professionAhIds(profession)
             val materialIds = professionMaterialAhIds(profession)
             val dao = container.database.professionDao()
-            val cached = dao.quotes(house.houseKey).filter { it.itemId in ids }
+            val cached = if (ids.isEmpty()) emptyList() else dao.quotesForItems(house.houseKey, ids)
             val now = System.currentTimeMillis()
             var snapshot = currentSnapshot(house.houseKey)
             val fetchedAt = latestFetchEpochMs(cached.map { it.fetchedAtEpochMs })
@@ -2008,24 +2017,44 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         snapshot: String?,
         force: Boolean,
     ) {
-        for (itemId in materialIds) {
-            val series = if (!force) {
-                container.localStore.history(houseKey, itemId, HistoryRange.DAYS_30, snapshot, force = false)
-            } else {
-                null
-            } ?: fetchAndStoreHistory(houseKey, itemId, HistoryRange.DAYS_30, snapshot) ?: continue
-            val end = series.points.mapNotNull { point ->
-                point.ts?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }
-            }.maxOrNull() ?: continue
-            val current = _state.value.professionQuotes[itemId] ?: continue
-            val updated = current.copy(
-                median24 = periodMedianCopper(series.points, end, 24) ?: current.median24,
-                median7d = periodMedianCopper(series.points, end, 24 * 7) ?: current.median7d,
-                median30d = periodMedianCopper(series.points, end, 24 * 30) ?: current.median30d,
-            )
-            _state.update { state ->
-                state.copy(professionQuotes = state.professionQuotes + (itemId to updated))
+        if (materialIds.isEmpty()) return
+        val gate = Semaphore(4)
+        val medians = coroutineScope {
+            materialIds.map { itemId ->
+                async {
+                    gate.withPermit {
+                        val series = if (!force) {
+                            container.localStore.history(houseKey, itemId, HistoryRange.DAYS_30, snapshot, force = false)
+                        } else {
+                            null
+                        } ?: fetchAndStoreHistory(houseKey, itemId, HistoryRange.DAYS_30, snapshot)
+                            ?: return@withPermit null
+                        val end = series.points.mapNotNull { point ->
+                            point.ts?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }
+                        }.maxOrNull() ?: return@withPermit null
+                        itemId to Triple(
+                            periodMedianCopper(series.points, end, 24),
+                            periodMedianCopper(series.points, end, 24 * 7),
+                            periodMedianCopper(series.points, end, 24 * 30),
+                        )
+                    }
+                }
+            }.awaitAll().filterNotNull()
+        }
+        if (medians.isEmpty()) return
+        _state.update { state ->
+            var quotes = state.professionQuotes
+            var changed = false
+            medians.forEach { (itemId, values) ->
+                val current = quotes[itemId] ?: return@forEach
+                quotes = quotes + (itemId to current.copy(
+                    median24 = values.first ?: current.median24,
+                    median7d = values.second ?: current.median7d,
+                    median30d = values.third ?: current.median30d,
+                ))
+                changed = true
             }
+            if (changed) state.copy(professionQuotes = quotes) else state
         }
     }
 

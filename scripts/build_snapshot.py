@@ -33,11 +33,17 @@ MANIFEST_URL = (
     "https://raw.githubusercontent.com/Gascanio101/forever-ah-watcher/"
     "ah-snapshots/manifest.json"
 )
-USER_AGENT = "ForeverAHWatcher-snapshot/1.7.1 (Gascanio101/forever-ah-watcher)"
+USER_AGENT = "ForeverAHWatcher-snapshot/1.8.0 (Gascanio101/forever-ah-watcher)"
 MARKET_PAGE_SIZE = 200
 REQUEST_SPACING_S = 1.0
 MAX_IN_FLIGHT = 4
-MAX_ATTEMPTS = 8
+MAX_ATTEMPTS = 3
+REQUEST_TIMEOUT_S = 15.0
+RETRY_BACKOFF_BASE_S = 0.75
+RETRY_BACKOFF_CAP_S = 4.0
+RETRY_AFTER_CAP_S = 5.0
+CIRCUIT_BREAKER_THRESHOLD = 5
+RETRYABLE_STATUS = frozenset({429, 500, 502, 503, 504})
 SNAPSHOT_FILE = "snapshot-house-18.json.gz"
 MANIFEST_FILE = "manifest.json"
 STATUS_FILE = "status.json"
@@ -83,7 +89,7 @@ class KeepAliveOpener:
     def __init__(self) -> None:
         self._local = threading.local()
 
-    def __call__(self, request: urllib.request.Request, timeout: float = 60) -> _SimpleResponse:
+    def __call__(self, request: urllib.request.Request, timeout: float = REQUEST_TIMEOUT_S) -> _SimpleResponse:
         parsed = urlparse(request.full_url)
         conn = self._connection(parsed, timeout)
         path = parsed.path or "/"
@@ -141,6 +147,61 @@ class KeepAliveOpener:
                 pass
 
 
+class SnapshotAborted(RuntimeError):
+    """Raised when the circuit breaker trips; aborts the build without further retries."""
+
+
+class CircuitBreaker:
+    """Aborts the build after CIRCUIT_BREAKER_THRESHOLD consecutive transport/5xx failures.
+
+    A single dead page must never burn minutes of CI time: once Forever AH has failed
+    five times in a row the whole run stops immediately with a clear status message.
+    """
+
+    def __init__(self, threshold: int = CIRCUIT_BREAKER_THRESHOLD) -> None:
+        self._threshold = max(1, threshold)
+        self._lock = threading.Lock()
+        self._consecutive = 0
+        self._tripped = False
+        self._reason = ""
+
+    @property
+    def tripped(self) -> bool:
+        with self._lock:
+            return self._tripped
+
+    def ensure_available(self) -> None:
+        with self._lock:
+            if self._tripped:
+                raise SnapshotAborted(
+                    f"circuit breaker open after {self._consecutive} consecutive Forever AH "
+                    f"failures (last: {self._reason or 'unknown'}); aborting snapshot build"
+                )
+
+    def record_success(self) -> None:
+        with self._lock:
+            self._consecutive = 0
+            self._reason = ""
+
+    def record_failure(self, reason: str) -> None:
+        with self._lock:
+            self._consecutive += 1
+            self._reason = reason
+            if self._consecutive >= self._threshold:
+                self._tripped = True
+
+
+def _abort_excepthook(exc_type: Any, exc: Any, tb: Any) -> None:
+    if issubclass(exc_type, SnapshotAborted):
+        print(f"::error title=Snapshot aborted::{exc}", file=sys.stderr)
+        print(f"ABORTED: {exc}", file=sys.stderr)
+        return
+    sys.__excepthook__(exc_type, exc, tb)
+
+
+sys.excepthook = _abort_excepthook
+
+
 class HttpClient:
     def __init__(
         self,
@@ -149,6 +210,7 @@ class HttpClient:
         sleeper: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
         max_in_flight: int = MAX_IN_FLIGHT,
+        breaker: CircuitBreaker | None = None,
     ) -> None:
         self._opener = opener or KeepAliveOpener()
         self._spacing_s = spacing_s
@@ -157,6 +219,7 @@ class HttpClient:
         self._next_at = 0.0
         self._pace_lock = threading.Lock()
         self.max_in_flight = max(1, max_in_flight)
+        self._breaker = breaker or CircuitBreaker()
 
     def get_json(self, url: str) -> Any:
         return json.loads(self.get_text(url))
@@ -177,6 +240,7 @@ class HttpClient:
     def get_text(self, url: str) -> str:
         last_error: Exception | None = None
         for attempt in range(MAX_ATTEMPTS):
+            self._breaker.ensure_available()
             self._pace()
             request = urllib.request.Request(
                 url,
@@ -189,7 +253,7 @@ class HttpClient:
                 },
             )
             try:
-                with self._opener(request, timeout=60) as response:
+                with self._opener(request, timeout=REQUEST_TIMEOUT_S) as response:
                     status = getattr(response, "status", None) or response.getcode()
                     body = response.read()
                     retry_after = None
@@ -200,24 +264,39 @@ class HttpClient:
                         if encoding and "gzip" in encoding.lower():
                             body = gzip.decompress(body)
                     if 200 <= int(status) <= 299:
+                        self._breaker.record_success()
                         return body.decode("utf-8")
                     last_error = RuntimeError(f"HTTP {status} for {url}")
-                    if int(status) not in {429, 500, 502, 503, 504} or attempt == MAX_ATTEMPTS - 1:
+                    if int(status) >= 500:
+                        self._breaker.record_failure(f"HTTP {status}")
+                    if int(status) not in RETRYABLE_STATUS or attempt == MAX_ATTEMPTS - 1:
                         raise last_error
-                    self._sleep(self._retry_delay(retry_after, attempt))
+                    self._sleep(self._backoff_delay(retry_after, attempt))
             except urllib.error.HTTPError as error:
                 last_error = error
-                retryable = error.code in {429, 500, 502, 503, 504}
+                retryable = error.code in RETRYABLE_STATUS
+                if error.code >= 500:
+                    self._breaker.record_failure(f"HTTP {error.code}")
                 if not retryable or attempt == MAX_ATTEMPTS - 1:
                     raise
                 retry_after = error.headers.get("Retry-After") if error.headers else None
-                self._sleep(self._retry_delay(retry_after, attempt))
+                self._sleep(self._backoff_delay(retry_after, attempt))
             except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError, http.client.HTTPException) as error:
                 last_error = error
+                self._breaker.record_failure(type(error).__name__)
                 if attempt == MAX_ATTEMPTS - 1:
                     raise
-                self._sleep(2.0 * (attempt + 1))
+                self._sleep(self._backoff_delay(None, attempt))
         raise last_error or RuntimeError(f"Request failed for {url}")
+
+    def _backoff_delay(self, retry_after: str | None, attempt: int) -> float:
+        delay = min(RETRY_BACKOFF_BASE_S * (2 ** attempt), RETRY_BACKOFF_CAP_S)
+        if retry_after:
+            try:
+                delay = max(delay, min(float(str(retry_after).strip()), RETRY_AFTER_CAP_S))
+            except (AttributeError, TypeError, ValueError):
+                pass
+        return delay
 
     def _pace(self) -> None:
         with self._pace_lock:

@@ -1,5 +1,6 @@
 package dev.gabs.foreverahwatcher.domain
 
+import java.util.PriorityQueue
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
@@ -199,14 +200,67 @@ fun stepBudgetCopper(breakEvenCopper: Long, stepPct: Int): Long {
     return (breakEvenCopper.toDouble() * (1.0 - stepPct / 100.0)).roundToLong().coerceAtLeast(0L)
 }
 
+/**
+ * Returns the top [limit] elements in [comparator] order without sorting the
+ * whole list. Ties break exactly as [comparator] specifies.
+ */
+internal fun <T> topN(items: List<T>, limit: Int, comparator: Comparator<T>): List<T> {
+    if (limit <= 0) return emptyList()
+    if (items.isEmpty()) return emptyList()
+    if (items.size <= limit) return items.sortedWith(comparator)
+    val worstFirst = Comparator<T> { a, b -> comparator.compare(b, a) }
+    val heap = PriorityQueue<T>(limit, worstFirst)
+    items.forEach { item ->
+        heap.add(item)
+        if (heap.size > limit) heap.poll()
+    }
+    return heap.sortedWith(comparator)
+}
+
+private class CraftMatBreakdown(
+    val totalCostCopper: Long,
+    val vendorCostCopper: Long,
+    val otherAhCostCopper: Long,
+    val primary: CraftMat?,
+)
+
+private fun craftMatBreakdown(
+    recipe: CraftRecipe,
+    quotes: Map<Long, CatalogMarketQuote>,
+): CraftMatBreakdown? {
+    val primary = primaryAhMat(recipe)
+    var total = 0L
+    var vendorCost = 0L
+    var otherAhCost = 0L
+    recipe.mats.forEach { mat ->
+        val unit = when (mat.source) {
+            MatSource.VENDOR -> mat.vendorCopper ?: return null
+            MatSource.AH -> quotedUnitCopper(mat.itemId, quotes) ?: return null
+        }
+        val cost = unit * mat.quantity.coerceAtLeast(0).toLong()
+        total += cost
+        when {
+            mat.source == MatSource.VENDOR -> vendorCost += cost
+            mat.itemId != primary?.itemId -> otherAhCost += cost
+        }
+    }
+    return CraftMatBreakdown(
+        totalCostCopper = total,
+        vendorCostCopper = vendorCost,
+        otherAhCostCopper = otherAhCost,
+        primary = primary,
+    )
+}
+
 fun rankCraftFlips(
     recipes: List<CraftRecipe>,
     quotes: Map<Long, CatalogMarketQuote>,
     filter: CraftSellFilter,
     limit: Int = CRAFT_FLIPS_LIMIT,
 ): List<CraftFlip> {
-    val rows = recipes.mapNotNull { recipe ->
-        val matCost = craftMatCostCopper(recipe, quotes) ?: return@mapNotNull null
+    val rows = ArrayList<CraftFlip>(recipes.size)
+    recipes.forEach { recipe ->
+        val breakdown = craftMatBreakdown(recipe, quotes) ?: return@forEach
         val vendorRevenue = revenueForTarget(recipe, quotes, SellTarget.VENDOR)
         val ahRevenue = revenueForTarget(recipe, quotes, SellTarget.AH)
         val chosen = when (filter) {
@@ -223,32 +277,28 @@ fun rankCraftFlips(
                     else -> SellTarget.VENDOR to vendor
                 }
             }
-        } ?: return@mapNotNull null
+        } ?: return@forEach
         val (target, revenue) = chosen
-        val net = revenue - matCost
-        val primary = primaryAhMat(recipe)
-        val vendorCost = vendorReagentCostCopper(recipe)
-        val otherAh = otherAhMatCostCopper(recipe, quotes, primary) ?: 0L
-        val budget = (revenue - vendorCost).coerceAtLeast(0L)
-        val primaryBudget = (budget - otherAh).coerceAtLeast(0L)
-        val maxBuy = primary?.let { copperPerUnit(primaryBudget, it.quantity) }
-        CraftFlip(
+        val net = revenue - breakdown.totalCostCopper
+        val budget = (revenue - breakdown.vendorCostCopper).coerceAtLeast(0L)
+        val primaryBudget = (budget - breakdown.otherAhCostCopper).coerceAtLeast(0L)
+        val maxBuy = breakdown.primary?.let { copperPerUnit(primaryBudget, it.quantity) }
+        rows += CraftFlip(
             rank = 0,
             recipe = recipe,
-            matCostCopper = matCost,
+            matCostCopper = breakdown.totalCostCopper,
             sellTarget = target,
             revenueCopper = revenue,
             netCopper = net,
-            marginPct = marginPercent(net, matCost),
-            primaryMat = primary,
+            marginPct = marginPercent(net, breakdown.totalCostCopper),
+            primaryMat = breakdown.primary,
             maxBuyPerUnitCopper = maxBuy,
         )
-    }.sortedWith(
-        compareByDescending<CraftFlip> { it.netCopper }
-            .thenByDescending { it.marginPct ?: Double.NEGATIVE_INFINITY }
-            .thenBy { it.recipe.name },
-    )
-    return rows.take(limit).mapIndexed { index, row -> row.copy(rank = index + 1) }
+    }
+    val order = compareByDescending<CraftFlip> { it.netCopper }
+        .thenByDescending { it.marginPct ?: Double.NEGATIVE_INFINITY }
+        .thenBy { it.recipe.name }
+    return topN(rows, limit, order).mapIndexed { index, row -> row.copy(rank = index + 1) }
 }
 
 fun moverDeltaPct(minUnit: Long, marketValue: Long): Double {
@@ -271,25 +321,26 @@ fun rankTopMovers(
     filter: MoverFilter,
     limit: Int = TOP_MOVERS_LIMIT,
 ): List<TopMover> {
-    return quotes.mapNotNull { quote ->
-        if (isNoisyMover(quote)) return@mapNotNull null
-        val minUnit = quote.minUnit ?: return@mapNotNull null
-        val market = quote.marketValue ?: return@mapNotNull null
+    val rows = ArrayList<TopMover>(quotes.size)
+    quotes.forEach { quote ->
+        if (isNoisyMover(quote)) return@forEach
+        val minUnit = quote.minUnit ?: return@forEach
+        val market = quote.marketValue ?: return@forEach
         val delta = moverDeltaPct(minUnit, market)
-        if (delta == 0.0) return@mapNotNull null
+        if (delta == 0.0) return@forEach
         val drop = delta < 0.0
         val keep = when (filter) {
             MoverFilter.ALL -> true
             MoverFilter.DROPS -> drop
             MoverFilter.RISERS -> !drop
         }
-        if (!keep) return@mapNotNull null
-        TopMover(quote = quote, deltaPct = delta, drop = drop)
-    }.sortedWith(
-        compareByDescending<TopMover> { abs(it.deltaPct) }
-            .thenByDescending { it.quote.quantity ?: 0L }
-            .thenBy { it.quote.name },
-    ).take(limit)
+        if (!keep) return@forEach
+        rows += TopMover(quote = quote, deltaPct = delta, drop = drop)
+    }
+    val order = compareByDescending<TopMover> { abs(it.deltaPct) }
+        .thenByDescending { it.quote.quantity ?: 0L }
+        .thenBy { it.quote.name }
+    return topN(rows, limit, order)
 }
 
 fun craftBreakEven(
@@ -304,15 +355,16 @@ fun craftBreakEven(
         SellTarget.VENDOR -> vendorRevenue.takeIf { it > 0L } ?: return null
         SellTarget.AH -> ahRevenue ?: return null
     }
-    val vendorCost = vendorReagentCostCopper(recipe)
+    val breakdown = craftMatBreakdown(recipe, quotes)
+    val vendorCost = breakdown?.vendorCostCopper ?: vendorReagentCostCopper(recipe)
     val budget = (netRevenue - vendorCost).coerceAtLeast(0L)
-    val primary = primaryAhMat(recipe)
-    val otherAh = otherAhMatCostCopper(recipe, quotes, primary) ?: 0L
+    val primary = breakdown?.primary ?: primaryAhMat(recipe)
+    val otherAh = breakdown?.otherAhCostCopper ?: (otherAhMatCostCopper(recipe, quotes, primary) ?: 0L)
     val primaryBudget = (budget - otherAh).coerceAtLeast(0L)
     val qty = primary?.quantity ?: 1
     val perUnit = copperPerUnit(primaryBudget, qty)
     val livePrimary = primary?.let { quotedUnitCopper(it.itemId, quotes) }
-    val liveCost = craftMatCostCopper(recipe, quotes)
+    val liveCost = breakdown?.totalCostCopper ?: craftMatCostCopper(recipe, quotes)
     val liveNet = liveCost?.let { netRevenue - it }
     val steps = stepMode.percents.map { step ->
         val maxTotal = stepBudgetCopper(primaryBudget, step)

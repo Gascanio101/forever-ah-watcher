@@ -8,7 +8,11 @@ import dev.gabs.foreverahwatcher.domain.TriggerMode
 
 @Entity(
     tableName = "watches",
-    indices = [Index(value = ["itemId", "houseKey"], unique = true)],
+    indices = [
+        Index(value = ["itemId", "houseKey"], unique = true),
+        Index(value = ["enabled"]),
+        Index(value = ["houseKey"]),
+    ],
 )
 data class WatchEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
