@@ -286,17 +286,18 @@ class SnapshotHydrationTest {
                 env.viewModel.state.value.house?.houseKey == 18 &&
                     !env.viewModel.state.value.catalogSyncing &&
                     kotlinx.coroutines.runBlocking {
-                        env.container.localStore.catalogIsFresh(18, env.api.snapshot) &&
-                            allProfessionMaterialIds(env.container.professions).all { id ->
-                                env.container.localStore.history(18, id, HistoryRange.DAYS_30, env.api.snapshot, force = false) != null
-                            }
+                        env.container.localStore.catalogIsFresh(18, env.api.snapshot)
                     }
             }
             val calls = env.api.requests()
             assertTrue(calls.any { it.contains("manifest.json") })
             assertTrue(calls.any { it.contains("/v1/houses") && !it.contains("/houses/18/") })
             assertTrue(calls.any { it.contains("/market?limit=") })
-            assertTrue(calls.any { it.contains("/history") && it.contains("resolution=hour") })
+            assertEquals(
+                "live fallback must not eagerly fetch profession histories: $calls",
+                0,
+                calls.count { it.contains("/history") && it.contains("resolution=hour") },
+            )
         }
     }
 

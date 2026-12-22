@@ -33,17 +33,19 @@ MANIFEST_URL = (
     "https://raw.githubusercontent.com/Gascanio101/forever-ah-watcher/"
     "ah-snapshots/manifest.json"
 )
-USER_AGENT = "ForeverAHWatcher-snapshot/1.8.0 (Gascanio101/forever-ah-watcher)"
+USER_AGENT = "ForeverAHWatcher-snapshot/1.8.1 (Gascanio101/forever-ah-watcher)"
 MARKET_PAGE_SIZE = 200
-REQUEST_SPACING_S = 1.0
-MAX_IN_FLIGHT = 4
-MAX_ATTEMPTS = 3
+REQUEST_SPACING_S = 0.6
+MAX_IN_FLIGHT = 2
+MAX_ATTEMPTS = 6
 REQUEST_TIMEOUT_S = 15.0
-RETRY_BACKOFF_BASE_S = 0.75
-RETRY_BACKOFF_CAP_S = 4.0
-RETRY_AFTER_CAP_S = 5.0
-CIRCUIT_BREAKER_THRESHOLD = 5
+RETRY_BACKOFF_BASE_S = 1.5
+RETRY_BACKOFF_CAP_S = 15.0
+RETRY_AFTER_CAP_S = 20.0
+CIRCUIT_BREAKER_THRESHOLD = 10
 RETRYABLE_STATUS = frozenset({429, 500, 502, 503, 504})
+COOLDOWN_STATUS = frozenset({429, 503})
+HISTORY_FAILURE_RATIO = 0.25
 SNAPSHOT_FILE = "snapshot-house-18.json.gz"
 MANIFEST_FILE = "manifest.json"
 STATUS_FILE = "status.json"
@@ -155,7 +157,7 @@ class CircuitBreaker:
     """Aborts the build after CIRCUIT_BREAKER_THRESHOLD consecutive transport/5xx failures.
 
     A single dead page must never burn minutes of CI time: once Forever AH has failed
-    five times in a row the whole run stops immediately with a clear status message.
+    ten times in a row the whole run stops immediately with a clear status message.
     """
 
     def __init__(self, threshold: int = CIRCUIT_BREAKER_THRESHOLD) -> None:
@@ -237,6 +239,42 @@ class HttpClient:
                 results[futures[future]] = future.result()
         return results
 
+    def get_json_many_tolerant(self, urls: list[str]) -> list[Any | None]:
+        """Fetch many URLs, returning ``None`` for any request that ultimately fails.
+
+        Circuit breaker trips (``SnapshotAborted``) are always re-raised so a genuinely
+        dead API still aborts the run instead of silently producing an empty snapshot.
+        """
+        if not urls:
+            return []
+        results: list[Any | None] = [None] * len(urls)
+        if len(urls) == 1 or self.max_in_flight == 1:
+            for index, url in enumerate(urls):
+                results[index] = self._get_json_optional(url)
+            return results
+        workers = min(self.max_in_flight, len(urls))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = {
+                pool.submit(self._get_json_optional, url): index
+                for index, url in enumerate(urls)
+            }
+            for future in as_completed(futures):
+                results[futures[future]] = future.result()
+        return results
+
+    def _get_json_optional(self, url: str) -> Any | None:
+        try:
+            return self.get_json(url)
+        except SnapshotAborted:
+            raise
+        except Exception as error:  # noqa: BLE001 - a single bad item must not kill the run
+            print(
+                f"::warning::Request failed for {url}: {type(error).__name__}: {error}",
+                file=sys.stderr,
+                flush=True,
+            )
+            return None
+
     def get_text(self, url: str) -> str:
         last_error: Exception | None = None
         for attempt in range(MAX_ATTEMPTS):
@@ -263,15 +301,19 @@ class HttpClient:
                         encoding = headers.get("Content-Encoding")
                         if encoding and "gzip" in encoding.lower():
                             body = gzip.decompress(body)
-                    if 200 <= int(status) <= 299:
+                    status_code = int(status)
+                    if 200 <= status_code <= 299:
                         self._breaker.record_success()
                         return body.decode("utf-8")
-                    last_error = RuntimeError(f"HTTP {status} for {url}")
-                    if int(status) >= 500:
-                        self._breaker.record_failure(f"HTTP {status}")
-                    if int(status) not in RETRYABLE_STATUS or attempt == MAX_ATTEMPTS - 1:
+                    last_error = RuntimeError(f"HTTP {status_code} for {url}")
+                    if status_code >= 500:
+                        self._breaker.record_failure(f"HTTP {status_code}")
+                    if status_code not in RETRYABLE_STATUS or attempt == MAX_ATTEMPTS - 1:
                         raise last_error
-                    self._sleep(self._backoff_delay(retry_after, attempt))
+                    delay = self._backoff_delay(retry_after, attempt)
+                    if status_code in COOLDOWN_STATUS:
+                        self._cooldown(delay)
+                    self._sleep(delay)
             except urllib.error.HTTPError as error:
                 last_error = error
                 retryable = error.code in RETRYABLE_STATUS
@@ -280,7 +322,10 @@ class HttpClient:
                 if not retryable or attempt == MAX_ATTEMPTS - 1:
                     raise
                 retry_after = error.headers.get("Retry-After") if error.headers else None
-                self._sleep(self._backoff_delay(retry_after, attempt))
+                delay = self._backoff_delay(retry_after, attempt)
+                if error.code in COOLDOWN_STATUS:
+                    self._cooldown(delay)
+                self._sleep(delay)
             except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError, http.client.HTTPException) as error:
                 last_error = error
                 self._breaker.record_failure(type(error).__name__)
@@ -305,6 +350,22 @@ class HttpClient:
             if wait > 0:
                 self._sleep(wait)
             self._next_at = self._clock() + self._spacing_s
+
+    def _cooldown(self, delay_s: float) -> None:
+        """Push every worker back after a 429/503.
+
+        A rate-limiting or restarting server must not be hammered by the other
+        in-flight workers while this one is backing off, so the cooldown is stored
+        on the shared pace clock instead of only sleeping the current thread.
+        """
+        try:
+            delay = float(delay_s)
+        except (TypeError, ValueError):
+            return
+        if delay <= 0:
+            return
+        with self._pace_lock:
+            self._next_at = max(self._next_at, self._clock() + delay)
 
     @staticmethod
     def _retry_delay(retry_after: str | None, attempt: int) -> float:
@@ -514,24 +575,63 @@ def fetch_market_items(client: HttpClient, api_base: str, house_key: int) -> tup
     return items, as_of
 
 
+def _history_url(api_base: str, house_key: int, item_id: int) -> str:
+    return f"{api_base.rstrip('/')}/v1/houses/{house_key}/items/{item_id}/history?range=30d"
+
+
 def fetch_profession_histories(
     client: HttpClient,
     api_base: str,
     house_key: int,
     item_ids: list[int],
 ) -> dict[str, JsonDict]:
+    histories, _failed = fetch_profession_histories_detailed(client, api_base, house_key, item_ids)
+    return histories
+
+
+def fetch_profession_histories_detailed(
+    client: HttpClient,
+    api_base: str,
+    house_key: int,
+    item_ids: list[int],
+) -> tuple[dict[str, JsonDict], list[int]]:
+    """Fetch 30-day histories, tolerating individual item failures.
+
+    A handful of flaky item pages must not throw away a 7,600-item snapshot, so a
+    failed history is logged and skipped. The build only aborts when every history
+    failed or more than HISTORY_FAILURE_RATIO of them failed.
+    """
     histories: dict[str, JsonDict] = {}
-    urls = [
-        f"{api_base.rstrip('/')}/v1/houses/{house_key}/items/{item_id}/history?range=30d"
-        for item_id in item_ids
-    ]
-    payloads = client.get_json_many(urls)
+    failed: list[int] = []
+    total = len(item_ids)
+    if total == 0:
+        return histories, failed
+
+    urls = [_history_url(api_base, house_key, item_id) for item_id in item_ids]
+    payloads = client.get_json_many_tolerant(urls)
     for index, (item_id, payload) in enumerate(zip(item_ids, payloads), start=1):
         if not isinstance(payload, dict):
-            raise RuntimeError(f"History for item {item_id} was not an object")
+            failed.append(item_id)
+            print(
+                f"::warning::Skipping history for item {item_id} ({index}/{total}): "
+                "no usable payload after retries",
+                file=sys.stderr,
+                flush=True,
+            )
+            continue
         histories[str(item_id)] = compact_history(payload)
-        print(f"Fetched history {index}/{len(item_ids)} for item {item_id}", flush=True)
-    return histories
+        print(f"Fetched history {index}/{total} for item {item_id}", flush=True)
+
+    if not histories:
+        raise RuntimeError(
+            f"All {total} profession history requests failed; refusing to publish an empty snapshot"
+        )
+    if failed and len(failed) > HISTORY_FAILURE_RATIO * total:
+        raise RuntimeError(
+            f"{len(failed)}/{total} profession history requests failed "
+            f"({len(failed) / total:.0%} > {HISTORY_FAILURE_RATIO:.0%}); aborting snapshot build"
+        )
+    return histories, failed
 
 
 def existing_manifest_snapshot(client: HttpClient, manifest_url: str, house_key: int) -> str | None:
@@ -589,7 +689,17 @@ def build_snapshot(
 
     market_items, as_of = fetch_market_items(http, api_base, house_key)
     material_ids = profession_ah_material_ids(assets)
-    histories = fetch_profession_histories(http, api_base, house_key, material_ids)
+    histories, failed_history_ids = fetch_profession_histories_detailed(
+        http, api_base, house_key, material_ids
+    )
+    failed_history_count = len(failed_history_ids)
+    if failed_history_count:
+        print(
+            f"::warning::{failed_history_count}/{len(material_ids)} profession histories failed "
+            f"and were skipped: {failed_history_ids[:25]}",
+            file=sys.stderr,
+            flush=True,
+        )
     generated_at = utc_now()
     snapshot_name = f"snapshot-house-{house_key}.json.gz"
     snapshot = {
@@ -634,6 +744,7 @@ def build_snapshot(
             "last_snapshot": last_snapshot,
             "item_count": len(market_items),
             "history_count": len(histories),
+            "failed_history_count": failed_history_count,
             "bytes_gz": gz_path.stat().st_size,
             "bytes_json": len(raw),
         },
@@ -643,6 +754,7 @@ def build_snapshot(
         "last_snapshot": last_snapshot,
         "item_count": len(market_items),
         "history_count": len(histories),
+        "failed_history_count": failed_history_count,
         "bytes_gz": gz_path.stat().st_size,
         "bytes_json": len(raw),
         "manifest": manifest,
@@ -701,6 +813,9 @@ def main(argv: list[str] | None = None) -> int:
             snap=result["last_snapshot"],
         )
     )
+    failed = result.get("failed_history_count") or 0
+    if failed:
+        print(f"Skipped {failed} profession histories after retries.", flush=True)
     return 0
 
 

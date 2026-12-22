@@ -46,7 +46,6 @@ import dev.gabs.foreverahwatcher.data.api.SnapshotApi
 import dev.gabs.foreverahwatcher.data.syncCatalogQuietly
 import dev.gabs.foreverahwatcher.domain.CatalogSyncProgress
 import dev.gabs.foreverahwatcher.domain.alreadyUpToDateToast
-import dev.gabs.foreverahwatcher.domain.allProfessionMaterialIds
 import dev.gabs.foreverahwatcher.domain.historyNetworkRange
 import dev.gabs.foreverahwatcher.domain.latestFetchEpochMs
 import dev.gabs.foreverahwatcher.domain.manualRefreshAllowed
@@ -98,6 +97,11 @@ import dev.gabs.foreverahwatcher.domain.isNewerVersion
 import dev.gabs.foreverahwatcher.domain.shouldCheckForUpdates
 import java.io.File
 import kotlinx.coroutines.CancellationException
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -260,7 +264,9 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
     private var updateJob: Job? = null
     private var downloadJob: Job? = null
     private var catalogJob: Job? = null
-    private val historyFetchLock = kotlinx.coroutines.sync.Mutex()
+    private val historyFetchLocks = ConcurrentHashMap<String, Mutex>()
+    private val houseCheckInFlight = AtomicBoolean(false)
+    private var cachedQuotesHouseKey: Int? = null
 
     init {
         val savedMedian = MedianWindow.entries.firstOrNull { it.label == container.settings.medianWindow() }
@@ -439,7 +445,8 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                     is SnapshotHydrateResult.LiveApi -> {
                         applyHouses(hydrated.houses, syncCatalogNow = false)
                         hydrated.lastSnapshot?.let { stampHouseSnapshot(hydrated.houseKey, it) }
-                        syncCatalog(hydrated.houseKey, force = false)
+                        refreshHouse(hydrated.houseKey, force = true, announceFailure = false)
+                        syncCatalog(hydrated.houseKey, force = false, preHydrated = hydrated)
                     }
                     SnapshotHydrateResult.Unavailable -> {
                         val document = container.api.fetchHouses()
@@ -492,7 +499,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                     catalogSyncing = true,
                     catalogProgress = CatalogSyncProgress(
                         running = true,
-                        visible = true,
+                        visible = false,
                         itemsCached = it.catalogCount,
                         phase = "snapshot",
                     ),
@@ -552,13 +559,13 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    private fun syncCatalog(houseKey: Int, force: Boolean, manual: Boolean = false) {
-        if (catalogJob?.isActive == true) {
-            _state.update { state ->
-                state.copy(catalogProgress = state.catalogProgress.copy(visible = true, running = true))
-            }
-            return
-        }
+    private fun syncCatalog(
+        houseKey: Int,
+        force: Boolean,
+        manual: Boolean = false,
+        preHydrated: SnapshotHydrateResult? = null,
+    ) {
+        if (catalogJob?.isActive == true) return
         catalogJob = viewModelScope.launch {
             var snapshot = currentSnapshot(houseKey)
             val sync = container.localStore.catalogSync(houseKey)
@@ -569,32 +576,31 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                     catalogSyncing = force || sync?.complete != true,
                 )
             }
-            when (val hydrated = hydrateFromSnapshot(houseKey, manual = manual)) {
+            val hydrated = preHydrated ?: hydrateFromSnapshot(houseKey, manual = manual)
+            when (hydrated) {
                 is SnapshotHydrateResult.Applied -> {
-                    // Stale-but-complete snapshot import: catalog is usable now, so finish
-                    // sync immediately instead of waiting on a live 84-chart sync.
                     (hydrated.lastSnapshot.takeIf { it.isNotBlank() }
                         ?: hydrated.liveSnapshot)?.let { stampHouseSnapshot(hydrated.houseKey, it) }
                     finishCatalogSync(hydrated.fetchedAtEpochMs)
-                    if (_state.value.mainTab == MainTab.PROFIT) refreshProfit()
+                    if (_state.value.mainTab == MainTab.PROFIT) refreshProfit(reloadFromDb = true)
                     return@launch
                 }
                 is SnapshotHydrateResult.AlreadyCurrent -> {
                     stampHouseSnapshot(hydrated.houseKey, hydrated.lastSnapshot)
-                    prefetchProfessionHistories(houseKey, hydrated.lastSnapshot, showProgress = false)
                     finishCatalogSync(hydrated.fetchedAtEpochMs)
-                    if (_state.value.mainTab == MainTab.PROFIT) refreshProfit()
+                    if (_state.value.mainTab == MainTab.PROFIT) refreshProfit(reloadFromDb = true)
                     return@launch
                 }
                 is SnapshotHydrateResult.LiveApi -> {
-                    applyHouses(hydrated.houses, syncCatalogNow = false)
-                    hydrated.lastSnapshot?.let { stampHouseSnapshot(hydrated.houseKey, it) }
+                    if (preHydrated == null) {
+                        applyHouses(hydrated.houses, syncCatalogNow = false)
+                        hydrated.lastSnapshot?.let { stampHouseSnapshot(hydrated.houseKey, it) }
+                    }
                     snapshot = hydrated.lastSnapshot ?: currentSnapshot(houseKey)
                 }
                 SnapshotHydrateResult.Unavailable -> Unit
             }
             if (!force && container.localStore.catalogIsFresh(houseKey, snapshot)) {
-                prefetchProfessionHistories(houseKey, snapshot ?: sync?.snapshot, showProgress = false)
                 _state.update { it.copy(catalogSyncing = false) }
                 return@launch
             }
@@ -614,49 +620,20 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             _state.update {
                 it.copy(
                     catalogSyncing = true,
-                    catalogProgress = CatalogSyncProgress(running = true, visible = true, itemsCached = it.catalogCount),
+                    catalogProgress = CatalogSyncProgress(running = true, visible = false, itemsCached = it.catalogCount),
                 )
             }
             container.localStore.syncCatalogQuietly(houseKey, force, snapshot) { progress ->
                 _state.update { state ->
                     state.copy(
-                        catalogSyncing = true,
+                        catalogSyncing = progress.running,
                         catalogCount = progress.itemsCached,
-                        catalogProgress = progress.copy(visible = state.catalogProgress.visible),
+                        catalogProgress = progress.copy(visible = false),
                     )
                 }
             }
             val updated = container.localStore.catalogSync(houseKey)
-            prefetchProfessionHistories(houseKey, snapshot ?: updated?.snapshot, showProgress = true)
             finishCatalogSync(updated?.fetchedAtEpochMs)
-        }
-    }
-
-    private suspend fun prefetchProfessionHistories(
-        houseKey: Int,
-        snapshot: String?,
-        showProgress: Boolean,
-    ) {
-        val ids = allProfessionMaterialIds(container.professions)
-        if (ids.isEmpty()) return
-        ids.forEachIndexed { index, itemId ->
-            val cached = container.localStore.history(houseKey, itemId, HistoryRange.DAYS_30, snapshot, force = false)
-            if (cached != null) return@forEachIndexed
-            if (showProgress) {
-                _state.update { state ->
-                    state.copy(
-                        catalogSyncing = true,
-                        catalogProgress = state.catalogProgress.copy(
-                            running = true,
-                            visible = state.catalogProgress.visible,
-                            phase = "history",
-                            page = index + 1,
-                            pageCount = ids.size,
-                        ),
-                    )
-                }
-            }
-            fetchAndStoreHistory(houseKey, itemId, HistoryRange.DAYS_30, snapshot)
         }
     }
 
@@ -666,9 +643,11 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         range: HistoryRange,
         snapshot: String?,
     ): HistorySeries? {
-        return historyFetchLock.withLock {
+        val networkRange = historyNetworkRange(range)
+        val lockKey = historyCacheKey(houseKey, itemId, networkRange.name)
+        val lock = historyFetchLocks.computeIfAbsent(lockKey) { Mutex() }
+        return lock.withLock {
             container.localStore.history(houseKey, itemId, range, snapshot, force = false)?.let { return@withLock it }
-            val networkRange = historyNetworkRange(range)
             val series = try {
                 container.api.history(houseKey, itemId, networkRange)
             } catch (e: CancellationException) {
@@ -677,7 +656,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 return@withLock null
             }
             container.localStore.saveHistory(houseKey, itemId, networkRange, series, snapshot)
-            container.historyCache.put(historyCacheKey(houseKey, itemId, networkRange.name), series, snapshot)
+            container.historyCache.put(lockKey, series, snapshot)
             if (range == networkRange || range.hours == null) series else sliceHistory(series, range, java.time.Instant.now())
         }
     }
@@ -1004,7 +983,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                         return@launch
                     }
                     refreshHouse(house.houseKey, force = true, announceFailure = true)
-                    syncCatalog(house.houseKey, force = true, manual = true)
+                    syncCatalog(house.houseKey, force = true, manual = true, preHydrated = hydrated)
                 }
                 SnapshotHydrateResult.Unavailable -> {
                     if (!missingCheck && !manualRefreshAllowed(
@@ -1018,8 +997,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                         return@launch
                     }
                     refreshHouse(house.houseKey, force = true, announceFailure = true)
-                    syncCatalog(house.houseKey, force = true, manual = true)
-                    refreshHouses()
+                    syncCatalog(house.houseKey, force = true, manual = true, preHydrated = SnapshotHydrateResult.Unavailable)
                 }
             }
         }
@@ -1047,13 +1025,13 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     private fun refreshHouse(houseKey: Int, force: Boolean, announceFailure: Boolean = false) {
-        if (_state.value.checking) return
         val watches = _state.value.watches.filter { it.houseKey == houseKey }
         if (!force && watches.isEmpty()) return
         if (!force && !watchlistNeedsRefresh(watches.map { it.lastCheckedAtEpochMs }, System.currentTimeMillis())) return
+        if (!houseCheckInFlight.compareAndSet(false, true)) return
         autoRefreshHouse = houseKey
+        _state.update { it.copy(checking = true) }
         viewModelScope.launch {
-            _state.update { it.copy(checking = true) }
             try {
                 val run = container.checker.checkHouse(houseKey)
                 if (announceFailure && run.attempted > 0 && run.retryableFailures == run.attempted) {
@@ -1064,6 +1042,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             } catch (e: Exception) {
                 if (announceFailure) message(e.message ?: "Check failed")
             } finally {
+                houseCheckInFlight.set(false)
                 _state.update { it.copy(checking = false) }
             }
         }
@@ -1803,7 +1782,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                             _state.update { it.copy(professionQuotes = cached.associate { row -> row.itemId to row.toQuote() }, professionsError = null) }
                             return@launch
                         }
-                        syncCatalog(house.houseKey, force = true, manual = true)
+                        syncCatalog(house.houseKey, force = true, manual = true, preHydrated = hydrated)
                     }
                     SnapshotHydrateResult.Unavailable -> {
                         if (cached.size == ids.size && !manualRefreshAllowed(
@@ -1817,7 +1796,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                             _state.update { it.copy(professionQuotes = cached.associate { row -> row.itemId to row.toQuote() }, professionsError = null) }
                             return@launch
                         }
-                        syncCatalog(house.houseKey, force = true, manual = true)
+                        syncCatalog(house.houseKey, force = true, manual = true, preHydrated = SnapshotHydrateResult.Unavailable)
                     }
                 }
             }
@@ -1826,7 +1805,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             }
             if (!force && quotesMatchSnapshot && cached.isNotEmpty()) {
                 _state.update { it.copy(professionQuotes = cached.associate { row -> row.itemId to row.toQuote() }, professionsError = null) }
-                fillProfessionMedians(house.houseKey, materialIds, snapshot, force = false)
+                fillProfessionMedians(house.houseKey, materialIds, snapshot)
                 return@launch
             }
             if (cached.isNotEmpty()) {
@@ -1834,15 +1813,20 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             }
             _state.update { it.copy(professionsLoading = true, professionsError = null) }
             try {
-                val localQuotes = ids.associateWith { itemId ->
-                    container.localStore.latest(house.houseKey, itemId, snapshot, force = false)
-                }
+                val localQuotes = container.localStore.latestBatch(house.houseKey, ids, snapshot, force = false)
                 val missing = ids.filter { localQuotes[it] == null }
                 val marketQuotes = mutableMapOf<Long, dev.gabs.foreverahwatcher.domain.MarketQuote>()
                 var asOf: String? = snapshot
                 if (missing.isNotEmpty() || force) {
-                    for (chunk in chunkItemIds(if (force) ids else missing)) {
-                        val batch = container.api.market(house.houseKey, chunk)
+                    val gate = Semaphore(4)
+                    val batches = coroutineScope {
+                        chunkItemIds(if (force) ids else missing).map { chunk ->
+                            async {
+                                gate.withPermit { container.api.market(house.houseKey, chunk) }
+                            }
+                        }.awaitAll()
+                    }
+                    batches.forEach { batch ->
                         marketQuotes.putAll(batch.quotes)
                         asOf = batch.asOf ?: asOf
                     }
@@ -1862,8 +1846,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                     )
                 }
                 _state.update { it.copy(professionQuotes = quotes, professionsLoading = false) }
-                persistProfessionQuotes(house.houseKey, quotes, now)
-                fillProfessionMedians(house.houseKey, materialIds, asOf, force)
+                fillProfessionMedians(house.houseKey, materialIds, asOf)
                 persistProfessionQuotes(house.houseKey, _state.value.professionQuotes, System.currentTimeMillis())
             } catch (e: CancellationException) {
                 throw e
@@ -1899,17 +1882,17 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
 
     fun selectProfitMode(mode: ProfitMode) {
         _state.update { it.copy(profitMode = mode) }
-        refreshProfit()
+        refreshProfit(reloadFromDb = false)
     }
 
     fun selectCraftSellFilter(filter: CraftSellFilter) {
         _state.update { it.copy(craftSellFilter = filter) }
-        refreshProfit()
+        refreshProfit(reloadFromDb = false)
     }
 
     fun selectMoverFilter(filter: MoverFilter) {
         _state.update { it.copy(moverFilter = filter) }
-        refreshProfit()
+        refreshProfit(reloadFromDb = false)
     }
 
     fun toggleMarginStepMode() {
@@ -1929,20 +1912,34 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         refreshCraftBreakEven()
     }
 
-    fun refreshProfit() {
+    fun refreshProfit(reloadFromDb: Boolean = true) {
         val house = _state.value.house ?: return
         viewModelScope.launch {
-            _state.update { it.copy(profitLoading = true) }
-            val quotes = container.localStore.catalogQuoteMap(house.houseKey)
-            val flips = rankCraftFlips(container.craftRecipes, quotes, _state.value.craftSellFilter)
-            val movers = rankTopMovers(quotes.values.toList(), _state.value.moverFilter)
+            val needDb = reloadFromDb ||
+                cachedQuotesHouseKey != house.houseKey ||
+                _state.value.catalogQuotes.isEmpty()
+            if (needDb) _state.update { it.copy(profitLoading = true) }
+            val quotes = if (needDb) {
+                container.localStore.catalogQuoteMap(house.houseKey).also {
+                    cachedQuotesHouseKey = house.houseKey
+                }
+            } else {
+                _state.value.catalogQuotes
+            }
+            val craftFilter = _state.value.craftSellFilter
+            val moverFilter = _state.value.moverFilter
+            val (flips, movers) = withContext(Dispatchers.Default) {
+                rankCraftFlips(container.craftRecipes, quotes, craftFilter) to
+                    rankTopMovers(quotes.values.toList(), moverFilter)
+            }
+            val catalogCount = if (needDb) container.localStore.catalogCount() else _state.value.catalogCount
             _state.update {
                 it.copy(
                     catalogQuotes = quotes,
                     craftFlips = flips,
                     topMovers = movers,
                     profitLoading = false,
-                    catalogCount = container.localStore.catalogCount(),
+                    catalogCount = catalogCount,
                 )
             }
             refreshCraftBreakEven()
@@ -2015,7 +2012,6 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         houseKey: Int,
         materialIds: List<Long>,
         snapshot: String?,
-        force: Boolean,
     ) {
         if (materialIds.isEmpty()) return
         val gate = Semaphore(4)
@@ -2023,11 +2019,13 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             materialIds.map { itemId ->
                 async {
                     gate.withPermit {
-                        val series = if (!force) {
-                            container.localStore.history(houseKey, itemId, HistoryRange.DAYS_30, snapshot, force = false)
-                        } else {
-                            null
-                        } ?: fetchAndStoreHistory(houseKey, itemId, HistoryRange.DAYS_30, snapshot)
+                        val series = container.localStore.history(
+                            houseKey,
+                            itemId,
+                            HistoryRange.DAYS_30,
+                            snapshot,
+                            force = false,
+                        ) ?: fetchAndStoreHistory(houseKey, itemId, HistoryRange.DAYS_30, snapshot)
                             ?: return@withPermit null
                         val end = series.points.mapNotNull { point ->
                             point.ts?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }

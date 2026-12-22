@@ -32,8 +32,13 @@ import dev.gabs.foreverahwatcher.data.db.ProfessionDao
 import dev.gabs.foreverahwatcher.data.db.ProfessionQuoteEntity
 import java.time.Instant
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 
 class LocalMarketStore(
     private val dao: CatalogDao,
@@ -92,36 +97,25 @@ class LocalMarketStore(
         currentSnapshot: String? = null,
         onProgress: (CatalogSyncProgress) -> Unit = {},
     ): CatalogSyncEntity {
-        return catalogGate.withLock {
-            val existing = dao.sync(houseKey)
-            if (!force && existing != null && catalogIsFresh(houseKey, currentSnapshot ?: existing.snapshot)) {
-                return@withLock existing
-            }
-            var offset = 0
-            var total = Int.MAX_VALUE
-            var snapshot: String? = existing?.snapshot
-            var stored = dao.itemCount()
-            var pageIndex = 0
-            onProgress(
-                CatalogSyncProgress(
-                    running = true,
-                    visible = true,
-                    page = 0,
-                    pageCount = 0,
-                    itemsCached = stored,
-                ),
-            )
-            while (offset < total) {
-                val page = api.marketPage(houseKey, ForeverAhApi.MARKET_PAGE_SIZE, offset)
-                snapshot = page.asOf ?: snapshot
-                total = page.total.coerceAtLeast(0)
-                val pageCount = if (total <= 0) 1 else ((total + ForeverAhApi.MARKET_PAGE_SIZE - 1) / ForeverAhApi.MARKET_PAGE_SIZE)
-                pageIndex += 1
-                if (page.items.isEmpty()) break
-                dao.upsertItems(page.items.map(::catalogEntity))
-                persistMarketQuotes(houseKey, page.quotes, page.stats, snapshot)
+        val existing = dao.sync(houseKey)
+        if (!force && existing != null && catalogIsFresh(houseKey, currentSnapshot ?: existing.snapshot)) {
+            return existing
+        }
+        val first = api.marketPage(houseKey, ForeverAhApi.MARKET_PAGE_SIZE, 0)
+        val snapshot = first.asOf ?: existing?.snapshot
+        val total = first.total.coerceAtLeast(0)
+        val pageCount = if (total <= 0) 1 else ((total + ForeverAhApi.MARKET_PAGE_SIZE - 1) / ForeverAhApi.MARKET_PAGE_SIZE)
+        if (!force && existing?.complete == true && !first.asOf.isNullOrBlank() && existing.snapshot == first.asOf) {
+            return existing
+        }
+        var stored = 0
+        catalogGate.withLock {
+            transact {
+                if (first.items.isNotEmpty()) {
+                    dao.upsertItems(first.items.map(::catalogEntity))
+                    persistMarketQuotes(houseKey, first.quotes, first.stats, snapshot)
+                }
                 stored = dao.itemCount()
-                offset += page.items.size
                 dao.saveSync(
                     CatalogSyncEntity(
                         houseKey = houseKey,
@@ -131,29 +125,89 @@ class LocalMarketStore(
                         complete = false,
                     ),
                 )
+            }
+        }
+        onProgress(
+            CatalogSyncProgress(
+                running = true,
+                visible = false,
+                page = 1,
+                pageCount = pageCount,
+                itemsCached = stored,
+                sampleName = first.items.lastOrNull()?.name,
+                totalItems = total,
+            ),
+        )
+
+        val offsets = ArrayList<Int>()
+        if (first.items.isNotEmpty() && first.items.size >= ForeverAhApi.MARKET_PAGE_SIZE) {
+            var offset = first.items.size
+            while (offset < total) {
+                offsets += offset
+                offset += ForeverAhApi.MARKET_PAGE_SIZE
+            }
+        }
+        if (offsets.isNotEmpty()) {
+            val fetchGate = Semaphore(3)
+            val pages = coroutineScope {
+                offsets.map { start ->
+                    async {
+                        fetchGate.withPermit {
+                            api.marketPage(houseKey, ForeverAhApi.MARKET_PAGE_SIZE, start)
+                        }
+                    }
+                }.awaitAll()
+            }
+            var pageIndex = 1
+            pages.chunked(PAGE_PERSIST_BATCH).forEach { batch ->
+                var sampleName: String? = null
+                catalogGate.withLock {
+                    transact {
+                        batch.forEach { page ->
+                            pageIndex += 1
+                            if (page.items.isEmpty()) return@forEach
+                            dao.upsertItems(page.items.map(::catalogEntity))
+                            persistMarketQuotes(houseKey, page.quotes, page.stats, snapshot)
+                            stored += page.items.size
+                            sampleName = page.items.lastOrNull()?.name
+                        }
+                    }
+                }
                 onProgress(
                     CatalogSyncProgress(
                         running = true,
-                        visible = true,
+                        visible = false,
                         page = pageIndex,
                         pageCount = pageCount,
                         itemsCached = stored,
-                        sampleName = page.items.lastOrNull()?.name,
+                        sampleName = sampleName,
                         totalItems = total,
                     ),
                 )
-                if (page.items.size < ForeverAhApi.MARKET_PAGE_SIZE) break
             }
-            val done = CatalogSyncEntity(
-                houseKey = houseKey,
-                fetchedAtEpochMs = clock(),
-                snapshot = snapshot,
-                itemCount = dao.itemCount(),
-                complete = true,
-            )
-            dao.saveSync(done)
-            done
         }
+
+        val done = CatalogSyncEntity(
+            houseKey = houseKey,
+            fetchedAtEpochMs = clock(),
+            snapshot = snapshot,
+            itemCount = dao.itemCount(),
+            complete = true,
+        )
+        catalogGate.withLock {
+            transact { dao.saveSync(done) }
+        }
+        onProgress(
+            CatalogSyncProgress(
+                running = false,
+                visible = false,
+                page = pageCount,
+                pageCount = pageCount,
+                itemsCached = done.itemCount,
+                totalItems = total,
+            ),
+        )
+        return done
     }
 
     suspend fun importHouseSnapshot(
@@ -253,6 +307,26 @@ class LocalMarketStore(
         if (force) return null
         val row = freshPayload(KIND_LATEST, itemCacheKey(houseKey, itemId), snapshot) ?: return null
         return decodeLatest(row.json)
+    }
+
+    suspend fun latestBatch(
+        houseKey: Int,
+        itemIds: List<Long>,
+        currentSnapshot: String?,
+        force: Boolean,
+    ): Map<Long, CachedLatest> {
+        if (force || itemIds.isEmpty()) return emptyMap()
+        val now = clock()
+        val out = HashMap<Long, CachedLatest>(itemIds.size)
+        itemIds.chunked(LATEST_BATCH_KEYS).forEach { chunk ->
+            val keys = chunk.map { itemCacheKey(houseKey, it) }
+            dao.payloadsByKeys(KIND_LATEST, keys).forEach { row ->
+                if (!payloadIsReusable(row.fetchedAtEpochMs, row.snapshot, currentSnapshot, now)) return@forEach
+                val itemId = row.cacheKey.substringAfter(':').toLongOrNull() ?: return@forEach
+                out[itemId] = decodeLatest(row.json)
+            }
+        }
+        return out
     }
 
     suspend fun saveLatest(houseKey: Int, itemId: Long, value: CachedLatest, snapshot: String?) {
@@ -421,6 +495,8 @@ class LocalMarketStore(
         const val KIND_HISTORY = "history"
         const val KIND_TK = "tk"
         private const val IMPORT_CHUNK = 400
+        private const val LATEST_BATCH_KEYS = 500
+        private const val PAGE_PERSIST_BATCH = 4
     }
 }
 

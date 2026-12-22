@@ -52,24 +52,27 @@ class FreshInstallNetworkAuditTest {
         )
 
         waitUntil("initial houses and catalog") {
+            assertFalse(
+                "Catalog sync must never open a blocking modal dialog",
+                viewModel.state.value.catalogProgress.visible,
+            )
             viewModel.state.value.house?.houseKey == 18 &&
                 !viewModel.state.value.catalogSyncing &&
                 container.localStore.let { store ->
                     kotlinx.coroutines.runBlocking {
-                        store.catalogIsFresh(18, api.snapshot) &&
-                            allProfessionMaterialIds(container.professions).all { id ->
-                                store.history(18, id, HistoryRange.DAYS_30, api.snapshot, force = false) != null
-                            }
+                        store.catalogIsFresh(18, api.snapshot)
                     }
                 }
         }
 
         val afterLaunch = api.snapshotRequests()
         assertTrue(afterLaunch.any { it.contains("/v1/houses") && !it.contains("/houses/18/") })
-        val catalogPages = ((api.catalogSize() + 99) / 100).coerceAtLeast(1)
+        val pageSize = dev.gabs.foreverahwatcher.data.api.ForeverAhApi.MARKET_PAGE_SIZE
+        val catalogPages = ((api.catalogSize() + pageSize - 1) / pageSize).coerceAtLeast(1)
         assertEquals(catalogPages, afterLaunch.count { it.contains("/market?limit=") })
         assertEquals(
-            allProfessionMaterialIds(container.professions).size,
+            "Cold start must not eagerly fetch all 84 profession histories",
+            0,
             afterLaunch.count { it.contains("/history") && it.contains("resolution=hour") },
         )
         assertEquals(0, afterLaunch.count { it.contains("/items/") && it.contains("/latest") })
@@ -78,20 +81,33 @@ class FreshInstallNetworkAuditTest {
         viewModel.selectMainTab(MainTab.PROFESSIONS)
         waitUntil("profession quotes") { viewModel.state.value.professionQuotes.isNotEmpty() }
         viewModel.selectProfession("leatherworking")
-        waitUntil("leatherworking quotes") {
+        waitUntil("leatherworking quotes and lazy 30d median") {
             viewModel.state.value.selectedProfessionId == "leatherworking" &&
-                viewModel.state.value.professionQuotes.containsKey(2318L)
+                viewModel.state.value.professionQuotes[2318L]?.median30d != null
         }
-        val afterProfessions = api.snapshotRequests()
+        val afterFirstProfessions = api.snapshotRequests()
+        assertTrue(
+            "Opening Professions should lazily fetch only needed histories on demand",
+            afterFirstProfessions.count { it.contains("/history") } in 1..allProfessionMaterialIds(container.professions).size,
+        )
+        viewModel.selectMainTab(MainTab.WATCHLIST)
+        viewModel.selectMainTab(MainTab.PROFESSIONS)
+        waitUntil("leatherworking quotes cached") {
+            viewModel.state.value.selectedProfessionId == "leatherworking" &&
+                viewModel.state.value.professionQuotes[2318L]?.median30d != null
+        }
+        val afterSecondProfessions = api.snapshotRequests()
         assertEquals(
-            "Professions should reuse catalog quotes and prefetched 30d history",
-            afterLaunch.size,
-            afterProfessions.size,
+            "Reopening Professions should reuse cached quotes and lazily-fetched 30d histories",
+            afterFirstProfessions.size,
+            afterSecondProfessions.size,
         )
 
         materials.forEach { (itemId, name) ->
             val before = api.snapshotRequests().size
-            val professionMaterial = itemId != 2770L
+            val historyCached = kotlinx.coroutines.runBlocking {
+                container.localStore.history(18, itemId, HistoryRange.DAYS_30, api.snapshot, force = false) != null
+            }
             viewModel.openProfessionItem(itemId, name)
             waitUntil("$name overview") {
                 viewModel.state.value.detail?.itemId == itemId &&
@@ -102,7 +118,7 @@ class FreshInstallNetworkAuditTest {
             val opened = api.snapshotRequests().drop(before)
             assertEquals("$name latest should come from the catalog cache: $opened", 0, opened.count { it.contains("/items/") && it.contains("/latest") })
             assertEquals("$name stats should come from the catalog cache: $opened", 0, opened.count { it.contains("/items/") && it.contains("/stats") })
-            if (professionMaterial) {
+            if (historyCached) {
                 assertEquals("$name history should come from the 30d cache: $opened", 0, opened.count { it.contains("/history") })
             } else {
                 assertEquals("$name first chart open fetches 30d once: $opened", 1, opened.count { it.contains("/history") && it.contains("resolution=hour") })
@@ -154,16 +170,27 @@ class FreshInstallNetworkAuditTest {
             viewModel.state.value.house?.lastSnapshot == api.snapshot &&
                 !viewModel.state.value.catalogSyncing &&
                 kotlinx.coroutines.runBlocking {
-                    container.localStore.catalogIsFresh(18, api.snapshot) &&
-                        container.localStore.history(18, 2318L, HistoryRange.DAYS_30, api.snapshot, force = false) != null
+                    container.localStore.catalogIsFresh(18, api.snapshot)
                 }
         }
         val snapshotRefresh = api.snapshotRequests().drop(beforeSnapshot)
         assertTrue("A new API snapshot must resync the catalog: $snapshotRefresh", snapshotRefresh.any { it.contains("/market?limit=") })
-        assertTrue("A new API snapshot must refresh leather history: $snapshotRefresh", snapshotRefresh.any { it.contains("/items/2318/history") })
-        val beforeRefreshOpen = api.snapshotRequests().size
+        assertEquals(
+            "A new API snapshot must not eagerly recrawl profession histories: $snapshotRefresh",
+            0,
+            snapshotRefresh.count { it.contains("/history") && it.contains("resolution=hour") },
+        )
         viewModel.openProfessionItem(2318L, "Light Leather")
         waitUntil("leather after new snapshot") {
+            viewModel.state.value.detail?.itemId == 2318L &&
+                viewModel.state.value.detail?.latestCopper != null &&
+                viewModel.state.value.detail?.history != null &&
+                viewModel.state.value.detail?.latestTs == api.snapshot
+        }
+        viewModel.closeDetail()
+        val beforeRefreshOpen = api.snapshotRequests().size
+        viewModel.openProfessionItem(2318L, "Light Leather")
+        waitUntil("leather reopen after new snapshot") {
             viewModel.state.value.detail?.itemId == 2318L &&
                 viewModel.state.value.detail?.latestCopper != null &&
                 viewModel.state.value.detail?.history != null &&

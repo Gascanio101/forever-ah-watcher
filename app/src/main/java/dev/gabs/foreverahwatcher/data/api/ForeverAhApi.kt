@@ -46,7 +46,8 @@ class ForeverAhApi(
 
     /**
      * One page of the house market table. Forever AH pages with `limit` and
-     * `offset`. A full house is a few thousand listed items.
+     * `offset`. A full house is a few thousand listed items, so 200 per page
+     * keeps a house at roughly 38 pages instead of 76.
      */
     suspend fun marketPage(houseKey: Int, limit: Int = MARKET_PAGE_SIZE, offset: Int = 0): MarketPage {
         val safeLimit = limit.coerceIn(1, MARKET_PAGE_SIZE)
@@ -127,9 +128,14 @@ class ForeverAhApi(
 
     private suspend fun getText(path: String): String = getText(url(path))
 
+    /**
+     * Bounded retry budget: at most 4 attempts, short linear backoff on IO
+     * failures (1s, 2s, 3s = 6s total) and `Retry-After` capped at 10s, so one
+     * transient 503 can never stall a call for minutes.
+     */
     private suspend fun getText(url: HttpUrl): String {
         var last: ForeverAhException? = null
-        repeat(5) { attempt ->
+        repeat(4) { attempt ->
             val result = try {
                 withContext(Dispatchers.IO) {
                     val request = Request.Builder()
@@ -147,17 +153,17 @@ class ForeverAhApi(
                 }
             } catch (e: java.io.IOException) {
                 last = ForeverAhException("Forever AH timed out or could not be reached", retryable = true, cause = e)
-                if (attempt == 4) throw last!!
-                delay(2_000L * (attempt + 1))
+                if (attempt == 3) throw last!!
+                delay(1_000L * (attempt + 1))
                 null
             }
             if (result != null) {
                 if (result.code in 200..299) return result.text
                 val retryable = result.code == 429 || result.code == 503
                 last = ForeverAhException(parseApiError(result.text, result.code), retryable)
-                if (!retryable || attempt == 4) throw last!!
+                if (!retryable || attempt == 3) throw last!!
                 val seconds = result.retryAfter?.toLongOrNull() ?: (2L + attempt)
-                delay((seconds.coerceIn(1, 30) + 1) * 1000)
+                delay((seconds.coerceIn(1L, 10L) + 1) * 1000)
             }
         }
         throw last ?: ForeverAhException("Request failed", retryable = true)
@@ -168,7 +174,7 @@ class ForeverAhApi(
     companion object {
         const val BASE_URL = "https://forever-ah.com"
         const val USER_AGENT = "ForeverAHWatcher/1.0 (dev.gabs.foreverahwatcher)"
-        const val MARKET_PAGE_SIZE = 100
+        const val MARKET_PAGE_SIZE = 200
     }
 }
 
