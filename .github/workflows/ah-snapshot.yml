@@ -3,6 +3,8 @@ name: AH snapshot
 on:
   schedule:
     - cron: "22 * * * *"
+    - cron: "23 * * * *"
+    - cron: "47 * * * *"
   workflow_dispatch:
     inputs:
       force:
@@ -12,6 +14,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: ah-snapshot
+  cancel-in-progress: false
 
 jobs:
   snapshot:

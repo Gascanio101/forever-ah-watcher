@@ -9,6 +9,8 @@ import dev.gabs.foreverahwatcher.domain.professionAhIds
 import dev.gabs.foreverahwatcher.ui.MainTab
 import dev.gabs.foreverahwatcher.ui.WatchlistViewModel
 import java.io.ByteArrayOutputStream
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPOutputStream
@@ -149,6 +151,104 @@ class SnapshotHydrationTest {
     }
 
     @Test
+    fun staleManifestFallsBackToLiveHousesAndDirectRefresh() {
+        val env = TestEnv(snapshotMode = SnapshotMode.AVAILABLE)
+        env.use {
+            waitUntil("first hydration") {
+                env.viewModel.state.value.house?.houseKey == 18 &&
+                    kotlinx.coroutines.runBlocking { env.container.localStore.catalogIsFresh(18, env.api.snapshot) }
+            }
+            env.insertWatch()
+            waitUntil("watch inserted") { env.viewModel.state.value.watches.isNotEmpty() }
+
+            val local = env.api.snapshot
+            val stale = Instant.parse(local).minus(4, ChronoUnit.HOURS).toString()
+            val live = Instant.parse(local).plus(1, ChronoUnit.HOURS).toString()
+            env.api.snapshot = stale
+            env.api.manifestSnapshot = stale
+            env.api.liveSnapshot = live
+
+            val refreshApi = env.api.copyCounting()
+            refreshApi.snapshot = stale
+            refreshApi.manifestSnapshot = stale
+            refreshApi.liveSnapshot = live
+            val refresh = WatchlistViewModel(AppContainer(env.context, refreshApi.client()))
+            waitUntil("stale relaunch", timeoutMs = 40_000L) {
+                refresh.state.value.house?.houseKey == 18 &&
+                    !refresh.state.value.loadingHouses &&
+                    !refresh.state.value.catalogSyncing &&
+                    refresh.state.value.watches.isNotEmpty() &&
+                    refreshApi.requests().any { it.contains("/v1/houses") && !it.contains("/houses/18/") } &&
+                    (
+                        refreshApi.requests().any { it.contains("/market?limit=") } ||
+                            refreshApi.requests().any { it.contains("/market?ids=") }
+                        )
+            }
+            val launchCalls = refreshApi.requests()
+            assertTrue("stale manifest should query live houses: $launchCalls", launchCalls.any { it.contains("/v1/houses") && !it.contains("/houses/18/") })
+            assertTrue(
+                "stale manifest with a newer live snapshot should fall back to Forever AH: $launchCalls",
+                launchCalls.any { it.contains("/market?limit=") } || launchCalls.any { it.contains("/market?ids=") },
+            )
+
+            refreshApi.liveSnapshot = Instant.now().plus(1, ChronoUnit.HOURS).truncatedTo(ChronoUnit.SECONDS).toString()
+            val beforeRefresh = refreshApi.requests().size
+            refresh.checkNow()
+            waitUntil("live refresh", timeoutMs = 40_000L) {
+                refreshApi.requests().drop(beforeRefresh).any { it.contains("/v1/houses") && !it.contains("/houses/18/") }
+            }
+            val refreshCalls = refreshApi.requests().drop(beforeRefresh)
+            assertTrue(refreshCalls.any { it.contains("manifest.json") })
+            assertTrue(refreshCalls.any { it.contains("/v1/houses") && !it.contains("/houses/18/") })
+            assertEquals(0, refreshCalls.count { it.contains("snapshot-house-18.json.gz") })
+        }
+    }
+
+    @Test
+    fun staleManifestStillBlocksRefreshWhenLocalCacheMatchesLiveSnapshot() {
+        val env = TestEnv(snapshotMode = SnapshotMode.AVAILABLE)
+        env.use {
+            waitUntil("first hydration") {
+                env.viewModel.state.value.house?.houseKey == 18 &&
+                    kotlinx.coroutines.runBlocking { env.container.localStore.catalogIsFresh(18, env.api.snapshot) }
+            }
+            env.insertWatch()
+            waitUntil("watch inserted") { env.viewModel.state.value.watches.isNotEmpty() }
+
+            val live = env.api.snapshot
+            val stale = Instant.now().minus(4, ChronoUnit.HOURS).truncatedTo(ChronoUnit.SECONDS).toString()
+            val refreshApi = env.api.copyCounting()
+            refreshApi.snapshot = live
+            refreshApi.manifestSnapshot = stale
+            refreshApi.liveSnapshot = live
+            val refresh = WatchlistViewModel(AppContainer(env.context, refreshApi.client()))
+            val toasts = CopyOnWriteArrayList<String>()
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+            scope.launch { refresh.toasts.collect { toasts += it } }
+            waitUntil("relaunch against stale manifest") {
+                refresh.state.value.house?.houseKey == 18 &&
+                    !refresh.state.value.loadingHouses &&
+                    !refresh.state.value.catalogSyncing &&
+                    refresh.state.value.watches.isNotEmpty()
+            }
+            val launchCalls = refreshApi.requests()
+            assertTrue(launchCalls.any { it.contains("manifest.json") })
+            assertTrue("stale manifest should confirm the live snapshot: $launchCalls", launchCalls.any { it.contains("/v1/houses") && !it.contains("/houses/18/") })
+            assertEquals(0, launchCalls.count { it.contains("/market?limit=") })
+
+            val beforeRefresh = refreshApi.requests().size
+            refresh.checkNow()
+            waitUntil("up to date toast") { toasts.any { it.startsWith("Already up to date — AH updates hourly") } }
+            scope.cancel()
+            val refreshCalls = refreshApi.requests().drop(beforeRefresh)
+            assertTrue(refreshCalls.any { it.contains("manifest.json") })
+            assertTrue(refreshCalls.any { it.contains("/v1/houses") && !it.contains("/houses/18/") })
+            assertEquals(0, refreshCalls.count { it.contains("snapshot-house-18.json.gz") })
+            assertEquals(0, refreshCalls.count { it.contains("/market?limit=") })
+        }
+    }
+
+    @Test
     fun snapshot404FallsBackToDirectForeverAhSync() {
         val env = TestEnv(snapshotMode = SnapshotMode.MISSING)
         env.use {
@@ -261,7 +361,11 @@ private class FakeSnapshotApi(
     private val snapshotMode: SnapshotMode,
 ) {
     @Volatile
-    var snapshot: String = "2026-12-22T09:02:30Z"
+    var snapshot: String = Instant.now().truncatedTo(ChronoUnit.SECONDS).toString()
+    @Volatile
+    var manifestSnapshot: String? = null
+    @Volatile
+    var liveSnapshot: String? = null
     private val recorded = CopyOnWriteArrayList<String>()
     private val items = catalogItems(professionIds)
 
@@ -272,6 +376,8 @@ private class FakeSnapshotApi(
     fun copyCounting(): FakeSnapshotApi {
         val copy = FakeSnapshotApi(professionIds, snapshotMode)
         copy.snapshot = snapshot
+        copy.manifestSnapshot = manifestSnapshot
+        copy.liveSnapshot = liveSnapshot
         return copy
     }
 
@@ -313,17 +419,19 @@ private class FakeSnapshotApi(
 
     private fun bodyFor(url: String): String? {
         val snap = snapshot
+        val manifestSnap = manifestSnapshot ?: snap
+        val liveSnap = liveSnapshot ?: snap
         return when {
             url.contains("api.github.com") -> null
             url.contains("manifest.json") && url.contains("ah-snapshots") -> {
-                if (snapshotMode != SnapshotMode.AVAILABLE) null else manifest(snap)
+                if (snapshotMode != SnapshotMode.AVAILABLE) null else manifest(manifestSnap)
             }
-            url.endsWith("/v1/houses") || url.contains("/v1/houses?") -> houses(snap)
-            url.contains("/market?limit=") -> marketPage(snap, url)
-            url.contains("/market?ids=") -> marketIds(snap, url)
-            url.contains("/history") && url.contains("resolution=day") -> history(url, snap, daily = true)
-            url.contains("/history") -> history(url, snap, daily = false)
-            url.contains("/latest") -> latest(url, snap)
+            url.endsWith("/v1/houses") || url.contains("/v1/houses?") -> houses(liveSnap)
+            url.contains("/market?limit=") -> marketPage(liveSnap, url)
+            url.contains("/market?ids=") -> marketIds(liveSnap, url)
+            url.contains("/history") && url.contains("resolution=day") -> history(url, liveSnap, daily = true)
+            url.contains("/history") -> history(url, liveSnap, daily = false)
+            url.contains("/latest") -> latest(url, liveSnap)
             url.contains("/stats") -> """{"stats":{"market_value":91,"historical_value":93,"trend_pct":-1.0,"days_seen":14,"sold_per_day":10.0}}"""
             url.contains("/v1/items/") && !url.contains("/icon") -> item(url)
             url.contains("auctionhouse.tk.gg/api/m/") -> tkItem(url)

@@ -182,7 +182,8 @@ const val HOURS_24_SEGMENT_COUNT = 12
 
 /**
  * One vertical gridline. Day dividers are local midnights. Hour labels are
- * `HH` on the 6-hour grid and `HH:mm` on the 2-hour grid.
+ * two-digit `HH` on both the 6-hour and 2-hour grids so 24h ticks stay short
+ * enough for a phone-width plot.
  */
 data class TimeMark(
     val epochMs: Long,
@@ -195,7 +196,7 @@ fun segmentMarks(startMs: Long, endMs: Long, segmentHours: Int, zone: ZoneId): L
     if (endMs <= startMs || segmentHours <= 0) return emptyList()
     val end = Instant.ofEpochMilli(endMs).atZone(zone)
     var cursor = firstSegmentBoundary(Instant.ofEpochMilli(startMs).atZone(zone), segmentHours)
-    val hourFormat = DateTimeFormatter.ofPattern(if (segmentHours >= 6) "HH" else "HH:mm", Locale.US)
+    val hourFormat = DateTimeFormatter.ofPattern("HH", Locale.US)
     val dateFormat = DateTimeFormatter.ofPattern("EEE d", Locale.US)
     val marks = ArrayList<TimeMark>()
     while (!cursor.isAfter(end)) {
@@ -353,11 +354,58 @@ fun formatHistoryTick(epochMs: Long, range: HistoryRange, zone: ZoneId): String 
     val daily = range.resolution == "day"
     val zoned = Instant.ofEpochMilli(epochMs).atZone(if (daily) ZoneOffset.UTC else zone)
     val pattern = when (range) {
-        HistoryRange.HOURS_24 -> "HH:mm"
+        HistoryRange.HOURS_24 -> "HH"
         HistoryRange.DAYS_7 -> "EEE d"
         HistoryRange.DAYS_30, HistoryRange.ALL -> "d MMM"
     }
     return zoned.format(DateTimeFormatter.ofPattern(pattern))
+}
+
+/**
+ * Left edge of each x-axis label after centering on its tick, then clamping
+ * so the first and last labels stay inside the canvas and neighbors keep
+ * [minGapPx] between them.
+ */
+fun placeAxisLabels(
+    centersPx: List<Float>,
+    widthsPx: List<Float>,
+    minLeftPx: Float,
+    maxRightPx: Float,
+    minGapPx: Float,
+): List<Float> {
+    val count = minOf(centersPx.size, widthsPx.size)
+    if (count == 0) return emptyList()
+    val gap = minGapPx.coerceAtLeast(0f)
+    val leftBound = minLeftPx
+    val rightBound = maxRightPx.coerceAtLeast(leftBound)
+    val lefts = FloatArray(count)
+    for (index in 0 until count) {
+        val width = widthsPx[index].coerceAtLeast(0f)
+        val maxLeft = (rightBound - width).coerceAtLeast(leftBound)
+        lefts[index] = (centersPx[index] - width / 2f).coerceIn(leftBound, maxLeft)
+    }
+    for (index in 1 until count) {
+        val minLeft = lefts[index - 1] + widthsPx[index - 1].coerceAtLeast(0f) + gap
+        if (lefts[index] < minLeft) lefts[index] = minLeft
+    }
+    val last = count - 1
+    val lastWidth = widthsPx[last].coerceAtLeast(0f)
+    val lastMaxLeft = (rightBound - lastWidth).coerceAtLeast(leftBound)
+    if (lefts[last] > lastMaxLeft) lefts[last] = lastMaxLeft
+    for (index in last - 1 downTo 0) {
+        val width = widthsPx[index].coerceAtLeast(0f)
+        val maxLeft = lefts[index + 1] - gap - width
+        if (lefts[index] > maxLeft) lefts[index] = maxLeft
+        if (lefts[index] < leftBound) lefts[index] = leftBound
+    }
+    for (index in 1 until count) {
+        val minLeft = lefts[index - 1] + widthsPx[index - 1].coerceAtLeast(0f) + gap
+        if (lefts[index] < minLeft) lefts[index] = minLeft
+        val width = widthsPx[index].coerceAtLeast(0f)
+        val maxLeft = (rightBound - width).coerceAtLeast(leftBound)
+        if (lefts[index] > maxLeft) lefts[index] = maxLeft
+    }
+    return lefts.toList()
 }
 
 fun formatHistoryInstant(epochMs: Long, daily: Boolean, zone: ZoneId): String {

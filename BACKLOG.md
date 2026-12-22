@@ -1,11 +1,14 @@
 # Forever AH Watcher — Product Backlog
 
 - **App package:** `dev.gabs.foreverahwatcher` (Android — Kotlin, Jetpack Compose, Material 3, Room, WorkManager, Coil)
-- **Current version:** `v1.7.0` (`versionCode` 19)
+- **Current version:** `v1.7.1` (`versionCode` 20)
 - **Releases:** https://github.com/Gascanio101/forever-ah-watcher/releases
 - **Default AH:** EU PvP — Alliance (`eu-110`, `house_key` `18` on `forever-ah.com/v1`, `eu-2-110` on `auctionhouse.tk.gg`)
 
 ---
+
+## Shipped (through v1.7.1)
+- 24h Price History x-axis labels use two-digit hours and stay inside the plot without overlapping. A stale GitHub `manifest.json` no longer blocks Refresh: after 70 minutes the app checks live `/v1/houses` and falls back to Forever AH when that snapshot is newer. Hourly snapshots page 200 market rows, reuse connections, and fetch with a small in-flight window; backup crons at `:23` and `:47` cover a skipped `:22` run.
 
 ## Shipped (through v1.7.0)
 - Profit Finder bottom tab next to Professions: Craft Flips ranked from the local Room catalog and bundled recipes, Top Movers vs 14-day market value, and a Break-Even & margin thresholds card on every craftable Item Detail. Margin step (`5%` / `10%`) is shared and persisted. Hourly EU snapshots run at `:22`.

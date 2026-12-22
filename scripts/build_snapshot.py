@@ -10,15 +10,21 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import http.client
+import io
 import json
 import os
+import ssl
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
+from urllib.parse import urlparse
 
 SCHEMA_VERSION = 1
 DEFAULT_HOUSE_KEY = 18
@@ -27,9 +33,10 @@ MANIFEST_URL = (
     "https://raw.githubusercontent.com/Gascanio101/forever-ah-watcher/"
     "ah-snapshots/manifest.json"
 )
-USER_AGENT = "ForeverAHWatcher-snapshot/1.7.0 (Gascanio101/forever-ah-watcher)"
-MARKET_PAGE_SIZE = 100
+USER_AGENT = "ForeverAHWatcher-snapshot/1.7.1 (Gascanio101/forever-ah-watcher)"
+MARKET_PAGE_SIZE = 200
 REQUEST_SPACING_S = 1.0
+MAX_IN_FLIGHT = 4
 MAX_ATTEMPTS = 8
 SNAPSHOT_FILE = "snapshot-house-18.json.gz"
 MANIFEST_FILE = "manifest.json"
@@ -51,6 +58,89 @@ def default_assets_dir() -> Path:
     return repo_root() / "app" / "src" / "main" / "assets"
 
 
+class _SimpleResponse:
+    def __init__(self, status: int, headers: Any, body: bytes) -> None:
+        self.status = status
+        self.headers = headers
+        self._body = body
+
+    def read(self) -> bytes:
+        return self._body
+
+    def getcode(self) -> int:
+        return self.status
+
+    def __enter__(self) -> "_SimpleResponse":
+        return self
+
+    def __exit__(self, *args: object) -> None:
+        return None
+
+
+class KeepAliveOpener:
+    """Reuse one HTTP(S) connection per thread so TLS handshakes are not paid on every page."""
+
+    def __init__(self) -> None:
+        self._local = threading.local()
+
+    def __call__(self, request: urllib.request.Request, timeout: float = 60) -> _SimpleResponse:
+        parsed = urlparse(request.full_url)
+        conn = self._connection(parsed, timeout)
+        path = parsed.path or "/"
+        if parsed.query:
+            path = f"{path}?{parsed.query}"
+        headers = {key: value for key, value in request.header_items()}
+        try:
+            conn.request("GET", path, headers=headers)
+            response = conn.getresponse()
+            body = response.read()
+            status = int(response.status)
+            response_headers = response.headers
+        except Exception:
+            self._reset(parsed)
+            raise
+        if status >= 400:
+            raise urllib.error.HTTPError(
+                request.full_url,
+                status,
+                getattr(response, "reason", ""),
+                response_headers,
+                io.BytesIO(body),
+            )
+        return _SimpleResponse(status, response_headers, body)
+
+    def _connection(self, parsed: Any, timeout: float) -> http.client.HTTPConnection:
+        key = (parsed.scheme, parsed.hostname, parsed.port)
+        cache = getattr(self._local, "connections", None)
+        if cache is None:
+            cache = {}
+            self._local.connections = cache
+        conn = cache.get(key)
+        if conn is not None:
+            return conn
+        if parsed.scheme == "https":
+            conn = http.client.HTTPSConnection(
+                parsed.hostname,
+                parsed.port or 443,
+                timeout=timeout,
+                context=ssl.create_default_context(),
+            )
+        else:
+            conn = http.client.HTTPConnection(parsed.hostname, parsed.port or 80, timeout=timeout)
+        cache[key] = conn
+        return conn
+
+    def _reset(self, parsed: Any) -> None:
+        cache = getattr(self._local, "connections", None) or {}
+        key = (parsed.scheme, parsed.hostname, parsed.port)
+        conn = cache.pop(key, None)
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+
 class HttpClient:
     def __init__(
         self,
@@ -58,15 +148,31 @@ class HttpClient:
         spacing_s: float = REQUEST_SPACING_S,
         sleeper: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
+        max_in_flight: int = MAX_IN_FLIGHT,
     ) -> None:
-        self._opener = opener or urllib.request.urlopen
+        self._opener = opener or KeepAliveOpener()
         self._spacing_s = spacing_s
         self._sleep = sleeper
         self._clock = clock
         self._next_at = 0.0
+        self._pace_lock = threading.Lock()
+        self.max_in_flight = max(1, max_in_flight)
 
     def get_json(self, url: str) -> Any:
         return json.loads(self.get_text(url))
+
+    def get_json_many(self, urls: list[str]) -> list[Any]:
+        if not urls:
+            return []
+        if len(urls) == 1 or self.max_in_flight == 1:
+            return [self.get_json(url) for url in urls]
+        results: list[Any] = [None] * len(urls)
+        workers = min(self.max_in_flight, len(urls))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = {pool.submit(self.get_json, url): index for index, url in enumerate(urls)}
+            for future in as_completed(futures):
+                results[futures[future]] = future.result()
+        return results
 
     def get_text(self, url: str) -> str:
         last_error: Exception | None = None
@@ -76,8 +182,10 @@ class HttpClient:
                 url,
                 headers={
                     "Accept": "application/json",
+                    "Accept-Encoding": "gzip",
                     "User-Agent": USER_AGENT,
                     "Cache-Control": "no-store",
+                    "Connection": "keep-alive",
                 },
             )
             try:
@@ -88,6 +196,9 @@ class HttpClient:
                     headers = getattr(response, "headers", None)
                     if headers is not None:
                         retry_after = headers.get("Retry-After")
+                        encoding = headers.get("Content-Encoding")
+                        if encoding and "gzip" in encoding.lower():
+                            body = gzip.decompress(body)
                     if 200 <= int(status) <= 299:
                         return body.decode("utf-8")
                     last_error = RuntimeError(f"HTTP {status} for {url}")
@@ -101,7 +212,7 @@ class HttpClient:
                     raise
                 retry_after = error.headers.get("Retry-After") if error.headers else None
                 self._sleep(self._retry_delay(retry_after, attempt))
-            except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
+            except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError, http.client.HTTPException) as error:
                 last_error = error
                 if attempt == MAX_ATTEMPTS - 1:
                     raise
@@ -109,11 +220,12 @@ class HttpClient:
         raise last_error or RuntimeError(f"Request failed for {url}")
 
     def _pace(self) -> None:
-        now = self._clock()
-        wait = self._next_at - now
-        if wait > 0:
-            self._sleep(wait)
-        self._next_at = self._clock() + self._spacing_s
+        with self._pace_lock:
+            now = self._clock()
+            wait = self._next_at - now
+            if wait > 0:
+                self._sleep(wait)
+            self._next_at = self._clock() + self._spacing_s
 
     @staticmethod
     def _retry_delay(retry_after: str | None, attempt: int) -> float:
@@ -238,44 +350,89 @@ def fetch_houses(client: HttpClient, api_base: str) -> list[JsonDict]:
     raise RuntimeError("Auction house list was not recognized")
 
 
+def _market_url(api_base: str, house_key: int, offset: int) -> str:
+    return (
+        f"{api_base.rstrip('/')}/v1/houses/{house_key}/market"
+        f"?limit={MARKET_PAGE_SIZE}&offset={offset}"
+    )
+
+
+def _consume_market_page(
+    page: Any,
+    items: list[JsonDict],
+    seen: set[int],
+) -> tuple[int, str | None, int | None]:
+    if not isinstance(page, dict):
+        raise RuntimeError("Market page was not an object")
+    as_of = page.get("as_of") if isinstance(page.get("as_of"), str) else None
+    total = int(page.get("total") or 0) if page.get("total") is not None else None
+    rows = page.get("rows") or []
+    added = 0
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        compact = compact_market_item(row)
+        if compact is None:
+            continue
+        item_id = int(compact["item_id"])
+        if item_id in seen:
+            continue
+        seen.add(item_id)
+        items.append(compact)
+        added += 1
+    return len(rows), as_of, total
+
+
 def fetch_market_items(client: HttpClient, api_base: str, house_key: int) -> tuple[list[JsonDict], str | None]:
     items: list[JsonDict] = []
     seen: set[int] = set()
-    offset = 0
-    total = None
-    as_of = None
-    while True:
-        url = (
-            f"{api_base.rstrip('/')}/v1/houses/{house_key}/market"
-            f"?limit={MARKET_PAGE_SIZE}&offset={offset}"
-        )
-        page = client.get_json(url)
-        if not isinstance(page, dict):
-            raise RuntimeError("Market page was not an object")
-        as_of = page.get("as_of") or as_of
-        if total is None:
-            total = int(page.get("total") or 0)
-        rows = page.get("rows") or []
-        if not rows:
+    first = client.get_json(_market_url(api_base, house_key, 0))
+    row_count, as_of, total = _consume_market_page(first, items, seen)
+    print(f"Fetched market offset {row_count}/{total or '?'} ({len(items)} items)", flush=True)
+    if row_count == 0:
+        return items, as_of
+    if total is not None and row_count >= total:
+        return items, as_of
+    if row_count < MARKET_PAGE_SIZE:
+        offset = row_count
+        while True:
+            page = client.get_json(_market_url(api_base, house_key, offset))
+            page_rows, page_as_of, page_total = _consume_market_page(page, items, seen)
+            as_of = page_as_of or as_of
+            total = page_total if page_total is not None else total
+            offset += page_rows
+            print(f"Fetched market offset {offset}/{total or '?'} ({len(items)} items)", flush=True)
+            if page_rows == 0:
+                break
+            if total is not None and offset >= total:
+                break
+            if page_rows < MARKET_PAGE_SIZE:
+                break
+        return items, as_of
+
+    offsets = list(range(row_count, int(total or row_count), MARKET_PAGE_SIZE))
+    pages = client.get_json_many([_market_url(api_base, house_key, offset) for offset in offsets])
+    fetched = row_count
+    for offset, page in zip(offsets, pages):
+        page_rows, page_as_of, page_total = _consume_market_page(page, items, seen)
+        as_of = page_as_of or as_of
+        total = page_total if page_total is not None else total
+        fetched = offset + page_rows
+        print(f"Fetched market offset {fetched}/{total or '?'} ({len(items)} items)", flush=True)
+        if page_rows == 0:
             break
-        for row in rows:
-            if not isinstance(row, dict):
-                continue
-            compact = compact_market_item(row)
-            if compact is None:
-                continue
-            item_id = int(compact["item_id"])
-            if item_id in seen:
-                continue
-            seen.add(item_id)
-            items.append(compact)
-        offset += len(rows)
-        print(f"Fetched market offset {offset}/{total or '?'} ({len(items)} items)", flush=True)
-        if total is not None and offset >= total:
-            break
-        if len(rows) < MARKET_PAGE_SIZE:
-            break
-    return items, as_of if isinstance(as_of, str) else None
+    if total is not None and fetched < total and items:
+        offset = fetched
+        while offset < total:
+            page = client.get_json(_market_url(api_base, house_key, offset))
+            page_rows, page_as_of, page_total = _consume_market_page(page, items, seen)
+            as_of = page_as_of or as_of
+            total = page_total if page_total is not None else total
+            offset += page_rows
+            print(f"Fetched market offset {offset}/{total or '?'} ({len(items)} items)", flush=True)
+            if page_rows == 0:
+                break
+    return items, as_of
 
 
 def fetch_profession_histories(
@@ -285,9 +442,12 @@ def fetch_profession_histories(
     item_ids: list[int],
 ) -> dict[str, JsonDict]:
     histories: dict[str, JsonDict] = {}
-    for index, item_id in enumerate(item_ids, start=1):
-        url = f"{api_base.rstrip('/')}/v1/houses/{house_key}/items/{item_id}/history?range=30d"
-        payload = client.get_json(url)
+    urls = [
+        f"{api_base.rstrip('/')}/v1/houses/{house_key}/items/{item_id}/history?range=30d"
+        for item_id in item_ids
+    ]
+    payloads = client.get_json_many(urls)
+    for index, (item_id, payload) in enumerate(zip(item_ids, payloads), start=1):
         if not isinstance(payload, dict):
             raise RuntimeError(f"History for item {item_id} was not an object")
         histories[str(item_id)] = compact_history(payload)

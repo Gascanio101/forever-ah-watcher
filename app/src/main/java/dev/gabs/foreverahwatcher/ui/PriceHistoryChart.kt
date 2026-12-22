@@ -53,6 +53,7 @@ import dev.gabs.foreverahwatcher.domain.formatCopper
 import dev.gabs.foreverahwatcher.domain.formatHistoryTick
 import dev.gabs.foreverahwatcher.domain.historyTickTimes
 import dev.gabs.foreverahwatcher.domain.nearestSampleIndex
+import dev.gabs.foreverahwatcher.domain.placeAxisLabels
 import dev.gabs.foreverahwatcher.domain.priceFraction
 import dev.gabs.foreverahwatcher.domain.priceScale
 import dev.gabs.foreverahwatcher.domain.priceTicks
@@ -184,13 +185,19 @@ private fun FixedPriceHistoryChart(
                 ),
             )
         }
-        historyTickTimes(startMs, endMs).forEach { tick ->
-            val x = xOf(tick)
-            val text = measurer.measure(formatHistoryTick(tick, range, zone), labelStyle)
-            val textX = (x - text.size.width / 2f).coerceIn(left, size.width - right - text.size.width)
+        val ticks = historyTickTimes(startMs, endMs)
+        val tickTexts = ticks.map { tick -> measurer.measure(formatHistoryTick(tick, range, zone), labelStyle) }
+        val tickLefts = placeAxisLabels(
+            centersPx = ticks.map(::xOf),
+            widthsPx = tickTexts.map { it.size.width.toFloat() },
+            minLeftPx = left,
+            maxRightPx = size.width - right,
+            minGapPx = 4.dp.toPx(),
+        )
+        tickTexts.forEachIndexed { index, text ->
             drawText(
                 textLayoutResult = text,
-                topLeft = Offset(textX, size.height - bottom + 6.dp.toPx()),
+                topLeft = Offset(tickLefts[index], size.height - bottom + 6.dp.toPx()),
             )
         }
 
@@ -226,7 +233,7 @@ private fun SegmentPriceHistoryChart(
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val viewportDp = (maxWidth - Y_AXIS_WIDTH).coerceAtLeast(1.dp)
-        val labelMinPx = measurer.measure("22:00", hourStyle).size.width + with(density) { 8.dp.toPx() }
+        val labelMinPx = measurer.measure("22", hourStyle).size.width + with(density) { 8.dp.toPx() }
         val plan = chartScrollPlan(
             range = range,
             startMs = startMs,
@@ -382,15 +389,33 @@ private fun SegmentPlot(
                 end = Offset(x, top + plotHeight),
                 strokeWidth = if (mark.dayDivider) 2.5.dp.toPx() else 1.dp.toPx(),
             )
-            val hour = measurer.measure(mark.hourLabel, hourStyle)
-            val hourX = (x - hour.size.width / 2f).coerceIn(0f, (size.width - right - hour.size.width).coerceAtLeast(0f))
-            val hourY = if (showDates) size.height - bottomPx + 20.dp.toPx() else size.height - bottomPx + 6.dp.toPx()
-            drawText(hour, topLeft = Offset(hourX, hourY))
-            val date = mark.dateLabel
-            if (showDates && date != null) {
-                val dateText = measurer.measure(date, dateStyle)
-                val dateX = (x - dateText.size.width / 2f).coerceIn(0f, (size.width - right - dateText.size.width).coerceAtLeast(0f))
-                drawText(dateText, topLeft = Offset(dateX, size.height - bottomPx + 4.dp.toPx()))
+        }
+        val hourTexts = marks.map { mark -> measurer.measure(mark.hourLabel, hourStyle) }
+        val hourLefts = placeAxisLabels(
+            centersPx = marks.map { mark -> xOf(mark.epochMs) },
+            widthsPx = hourTexts.map { it.size.width.toFloat() },
+            minLeftPx = 0f,
+            maxRightPx = size.width - right,
+            minGapPx = 4.dp.toPx(),
+        )
+        val hourY = if (showDates) size.height - bottomPx + 20.dp.toPx() else size.height - bottomPx + 6.dp.toPx()
+        hourTexts.forEachIndexed { index, hour ->
+            drawText(hour, topLeft = Offset(hourLefts[index], hourY))
+        }
+        if (showDates) {
+            val dateMarks = marks.mapIndexedNotNull { index, mark ->
+                val date = mark.dateLabel ?: return@mapIndexedNotNull null
+                Triple(index, mark, measurer.measure(date, dateStyle))
+            }
+            val dateLefts = placeAxisLabels(
+                centersPx = dateMarks.map { (_, mark, _) -> xOf(mark.epochMs) },
+                widthsPx = dateMarks.map { (_, _, text) -> text.size.width.toFloat() },
+                minLeftPx = 0f,
+                maxRightPx = size.width - right,
+                minGapPx = 6.dp.toPx(),
+            )
+            dateMarks.forEachIndexed { dateIndex, (_, _, dateText) ->
+                drawText(dateText, topLeft = Offset(dateLefts[dateIndex], size.height - bottomPx + 4.dp.toPx()))
             }
         }
 

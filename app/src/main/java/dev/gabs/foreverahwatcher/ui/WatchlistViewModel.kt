@@ -431,6 +431,11 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                         if (_state.value.mainTab == MainTab.PROFESSIONS) refreshProfessions(force = false)
                         if (_state.value.mainTab == MainTab.PROFIT) refreshProfit()
                     }
+                    is SnapshotHydrateResult.LiveApi -> {
+                        applyHouses(hydrated.houses, syncCatalogNow = false)
+                        hydrated.lastSnapshot?.let { stampHouseSnapshot(hydrated.houseKey, it) }
+                        syncCatalog(hydrated.houseKey, force = false)
+                    }
                     SnapshotHydrateResult.Unavailable -> {
                         val document = container.api.fetchHouses()
                         container.settings.setCachedHousesJson(document.raw)
@@ -522,6 +527,26 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             ?: container.houseFromCache(houseKey)?.lastSnapshot
     }
 
+    private suspend fun resolveAuthoritativeSnapshot(houseKey: Int): String? {
+        return when (val hydrated = hydrateFromSnapshot(houseKey, manual = false)) {
+            is SnapshotHydrateResult.Applied -> {
+                stampHouseSnapshot(hydrated.houseKey, hydrated.lastSnapshot)
+                finishCatalogSync(hydrated.fetchedAtEpochMs)
+                hydrated.lastSnapshot
+            }
+            is SnapshotHydrateResult.AlreadyCurrent -> {
+                stampHouseSnapshot(hydrated.houseKey, hydrated.lastSnapshot)
+                hydrated.lastSnapshot
+            }
+            is SnapshotHydrateResult.LiveApi -> {
+                applyHouses(hydrated.houses, syncCatalogNow = false)
+                hydrated.lastSnapshot?.let { stampHouseSnapshot(hydrated.houseKey, it) }
+                hydrated.lastSnapshot ?: currentSnapshot(houseKey)
+            }
+            SnapshotHydrateResult.Unavailable -> currentSnapshot(houseKey)
+        }
+    }
+
     private fun syncCatalog(houseKey: Int, force: Boolean, manual: Boolean = false) {
         if (catalogJob?.isActive == true) {
             _state.update { state ->
@@ -530,7 +555,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             return
         }
         catalogJob = viewModelScope.launch {
-            val snapshot = currentSnapshot(houseKey)
+            var snapshot = currentSnapshot(houseKey)
             val sync = container.localStore.catalogSync(houseKey)
             _state.update {
                 it.copy(
@@ -552,6 +577,11 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                     finishCatalogSync(hydrated.fetchedAtEpochMs)
                     if (_state.value.mainTab == MainTab.PROFIT) refreshProfit()
                     return@launch
+                }
+                is SnapshotHydrateResult.LiveApi -> {
+                    applyHouses(hydrated.houses, syncCatalogNow = false)
+                    hydrated.lastSnapshot?.let { stampHouseSnapshot(hydrated.houseKey, it) }
+                    snapshot = hydrated.lastSnapshot ?: currentSnapshot(houseKey)
                 }
                 SnapshotHydrateResult.Unavailable -> Unit
             }
@@ -951,6 +981,22 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                     refreshHouse(house.houseKey, force = true, announceFailure = true)
                     return@launch
                 }
+                is SnapshotHydrateResult.LiveApi -> {
+                    applyHouses(hydrated.houses, syncCatalogNow = false)
+                    hydrated.lastSnapshot?.let { stampHouseSnapshot(hydrated.houseKey, it) }
+                    if (!missingCheck && !manualRefreshAllowed(
+                            fetchedAt,
+                            System.currentTimeMillis(),
+                            cachedSnapshot = cachedSnapshot,
+                            currentSnapshot = hydrated.lastSnapshot ?: currentSnapshot(house.houseKey),
+                        )
+                    ) {
+                        toastAlreadyUpToDate(fetchedAt!!)
+                        return@launch
+                    }
+                    refreshHouse(house.houseKey, force = true, announceFailure = true)
+                    syncCatalog(house.houseKey, force = true, manual = true)
+                }
                 SnapshotHydrateResult.Unavailable -> {
                     if (!missingCheck && !manualRefreshAllowed(
                             fetchedAt,
@@ -1171,14 +1217,15 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
     fun refreshDetail() {
         val detail = _state.value.detail ?: return
         viewModelScope.launch {
+            val snapshot = resolveAuthoritativeSnapshot(detail.houseKey)
             val fetchedAt = container.localStore.detailFetchedAt(detail.houseKey, detail.itemId)
-            val cachedSnapshot = container.localStore.latest(detail.houseKey, detail.itemId, currentSnapshot(detail.houseKey), force = false)?.ts
+            val cachedSnapshot = container.localStore.latest(detail.houseKey, detail.itemId, snapshot, force = false)?.ts
                 ?: detail.latestTs
             if (!manualRefreshAllowed(
                     fetchedAt,
                     System.currentTimeMillis(),
                     cachedSnapshot = cachedSnapshot,
-                    currentSnapshot = currentSnapshot(detail.houseKey),
+                    currentSnapshot = snapshot,
                 )
             ) {
                 toastAlreadyUpToDate(fetchedAt!!)
@@ -1731,6 +1778,23 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                         stampHouseSnapshot(hydrated.houseKey, hydrated.lastSnapshot)
                         finishCatalogSync(hydrated.fetchedAtEpochMs)
                         snapshot = hydrated.lastSnapshot
+                    }
+                    is SnapshotHydrateResult.LiveApi -> {
+                        applyHouses(hydrated.houses, syncCatalogNow = false)
+                        hydrated.lastSnapshot?.let { stampHouseSnapshot(hydrated.houseKey, it) }
+                        snapshot = hydrated.lastSnapshot ?: snapshot
+                        if (cached.size == ids.size && !manualRefreshAllowed(
+                                fetchedAt,
+                                now,
+                                cachedSnapshot = cachedSnapshot,
+                                currentSnapshot = snapshot,
+                            )
+                        ) {
+                            toastAlreadyUpToDate(fetchedAt!!)
+                            _state.update { it.copy(professionQuotes = cached.associate { row -> row.itemId to row.toQuote() }, professionsError = null) }
+                            return@launch
+                        }
+                        syncCatalog(house.houseKey, force = true, manual = true)
                     }
                     SnapshotHydrateResult.Unavailable -> {
                         if (cached.size == ids.size && !manualRefreshAllowed(
