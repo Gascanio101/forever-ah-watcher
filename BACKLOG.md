@@ -1,11 +1,14 @@
 # Forever AH Watcher — Product Backlog
 
 - **App package:** `dev.gabs.foreverahwatcher` (Android — Kotlin, Jetpack Compose, Material 3, Room, WorkManager, Coil)
-- **Current version:** `v1.7.1` (`versionCode` 20)
+- **Current version:** `v1.7.2` (`versionCode` 21)
 - **Releases:** https://github.com/Gascanio101/forever-ah-watcher/releases
 - **Default AH:** EU PvP — Alliance (`eu-110`, `house_key` `18` on `forever-ah.com/v1`, `eu-2-110` on `auctionhouse.tk.gg`)
 
 ---
+
+## Shipped (through v1.7.2)
+- Material 3 edge-to-edge layout no longer double-counts the status bar. Nested `TopAppBar`s consume the root `Scaffold` insets, list padding is 8.dp top / 24.dp bottom (96.dp on Watchlist for the FAB), and 16.dp horizontal screen margins stay in place.
 
 ## Shipped (through v1.7.1)
 - 24h Price History x-axis labels use two-digit hours and stay inside the plot without overlapping. A stale GitHub `manifest.json` no longer blocks Refresh: after 70 minutes the app checks live `/v1/houses` and falls back to Forever AH when that snapshot is newer. Hourly snapshots page 200 market rows, reuse connections, and fetch with a small in-flight window; backup crons at `:23` and `:47` cover a skipped `:22` run.

@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -163,7 +165,12 @@ fun ForeverAhRoot(
             }
         },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
+        Column(
+            Modifier
+                .padding(padding)
+                .consumeWindowInsets(padding)
+                .fillMaxSize(),
+        ) {
             if (onMainScreen) {
                 UpdateBanner(
                     state = state,
@@ -283,6 +290,7 @@ private fun WatchlistScreen(
     var managing by remember { mutableStateOf<WatchCategory?>(null) }
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
+            windowInsets = WindowInsets(0, 0, 0, 0),
             title = { Text("Forever AH Watcher") },
             actions = {
                 IconButton(onClick = viewModel::checkNow, enabled = !state.checking) {
@@ -687,6 +695,7 @@ private fun FooterCredit() {
 private fun SearchScreen(state: UiState, viewModel: WatchlistViewModel) {
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
+            windowInsets = WindowInsets(0, 0, 0, 0),
             title = { Text("Add an item") },
             navigationIcon = {
                 IconButton(onClick = viewModel::closeSearch) {
