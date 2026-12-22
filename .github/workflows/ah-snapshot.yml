@@ -2,8 +2,7 @@ name: AH snapshot
 
 on:
   schedule:
-    - cron: "22 * * * *"
-    - cron: "23 * * * *"
+    - cron: "17 * * * *"
     - cron: "47 * * * *"
   workflow_dispatch:
     inputs:

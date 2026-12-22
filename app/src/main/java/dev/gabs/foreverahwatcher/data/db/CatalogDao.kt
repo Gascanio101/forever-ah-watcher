@@ -47,6 +47,9 @@ interface CatalogDao {
     @Query("SELECT * FROM payload_cache WHERE kind = :kind AND cacheKey = :cacheKey LIMIT 1")
     suspend fun payload(kind: String, cacheKey: String): PayloadCacheEntity?
 
+    @Query("SELECT * FROM payload_cache WHERE kind = :kind AND cacheKey IN (:cacheKeys)")
+    suspend fun payloadsByKeys(kind: String, cacheKeys: List<String>): List<PayloadCacheEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun savePayload(row: PayloadCacheEntity)
 

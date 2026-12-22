@@ -252,17 +252,20 @@ class BuildSnapshotTest(unittest.TestCase):
         self.assertEqual(set(str(item_id) for item_id in ids), set(histories))
 
     def test_retry_budget_timeout_and_capped_backoff(self) -> None:
-        self.assertEqual(3, build_snapshot.MAX_ATTEMPTS)
+        self.assertEqual(6, build_snapshot.MAX_ATTEMPTS)
         self.assertEqual(15.0, build_snapshot.REQUEST_TIMEOUT_S)
+        self.assertEqual(2, build_snapshot.MAX_IN_FLIGHT)
+        self.assertEqual(0.6, build_snapshot.REQUEST_SPACING_S)
+        self.assertEqual(10, build_snapshot.CIRCUIT_BREAKER_THRESHOLD)
         client = build_snapshot.HttpClient(spacing_s=0, sleeper=lambda _delay: None)
-        self.assertEqual(0.75, client._backoff_delay(None, 0))
-        self.assertEqual(1.5, client._backoff_delay(None, 1))
-        self.assertEqual(3.0, client._backoff_delay(None, 2))
-        self.assertEqual(4.0, client._backoff_delay(None, 8))
-        self.assertEqual(5.0, client._backoff_delay("30", 0))
+        self.assertEqual(1.5, client._backoff_delay(None, 0))
+        self.assertEqual(3.0, client._backoff_delay(None, 1))
+        self.assertEqual(6.0, client._backoff_delay(None, 2))
+        self.assertEqual(15.0, client._backoff_delay(None, 8))
+        self.assertEqual(20.0, client._backoff_delay("30", 0))
         self.assertEqual(2.0, client._backoff_delay("2", 0))
 
-    def test_http_client_stops_after_three_attempts(self) -> None:
+    def test_http_client_stops_after_six_attempts(self) -> None:
         calls = {"count": 0}
 
         def opener(request: urllib.request.Request, timeout: float = 15.0):
@@ -278,9 +281,9 @@ class BuildSnapshotTest(unittest.TestCase):
         )
         with self.assertRaises(urllib.error.HTTPError):
             client.get_text(f"{self.base}/v1/houses")
-        self.assertEqual(3, calls["count"])
+        self.assertEqual(6, calls["count"])
 
-    def test_circuit_breaker_aborts_after_five_consecutive_failures(self) -> None:
+    def test_circuit_breaker_aborts_after_ten_consecutive_failures(self) -> None:
         breaker = build_snapshot.CircuitBreaker()
         calls = {"count": 0}
 
@@ -296,12 +299,12 @@ class BuildSnapshotTest(unittest.TestCase):
         )
         with self.assertRaises(urllib.error.URLError):
             client.get_text("https://forever-ah.com/v1/houses")
-        self.assertEqual(3, calls["count"])
+        self.assertEqual(6, calls["count"])
         self.assertFalse(breaker.tripped)
         with self.assertRaises(build_snapshot.SnapshotAborted):
             client.get_text("https://forever-ah.com/v1/houses")
         self.assertTrue(breaker.tripped)
-        self.assertEqual(5, calls["count"])
+        self.assertEqual(10, calls["count"])
         with self.assertRaises(build_snapshot.SnapshotAborted):
             breaker.ensure_available()
 

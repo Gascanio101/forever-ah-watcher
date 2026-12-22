@@ -255,10 +255,6 @@ fun ForeverAhRoot(
             onDismiss = viewModel::dismissAbout,
         )
     }
-    CatalogSyncDialog(
-        progress = state.catalogProgress,
-        onHide = viewModel::hideCatalogProgress,
-    )
     if (state.confirmDelete && editing != null) {
         AlertDialog(
             onDismissRequest = viewModel::dismissDelete,

@@ -44,8 +44,13 @@ import kotlin.math.roundToLong
 import dev.gabs.foreverahwatcher.notify.AlertNotifier
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 
 data class CheckRun(val attempted: Int, val retryableFailures: Int)
 
@@ -81,45 +86,74 @@ class PriceChecker(
         for ((houseKey, group) in watches.groupBy { it.houseKey }) {
             val batch = loadMarket(houseKey, group.map { it.itemId })
             val overview = loadOverview(houseKey)
-            for (watch in group) {
-                try {
-                    val quote = batch?.second?.get(watch.itemId)
-                    val updated = if (batch != null && quote != null) {
-                        evaluateFromBatch(watch, explicit, batch.first, quote, overview?.items?.get(watch.itemId))
-                    } else {
-                        evaluate(watch, explicit)
+            val watchGate = Semaphore(4)
+            val results = coroutineScope {
+                group.map { watch ->
+                    async {
+                        watchGate.withPermit {
+                            try {
+                                val quote = batch?.second?.get(watch.itemId)
+                                val updated = if (batch != null && quote != null) {
+                                    evaluateFromBatch(watch, explicit, batch.first, quote, overview?.items?.get(watch.itemId))
+                                } else {
+                                    evaluate(watch, explicit)
+                                }
+                                dao.update(fillHistoryCache(updated))
+                                false
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                runCatching {
+                                    dao.updateCheckError(
+                                        id = watch.id,
+                                        lastCheckedAtEpochMs = clock(),
+                                        lastError = describeFailure(e),
+                                    )
+                                }
+                                e.isRetryable()
+                            }
+                        }
                     }
-                    dao.update(fillHistoryCache(updated))
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    if (e.isRetryable()) retryable++
-                    dao.updateCheckError(
-                        id = watch.id,
-                        lastCheckedAtEpochMs = clock(),
-                        lastError = describeFailure(e),
-                    )
-                }
+                }.awaitAll()
             }
+            retryable += results.count { it }
         }
         return CheckRun(attempted = watches.size, retryableFailures = retryable)
     }
 
     private suspend fun loadMarket(houseKey: Int, itemIds: List<Long>): Pair<String?, Map<Long, MarketQuote>>? {
-        return try {
-            val quotes = LinkedHashMap<Long, MarketQuote>()
-            var asOf: String? = null
-            for (chunk in chunkItemIds(itemIds)) {
-                val batch = api.market(houseKey, chunk)
-                quotes.putAll(batch.quotes)
-                asOf = batch.asOf ?: asOf
-            }
-            asOf to quotes
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            null
+        val chunks = chunkItemIds(itemIds)
+        if (chunks.isEmpty()) return null to emptyMap()
+        val gate = Semaphore(4)
+        val results = coroutineScope {
+            chunks.map { chunk ->
+                async {
+                    gate.withPermit {
+                        try {
+                            Result.success(api.market(houseKey, chunk))
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Result.failure(e)
+                        }
+                    }
+                }
+            }.awaitAll()
         }
+        val quotes = LinkedHashMap<Long, MarketQuote>()
+        var asOf: String? = null
+        var failures = 0
+        results.forEach { result ->
+            val batch = result.getOrNull()
+            if (batch == null) {
+                failures++
+                return@forEach
+            }
+            quotes.putAll(batch.quotes)
+            asOf = batch.asOf ?: asOf
+        }
+        if (failures == results.size && itemIds.isNotEmpty()) return null
+        return asOf to quotes
     }
 
     private suspend fun loadOverview(houseKey: Int): TkOverview? {
@@ -310,27 +344,36 @@ class PriceChecker(
     private suspend fun evaluate(watch: WatchEntity, explicit: Boolean): WatchEntity {
         val now = clock()
         val mode = watch.triggerMode()
-        val page = try {
-            api.auctions(watch.houseKey, watch.itemId)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            if (e.isRetryable()) throw e
-            null
-        }
-        val stats = try {
-            api.stats(watch.houseKey, watch.itemId)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            null
-        }
-        val history = try {
-            api.historyHourly(watch.houseKey, watch.itemId)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            null
+        val (page, stats, history) = coroutineScope {
+            val pageCall = async {
+                try {
+                    api.auctions(watch.houseKey, watch.itemId)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (e.isRetryable()) throw e
+                    null
+                }
+            }
+            val statsCall = async {
+                try {
+                    api.stats(watch.houseKey, watch.itemId)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
+            }
+            val historyCall = async {
+                try {
+                    api.historyHourly(watch.houseKey, watch.itemId)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
+            }
+            Triple(pageCall.await(), statsCall.await(), historyCall.await())
         }
 
         val name = history?.itemName?.takeIf { it.isNotBlank() } ?: watch.name
