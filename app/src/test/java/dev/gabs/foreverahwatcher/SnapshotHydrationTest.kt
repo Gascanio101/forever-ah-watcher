@@ -179,16 +179,21 @@ class SnapshotHydrationTest {
                     !refresh.state.value.catalogSyncing &&
                     refresh.state.value.watches.isNotEmpty() &&
                     refreshApi.requests().any { it.contains("/v1/houses") && !it.contains("/houses/18/") } &&
-                    (
-                        refreshApi.requests().any { it.contains("/market?limit=") } ||
-                            refreshApi.requests().any { it.contains("/market?ids=") }
-                        )
+                    refreshApi.requests().any { it.contains("snapshot-house-18.json.gz") }
             }
             val launchCalls = refreshApi.requests()
             assertTrue("stale manifest should query live houses: $launchCalls", launchCalls.any { it.contains("/v1/houses") && !it.contains("/houses/18/") })
             assertTrue(
-                "stale manifest with a newer live snapshot should fall back to Forever AH: $launchCalls",
-                launchCalls.any { it.contains("/market?limit=") } || launchCalls.any { it.contains("/market?ids=") },
+                "stale manifest should hydrate the published gzip immediately: $launchCalls",
+                launchCalls.any { it.contains("snapshot-house-18.json.gz") },
+            )
+            assertEquals(
+                "hybrid stale hydration should not block on a live catalog crawl: $launchCalls",
+                0,
+                launchCalls.count { it.contains("/market?limit=") },
+            )
+            assertTrue(
+                kotlinx.coroutines.runBlocking { env.container.localStore.catalogIsFresh(18, stale) },
             )
 
             refreshApi.liveSnapshot = Instant.now().plus(1, ChronoUnit.HOURS).truncatedTo(ChronoUnit.SECONDS).toString()
@@ -201,6 +206,31 @@ class SnapshotHydrationTest {
             assertTrue(refreshCalls.any { it.contains("manifest.json") })
             assertTrue(refreshCalls.any { it.contains("/v1/houses") && !it.contains("/houses/18/") })
             assertEquals(0, refreshCalls.count { it.contains("snapshot-house-18.json.gz") })
+        }
+    }
+
+    @Test
+    fun staleManifestOnFreshInstallHydratesGzipWithoutLiveChartCrawl() {
+        val stale = Instant.now().minus(4, ChronoUnit.HOURS).truncatedTo(ChronoUnit.SECONDS).toString()
+        val live = Instant.now().truncatedTo(ChronoUnit.SECONDS).toString()
+        val env = TestEnv(
+            snapshotMode = SnapshotMode.AVAILABLE,
+            initialSnapshot = stale,
+            initialManifestSnapshot = stale,
+            initialLiveSnapshot = live,
+        )
+        env.use {
+            waitUntil("hybrid stale hydration", timeoutMs = 40_000L) {
+                env.viewModel.state.value.house?.houseKey == 18 &&
+                    !env.viewModel.state.value.catalogSyncing &&
+                    kotlinx.coroutines.runBlocking { env.container.localStore.catalogIsFresh(18, stale) }
+            }
+            val calls = env.api.requests()
+            assertTrue(calls.any { it.contains("manifest.json") })
+            assertTrue("stale first launch should still confirm live houses: $calls", calls.any { it.contains("/v1/houses") && !it.contains("/houses/18/") })
+            assertEquals(1, calls.count { it.contains("snapshot-house-18.json.gz") })
+            assertEquals("stale gzip should hydrate Room without an 84-chart crawl: $calls", 0, calls.count { it.contains("/market?limit=") })
+            assertEquals(0, calls.count { it.contains("/history") && it.contains("forever-ah.com") })
         }
     }
 
@@ -304,6 +334,9 @@ private enum class SnapshotMode { AVAILABLE, MISSING }
 private class TestEnv(
     snapshotMode: SnapshotMode,
     savedHouseKey: Int? = null,
+    initialSnapshot: String? = null,
+    initialManifestSnapshot: String? = null,
+    initialLiveSnapshot: String? = null,
 ) {
     val context: Application = ApplicationProvider.getApplicationContext()
     val api: FakeSnapshotApi
@@ -322,6 +355,9 @@ private class TestEnv(
             dev.gabs.foreverahwatcher.data.loadProfessionCatalog(context),
         )
         api = FakeSnapshotApi(professionIds, snapshotMode)
+        if (initialSnapshot != null) api.snapshot = initialSnapshot
+        if (initialManifestSnapshot != null) api.manifestSnapshot = initialManifestSnapshot
+        if (initialLiveSnapshot != null) api.liveSnapshot = initialLiveSnapshot
         container = AppContainer(context, api.client())
         viewModel = WatchlistViewModel(container)
         scope.launch { viewModel.toasts.collect { toasts += it } }

@@ -5,6 +5,7 @@ import dev.gabs.foreverahwatcher.data.db.MIGRATION_2_3_SQL
 import dev.gabs.foreverahwatcher.data.db.MIGRATION_3_4_SQL
 import dev.gabs.foreverahwatcher.data.db.MIGRATION_4_5_SQL
 import dev.gabs.foreverahwatcher.data.db.MIGRATION_5_6_SQL
+import dev.gabs.foreverahwatcher.data.db.MIGRATION_6_7_SQL
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -128,6 +129,40 @@ class WatchMigrationTest {
             )
             assertEquals("488|520|10477", sqlite(db, "SELECT minUnit, marketValue, quantity FROM catalog_quotes WHERE itemId = 14047;").trim())
             assertEquals("Linen Cloth", sqlite(db, "SELECT name FROM catalog_items WHERE itemId = 2589;").trim())
+            MIGRATION_6_7_SQL.forEach { sql -> sqlite(db, sql) }
+            assertEquals("Linen Cloth|1|18", sqlite(db, "SELECT name, enabled, houseKey FROM watches WHERE itemId = 2589;").trim())
+            assertEquals("1", sqlite(db, "SELECT COUNT(*) FROM watches;").trim())
+            val indexes = sqlite(db, "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'watches' ORDER BY name;")
+            assertTrue(indexes.contains("index_watches_enabled"))
+            assertTrue(indexes.contains("index_watches_houseKey"))
+            assertTrue(indexes.contains("index_watches_itemId_houseKey"))
+        } finally {
+            db.delete()
+        }
+    }
+
+    @Test
+    fun v170MigrationAddsWatchLookupIndexesWithoutDroppingRows() {
+        assumeTrue("sqlite3 is required for the migration check", File("/usr/bin/sqlite3").canExecute())
+        val db = File.createTempFile("forever-ah-migrate-v7", ".db")
+        try {
+            sqlite(db, V1_SCHEMA + INSERT_WATCH)
+            MIGRATION_1_2_SQL.forEach { sql -> sqlite(db, sql) }
+            MIGRATION_2_3_SQL.forEach { sql -> sqlite(db, sql) }
+            MIGRATION_3_4_SQL.forEach { sql -> sqlite(db, sql) }
+            MIGRATION_4_5_SQL.forEach { sql -> sqlite(db, sql) }
+            MIGRATION_5_6_SQL.forEach { sql -> sqlite(db, sql) }
+            sqlite(
+                db,
+                "INSERT INTO watches (itemId, name, quality, houseKey, targetCopper, mode, enabled, consecutiveHours, snapshotComplete, snapshotJson) VALUES (2318, 'Light Leather', 'COMMON', 18, 80, 'BUY', 1, 0, 1, 'lots');",
+            )
+            MIGRATION_6_7_SQL.forEach { sql -> sqlite(db, sql) }
+            assertEquals("2", sqlite(db, "SELECT COUNT(*) FROM watches;").trim())
+            assertEquals("lots", sqlite(db, "SELECT snapshotJson FROM watches WHERE itemId = 2318;").trim())
+            assertEquals("Linen Cloth", sqlite(db, "SELECT name FROM watches WHERE itemId = 2589;").trim())
+            val indexes = sqlite(db, "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'watches' ORDER BY name;")
+            assertTrue(indexes.contains("index_watches_enabled"))
+            assertTrue(indexes.contains("index_watches_houseKey"))
         } finally {
             db.delete()
         }

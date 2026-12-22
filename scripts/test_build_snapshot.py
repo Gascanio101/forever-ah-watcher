@@ -4,9 +4,12 @@
 from __future__ import annotations
 
 import gzip
+import io
 import json
 import threading
 import unittest
+import urllib.error
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -247,6 +250,69 @@ class BuildSnapshotTest(unittest.TestCase):
         ids = build_snapshot.profession_ah_material_ids(ASSETS)[:8]
         histories = build_snapshot.fetch_profession_histories(client, self.base, 18, ids)
         self.assertEqual(set(str(item_id) for item_id in ids), set(histories))
+
+    def test_retry_budget_timeout_and_capped_backoff(self) -> None:
+        self.assertEqual(3, build_snapshot.MAX_ATTEMPTS)
+        self.assertEqual(15.0, build_snapshot.REQUEST_TIMEOUT_S)
+        client = build_snapshot.HttpClient(spacing_s=0, sleeper=lambda _delay: None)
+        self.assertEqual(0.75, client._backoff_delay(None, 0))
+        self.assertEqual(1.5, client._backoff_delay(None, 1))
+        self.assertEqual(3.0, client._backoff_delay(None, 2))
+        self.assertEqual(4.0, client._backoff_delay(None, 8))
+        self.assertEqual(5.0, client._backoff_delay("30", 0))
+        self.assertEqual(2.0, client._backoff_delay("2", 0))
+
+    def test_http_client_stops_after_three_attempts(self) -> None:
+        calls = {"count": 0}
+
+        def opener(request: urllib.request.Request, timeout: float = 15.0):
+            calls["count"] += 1
+            self.assertEqual(15.0, timeout)
+            raise urllib.error.HTTPError(request.full_url, 503, "busy", {}, io.BytesIO(b""))
+
+        client = build_snapshot.HttpClient(
+            opener=opener,
+            spacing_s=0,
+            sleeper=lambda _delay: None,
+            breaker=build_snapshot.CircuitBreaker(threshold=50),
+        )
+        with self.assertRaises(urllib.error.HTTPError):
+            client.get_text(f"{self.base}/v1/houses")
+        self.assertEqual(3, calls["count"])
+
+    def test_circuit_breaker_aborts_after_five_consecutive_failures(self) -> None:
+        breaker = build_snapshot.CircuitBreaker()
+        calls = {"count": 0}
+
+        def opener(request: urllib.request.Request, timeout: float = 15.0):
+            calls["count"] += 1
+            raise urllib.error.URLError("timed out")
+
+        client = build_snapshot.HttpClient(
+            opener=opener,
+            spacing_s=0,
+            sleeper=lambda _delay: None,
+            breaker=breaker,
+        )
+        with self.assertRaises(urllib.error.URLError):
+            client.get_text("https://forever-ah.com/v1/houses")
+        self.assertEqual(3, calls["count"])
+        self.assertFalse(breaker.tripped)
+        with self.assertRaises(build_snapshot.SnapshotAborted):
+            client.get_text("https://forever-ah.com/v1/houses")
+        self.assertTrue(breaker.tripped)
+        self.assertEqual(5, calls["count"])
+        with self.assertRaises(build_snapshot.SnapshotAborted):
+            breaker.ensure_available()
+
+    def test_circuit_breaker_resets_after_a_success(self) -> None:
+        breaker = build_snapshot.CircuitBreaker(threshold=5)
+        breaker.record_failure("HTTP 503")
+        breaker.record_failure("HTTP 503")
+        breaker.record_success()
+        breaker.record_failure("HTTP 503")
+        self.assertFalse(breaker.tripped)
+        breaker.ensure_available()
 
 
 if __name__ == "__main__":

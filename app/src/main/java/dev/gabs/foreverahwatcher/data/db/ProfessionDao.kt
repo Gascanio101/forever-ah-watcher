@@ -20,6 +20,9 @@ interface ProfessionDao {
     @Query("SELECT * FROM profession_quotes WHERE houseKey = :houseKey")
     suspend fun quotes(houseKey: Int): List<ProfessionQuoteEntity>
 
+    @Query("SELECT * FROM profession_quotes WHERE houseKey = :houseKey AND itemId IN (:itemIds)")
+    suspend fun quotesForItems(houseKey: Int, itemIds: List<Long>): List<ProfessionQuoteEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveQuotes(rows: List<ProfessionQuoteEntity>)
 }

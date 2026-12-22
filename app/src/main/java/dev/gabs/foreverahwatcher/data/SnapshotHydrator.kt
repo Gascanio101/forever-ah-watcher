@@ -16,6 +16,8 @@ sealed class SnapshotHydrateResult {
         val houseKey: Int,
         val lastSnapshot: String,
         val fetchedAtEpochMs: Long,
+        val isStale: Boolean = false,
+        val liveSnapshot: String? = null,
     ) : SnapshotHydrateResult()
 
     data class AlreadyCurrent(
@@ -68,6 +70,7 @@ class SnapshotHydrator(
             null
         }
         val entry = manifest?.houses?.get(houseKey)
+        val manifestStale = entry != null && manifestSnapshotIsStale(entry.lastSnapshot, now)
         val sync = store.catalogSync(houseKey)
         val housesCached = !settings.cachedHousesJson().isNullOrBlank()
         val localComplete = sync != null &&
@@ -75,7 +78,7 @@ class SnapshotHydrator(
             !sync.snapshot.isNullOrBlank() &&
             housesCached
 
-        if (entry != null && !manifestSnapshotIsStale(entry.lastSnapshot, now)) {
+        if (entry != null && !manifestStale) {
             if (localComplete && localSnapshotMatches(sync?.snapshot, entry.lastSnapshot)) {
                 return SnapshotHydrateResult.AlreadyCurrent(
                     houseKey = houseKey,
@@ -92,7 +95,12 @@ class SnapshotHydrator(
             throw e
         } catch (_: Exception) {
             if (entry != null && !localSnapshotMatches(sync?.snapshot, entry.lastSnapshot)) {
-                return downloadAndImport(houseKey, entry, onDownload)
+                return downloadAndImport(
+                    houseKey = houseKey,
+                    entry = entry,
+                    onDownload = onDownload,
+                    isStale = true,
+                )
             }
             return SnapshotHydrateResult.Unavailable
         }
@@ -103,6 +111,22 @@ class SnapshotHydrator(
                 houseKey = houseKey,
                 lastSnapshot = liveSnapshot!!,
                 fetchedAtEpochMs = sync!!.fetchedAtEpochMs,
+            )
+        }
+        // Hybrid stale hydration: the manifest is behind, but the published snapshot file
+        // is a known-good full catalog. Import it now (7,500+ items + 84 histories in <1s)
+        // rather than stalling on a slow live 84-chart sync.
+        if (
+            manifestStale &&
+            entry != null &&
+            (!localComplete || !localSnapshotMatches(sync?.snapshot, entry.lastSnapshot))
+        ) {
+            return downloadAndImport(
+                houseKey = houseKey,
+                entry = entry,
+                onDownload = onDownload,
+                isStale = true,
+                liveSnapshot = liveSnapshot,
             )
         }
         if (
@@ -125,6 +149,8 @@ class SnapshotHydrator(
         houseKey: Int,
         entry: SnapshotHouseEntry,
         onDownload: () -> Unit,
+        isStale: Boolean = false,
+        liveSnapshot: String? = null,
     ): SnapshotHydrateResult {
         onDownload()
         val snapshot = api.fetchSnapshot(entry.file)
@@ -141,6 +167,8 @@ class SnapshotHydrator(
             houseKey = houseKey,
             lastSnapshot = snapshot.lastSnapshot,
             fetchedAtEpochMs = imported?.fetchedAtEpochMs ?: System.currentTimeMillis(),
+            isStale = isStale,
+            liveSnapshot = liveSnapshot,
         )
     }
 }

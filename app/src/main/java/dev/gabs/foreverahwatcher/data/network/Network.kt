@@ -4,13 +4,19 @@ import android.content.Context
 import dev.gabs.foreverahwatcher.R
 import dev.gabs.foreverahwatcher.data.api.ForeverAhApi
 import java.io.File
+import java.util.concurrent.Semaphore
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 import java.util.concurrent.TimeUnit
 import okhttp3.Cache
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Response
 
-private const val REQUEST_SPACING_MS = 1_000L
+private const val MAX_IN_FLIGHT = 4
+private const val BUCKET_CAPACITY = 4.0
+private const val REFILL_PER_SEC = 4.0
+private const val MAX_PARK_MS = 2_000L
 
 fun createOkHttp(context: Context): OkHttpClient {
     val cacheDir = File(context.cacheDir, "http")
@@ -50,31 +56,59 @@ private class UserAgentInterceptor : Interceptor {
 }
 
 /**
- * Keeps traffic to Forever AH near one request a second. Cache hits do not
- * pass through this network interceptor. Successful item icons are cached for
- * a day so the watchlist does not refetch them on every scroll.
+ * Bounds Forever AH traffic with at most [MAX_IN_FLIGHT] concurrent requests and a
+ * token bucket (burst [BUCKET_CAPACITY], refill [REFILL_PER_SEC]/s). Threads only park
+ * when the bucket is empty, so parallel fallback fetches overlap instead of being
+ * serialized to one request per second. Cache hits never reach this interceptor.
+ * Successful item icons are cached for a day so the watchlist does not refetch them.
  */
-private class PoliteInterceptor : Interceptor {
+internal class PoliteInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
-        val host = chain.request().url.host
+        val request = chain.request()
+        val host = request.url.host
         if (host != "forever-ah.com" && host != "auctionhouse.tk.gg") {
-            return chain.proceed(chain.request())
+            return chain.proceed(request)
         }
-        synchronized(lock) {
-            val wait = nextAt - System.currentTimeMillis()
-            if (wait > 0) Thread.sleep(wait)
-            nextAt = System.currentTimeMillis() + REQUEST_SPACING_MS
+        inFlight.acquire()
+        try {
+            awaitToken()
+            val response = chain.proceed(request)
+            val path = request.url.encodedPath
+            if (!response.isSuccessful || !path.endsWith("/icon")) return response
+            return response.newBuilder()
+                .header("Cache-Control", "public, max-age=86400")
+                .build()
+        } finally {
+            inFlight.release()
         }
-        val response = chain.proceed(chain.request())
-        val path = chain.request().url.encodedPath
-        if (!response.isSuccessful || !path.endsWith("/icon")) return response
-        return response.newBuilder()
-            .header("Cache-Control", "public, max-age=86400")
-            .build()
+    }
+
+    private fun awaitToken() {
+        bucketLock.withLock {
+            while (true) {
+                val now = System.nanoTime()
+                val elapsedSec = (now - lastRefillNanos).coerceAtLeast(0L) / 1_000_000_000.0
+                if (elapsedSec > 0.0) {
+                    tokens = (tokens + elapsedSec * REFILL_PER_SEC).coerceAtMost(BUCKET_CAPACITY)
+                    lastRefillNanos = now
+                }
+                if (tokens >= 1.0) {
+                    tokens -= 1.0
+                    return
+                }
+                val waitMs = (((1.0 - tokens) / REFILL_PER_SEC) * 1000.0)
+                    .toLong()
+                    .coerceIn(1L, MAX_PARK_MS)
+                bucketReady.await(waitMs, TimeUnit.MILLISECONDS)
+            }
+        }
     }
 
     companion object {
-        private val lock = Any()
-        private var nextAt = 0L
+        private val inFlight = Semaphore(MAX_IN_FLIGHT)
+        private val bucketLock = ReentrantLock()
+        private val bucketReady = bucketLock.newCondition()
+        private var tokens = BUCKET_CAPACITY
+        private var lastRefillNanos = System.nanoTime()
     }
 }

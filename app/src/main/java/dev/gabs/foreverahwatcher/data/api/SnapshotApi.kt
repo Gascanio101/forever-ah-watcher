@@ -15,15 +15,23 @@ class SnapshotApi(
     private val manifestUrl: String = MANIFEST_URL,
     private val fileBaseUrl: String = FILE_BASE_URL,
 ) {
-    suspend fun fetchManifest(): SnapshotManifest {
-        val text = getText(manifestUrl)
-        return parseSnapshotManifest(parseJsonBody(text))
+    /**
+     * No `Cache-Control: no-cache` here on purpose: OkHttp's disk cache must be free to
+     * revalidate with ETag/Last-Modified and answer `304 Not Modified`.
+     */
+    suspend fun fetchManifest(): SnapshotManifest = withContext(Dispatchers.IO) {
+        val text = getBytes(manifestUrl).toString(Charsets.UTF_8)
+        withContext(Dispatchers.Default) {
+            parseSnapshotManifest(parseJsonBody(text))
+        }
     }
 
-    suspend fun fetchSnapshot(fileName: String): HouseSnapshot {
+    suspend fun fetchSnapshot(fileName: String): HouseSnapshot = withContext(Dispatchers.IO) {
         val bytes = getBytes(fileUrl(fileName))
         val text = decodeSnapshotBytes(bytes)
-        return parseHouseSnapshot(parseJsonBody(text))
+        withContext(Dispatchers.Default) {
+            parseHouseSnapshot(parseJsonBody(text))
+        }
     }
 
     fun fileUrl(fileName: String): String {
@@ -31,13 +39,10 @@ class SnapshotApi(
         return fileBaseUrl.trimEnd('/') + "/" + trimmed
     }
 
-    private suspend fun getText(url: String): String = getBytes(url).toString(Charsets.UTF_8)
-
     private suspend fun getBytes(url: String): ByteArray = withContext(Dispatchers.IO) {
         val request = Request.Builder()
             .url(url)
             .header("Accept", "application/json, application/gzip, application/octet-stream")
-            .header("Cache-Control", "no-cache")
             .build()
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {

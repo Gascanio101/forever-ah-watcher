@@ -29,6 +29,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -64,6 +66,38 @@ import java.time.ZoneId
 private val Y_AXIS_WIDTH = 72.dp
 private val PLOT_RIGHT = 8.dp
 private val PLOT_TOP = 8.dp
+
+/**
+ * Reusable [Path] instances for the series drawing. Paths are reset and refilled in place so that
+ * dragging/scrubbing does not allocate three new paths per Canvas frame.
+ */
+private class ChartPaths {
+    val line = Path()
+    val area = Path()
+    val median = Path()
+
+    fun reset() {
+        line.reset()
+        area.reset()
+        median.reset()
+    }
+}
+
+/**
+ * Memoizes [TextLayoutResult]s per exact string for a fixed [style], so repeated axis labels
+ * ("22", "00", "02", ... "22", copper ticks, date labels) are measured once instead of per frame.
+ */
+@Composable
+private fun rememberLabelMeasurer(style: TextStyle): (String) -> TextLayoutResult {
+    val measurer: TextMeasurer = rememberTextMeasurer()
+    val cache = remember(style) { HashMap<String, TextLayoutResult>() }
+    return remember(style, measurer) {
+        val measure: (String) -> TextLayoutResult = { text ->
+            cache.getOrPut(text) { measurer.measure(text, style) }
+        }
+        measure
+    }
+}
 
 @Composable
 fun PriceHistoryChart(
@@ -123,8 +157,10 @@ private fun FixedPriceHistoryChart(
     val grid = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val targetColor = MaterialTheme.colorScheme.tertiary
-    val measurer = rememberTextMeasurer()
     val labelStyle = TextStyle(color = labelColor, fontSize = 11.sp)
+    val measureLabel = rememberLabelMeasurer(labelStyle)
+    val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(12f, 10f)) }
+    val paths = remember { ChartPaths() }
     val density = LocalDensity.current
     val zone = remember { ZoneId.systemDefault() }
 
@@ -176,7 +212,7 @@ private fun FixedPriceHistoryChart(
         priceTicks(scale).forEach { tick ->
             val y = yOf(tick)
             drawLine(grid, Offset(left, y), Offset(size.width - right, y), strokeWidth = 1f)
-            val text = measurer.measure(formatCopper(tick), labelStyle)
+            val text = measureLabel(formatCopper(tick))
             drawText(
                 textLayoutResult = text,
                 topLeft = Offset(
@@ -186,7 +222,7 @@ private fun FixedPriceHistoryChart(
             )
         }
         val ticks = historyTickTimes(startMs, endMs)
-        val tickTexts = ticks.map { tick -> measurer.measure(formatHistoryTick(tick, range, zone), labelStyle) }
+        val tickTexts = ticks.map { tick -> measureLabel(formatHistoryTick(tick, range, zone)) }
         val tickLefts = placeAxisLabels(
             centersPx = ticks.map(::xOf),
             widthsPx = tickTexts.map { it.size.width.toFloat() },
@@ -201,8 +237,8 @@ private fun FixedPriceHistoryChart(
             )
         }
 
-        drawSeries(samples, ::xOf, ::yOf, top + plotHeight, line, median)
-        drawTarget(targetCopper, ::yOf, left, size.width - right, targetColor)
+        drawSeries(samples, paths, ::xOf, ::yOf, top + plotHeight, line, median)
+        drawTarget(targetCopper, ::yOf, left, size.width - right, targetColor, dashEffect)
         drawSelection(samples, selectedIndex, ::xOf, ::yOf, top, top + plotHeight, line)
     }
 }
@@ -225,23 +261,26 @@ private fun SegmentPriceHistoryChart(
         segmentMarks(startMs, endMs, segmentHours, zone)
     }
     val bottom = if (range == HistoryRange.DAYS_7) 46.dp else 28.dp
-    val measurer = rememberTextMeasurer()
     val hourStyle = TextStyle(color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+    val measureLabel = rememberLabelMeasurer(hourStyle)
     val density = LocalDensity.current
     val scroll = rememberScrollState()
     var slider by remember(range, startMs, endMs) { mutableFloatStateOf(CHART_SLIDER_LATEST) }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val viewportDp = (maxWidth - Y_AXIS_WIDTH).coerceAtLeast(1.dp)
-        val labelMinPx = measurer.measure("22", hourStyle).size.width + with(density) { 8.dp.toPx() }
-        val plan = chartScrollPlan(
-            range = range,
-            startMs = startMs,
-            endMs = endMs,
-            viewportWidthPx = with(density) { viewportDp.toPx() },
-            hourLabelMinPx = labelMinPx,
-        )
-        LaunchedEffect(range, startMs, endMs, plan.scrolls, slider, scroll.maxValue) {
+        val viewportWidthPx = with(density) { viewportDp.toPx() }
+        val labelMinPx = measureLabel("22").size.width + with(density) { 8.dp.toPx() }
+        val plan = remember(range, startMs, endMs, viewportWidthPx, labelMinPx) {
+            chartScrollPlan(
+                range = range,
+                startMs = startMs,
+                endMs = endMs,
+                viewportWidthPx = viewportWidthPx,
+                hourLabelMinPx = labelMinPx,
+            )
+        }
+        LaunchedEffect(range, startMs, endMs, plan.scrolls, slider) {
             if (plan.scrolls && scroll.maxValue > 0) {
                 scroll.scrollTo(sliderToScrollPx(slider, scroll.maxValue))
             }
@@ -293,14 +332,14 @@ private fun SegmentPriceHistoryChart(
 private fun YAxisLabels(scale: PriceScale, bottom: Dp, modifier: Modifier) {
     val grid = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
     val labelStyle = TextStyle(color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
-    val measurer = rememberTextMeasurer()
+    val measureLabel = rememberLabelMeasurer(labelStyle)
     Canvas(modifier) {
         val top = PLOT_TOP.toPx()
         val plotHeight = (size.height - top - bottom.toPx()).coerceAtLeast(1f)
         fun yOf(price: Long): Float = top + (1f - priceFraction(price, scale)) * plotHeight
         priceTicks(scale).forEach { tick ->
             val y = yOf(tick)
-            val text = measurer.measure(formatCopper(tick), labelStyle)
+            val text = measureLabel(formatCopper(tick))
             drawText(
                 textLayoutResult = text,
                 topLeft = Offset(
@@ -334,9 +373,12 @@ private fun SegmentPlot(
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val dateColor = MaterialTheme.colorScheme.onSurface
     val targetColor = MaterialTheme.colorScheme.tertiary
-    val measurer = rememberTextMeasurer()
     val hourStyle = TextStyle(color = labelColor, fontSize = 11.sp)
     val dateStyle = TextStyle(color = dateColor, fontSize = 11.sp)
+    val measureHour = rememberLabelMeasurer(hourStyle)
+    val measureDate = rememberLabelMeasurer(dateStyle)
+    val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(12f, 10f)) }
+    val paths = remember { ChartPaths() }
     val density = LocalDensity.current
 
     fun indexAt(x: Float, width: Float): Int? {
@@ -390,7 +432,7 @@ private fun SegmentPlot(
                 strokeWidth = if (mark.dayDivider) 2.5.dp.toPx() else 1.dp.toPx(),
             )
         }
-        val hourTexts = marks.map { mark -> measurer.measure(mark.hourLabel, hourStyle) }
+        val hourTexts = marks.map { mark -> measureHour(mark.hourLabel) }
         val hourLefts = placeAxisLabels(
             centersPx = marks.map { mark -> xOf(mark.epochMs) },
             widthsPx = hourTexts.map { it.size.width.toFloat() },
@@ -405,7 +447,7 @@ private fun SegmentPlot(
         if (showDates) {
             val dateMarks = marks.mapIndexedNotNull { index, mark ->
                 val date = mark.dateLabel ?: return@mapIndexedNotNull null
-                Triple(index, mark, measurer.measure(date, dateStyle))
+                Triple(index, mark, measureDate(date))
             }
             val dateLefts = placeAxisLabels(
                 centersPx = dateMarks.map { (_, mark, _) -> xOf(mark.epochMs) },
@@ -419,14 +461,15 @@ private fun SegmentPlot(
             }
         }
 
-        drawSeries(samples, ::xOf, ::yOf, top + plotHeight, line, median)
-        drawTarget(targetCopper, ::yOf, 0f, size.width - right, targetColor)
+        drawSeries(samples, paths, ::xOf, ::yOf, top + plotHeight, line, median)
+        drawTarget(targetCopper, ::yOf, 0f, size.width - right, targetColor, dashEffect)
         drawSelection(samples, selectedIndex, ::xOf, ::yOf, top, top + plotHeight, line)
     }
 }
 
 private fun DrawScope.drawSeries(
     samples: List<ChartSample>,
+    paths: ChartPaths,
     xOf: (Long) -> Float,
     yOf: (Long) -> Float,
     baseline: Float,
@@ -438,8 +481,9 @@ private fun DrawScope.drawSeries(
         drawCircle(line, radius = 5.dp.toPx(), center = Offset(xOf(sample.epochMs), yOf(sample.price)))
         return
     }
-    val linePath = Path()
-    val area = Path()
+    val linePath = paths.line
+    val area = paths.area
+    paths.reset()
     samples.forEachIndexed { index, sample ->
         val x = xOf(sample.epochMs)
         val y = yOf(sample.price)
@@ -456,7 +500,7 @@ private fun DrawScope.drawSeries(
     area.close()
     drawPath(area, line.copy(alpha = 0.18f))
 
-    val medianPath = Path()
+    val medianPath = paths.median
     var medianStarted = false
     samples.forEach { sample ->
         val value = sample.median ?: return@forEach
@@ -481,6 +525,7 @@ private fun DrawScope.drawTarget(
     left: Float,
     right: Float,
     color: Color,
+    pathEffect: PathEffect,
 ) {
     if (targetCopper == null || targetCopper < 0) return
     val y = yOf(targetCopper)
@@ -489,7 +534,7 @@ private fun DrawScope.drawTarget(
         start = Offset(left, y),
         end = Offset(right, y),
         strokeWidth = 2.dp.toPx(),
-        pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 10f)),
+        pathEffect = pathEffect,
     )
 }
 

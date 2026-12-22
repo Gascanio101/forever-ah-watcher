@@ -15,6 +15,7 @@ import dev.gabs.foreverahwatcher.domain.hourlyCacheIsFresh
 import dev.gabs.foreverahwatcher.domain.payloadIsReusable
 import dev.gabs.foreverahwatcher.domain.mergeCatalog
 import dev.gabs.foreverahwatcher.domain.searchCatalog
+import dev.gabs.foreverahwatcher.domain.topN
 import dev.gabs.foreverahwatcher.domain.sliceHistory
 import java.time.Instant
 import org.junit.Assert.assertEquals
@@ -40,6 +41,19 @@ class LocalSearchAndCacheTest {
         assertTrue(searchCatalog(catalog, "cloth").map { it.name }.containsAll(listOf("Linen Cloth", "Wool Cloth", "Silk Cloth")))
         assertTrue(searchCatalog(catalog, "x").isEmpty())
         assertTrue(searchCatalog(catalog, "zz").isEmpty())
+        assertEquals(listOf("Linen Cloth", "Runecloth", "Silk Cloth"), searchCatalog(catalog, "cloth", limit = 3).map { it.name })
+    }
+
+    @Test
+    fun topNKeepsTheSameOrderAsAFullSort() {
+        val values = listOf(9, 1, 7, 3, 3, 8, 2, 5)
+        val order = compareBy<Int> { it }
+        assertEquals(values.sortedWith(order).take(3), topN(values, 3, order))
+        assertEquals(values.sortedWith(order), topN(values, 20, order))
+        assertTrue(topN(values, 0, order).isEmpty())
+        val byLengthThenName = compareBy<String> { it.length }.thenBy { it }
+        val names = listOf("Wool Cloth", "Silk Cloth", "Linen Cloth", "Runecloth", "Felt")
+        assertEquals(names.sortedWith(byLengthThenName).take(2), topN(names, 2, byLengthThenName))
     }
 
     @Test

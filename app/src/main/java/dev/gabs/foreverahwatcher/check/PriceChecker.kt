@@ -94,11 +94,10 @@ class PriceChecker(
                     throw e
                 } catch (e: Exception) {
                     if (e.isRetryable()) retryable++
-                    dao.update(
-                        watch.copy(
-                            lastCheckedAtEpochMs = clock(),
-                            lastError = describeFailure(e),
-                        ),
+                    dao.updateCheckError(
+                        id = watch.id,
+                        lastCheckedAtEpochMs = clock(),
+                        lastError = describeFailure(e),
                     )
                 }
             }
