@@ -47,6 +47,9 @@ interface CatalogDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun savePayload(row: PayloadCacheEntity)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun savePayloads(rows: List<PayloadCacheEntity>)
+
     @Query("DELETE FROM payload_cache WHERE kind = :kind AND cacheKey = :cacheKey")
     suspend fun deletePayload(kind: String, cacheKey: String)
 }

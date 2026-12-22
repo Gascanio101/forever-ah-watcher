@@ -25,10 +25,10 @@ fun CatalogSyncDialog(
     AlertDialog(
         onDismissRequest = onHide,
         modifier = Modifier.testTag(CATALOG_SYNC_DIALOG_TAG),
-        title = { Text("Updating item catalog") },
+        title = { Text(if (progress.phase == "snapshot") "Loading market snapshot" else "Updating item catalog") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val fraction = progress.percent?.div(100f)
+                val fraction = if (progress.phase == "snapshot") null else progress.percent?.div(100f)
                 if (fraction != null) {
                     LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
                 } else {
@@ -36,10 +36,10 @@ fun CatalogSyncDialog(
                 }
                 Text(progress.pageLabel, style = MaterialTheme.typography.bodyMedium)
                 Text(progress.itemsLabel, style = MaterialTheme.typography.bodyMedium)
-                progress.percent?.let { percent ->
+                progress.percent?.takeIf { progress.phase != "snapshot" }?.let { percent ->
                     Text("$percent%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                progress.sampleName?.takeIf { it.isNotBlank() }?.let { sample ->
+                progress.sampleName?.takeIf { it.isNotBlank() && progress.phase != "snapshot" }?.let { sample ->
                     Text(
                         "Latest: $sample",
                         style = MaterialTheme.typography.bodySmall,

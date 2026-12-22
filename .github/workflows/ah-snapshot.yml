@@ -1,0 +1,49 @@
+name: AH snapshot
+
+on:
+  schedule:
+    - cron: "15 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if last_snapshot for house 18 is unchanged
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build snapshot
+        env:
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
+        run: python3 scripts/build_snapshot.py --out-dir snapshot-out
+
+      - name: Publish orphan ah-snapshots branch
+        if: ${{ hashFiles('snapshot-out/manifest.json') != '' }}
+        run: |
+          set -euo pipefail
+          changed="$(python3 -c 'import json; print(str(json.load(open("snapshot-out/status.json"))["changed"]).lower())')"
+          if [ "$changed" != "true" ]; then
+            echo "Snapshot unchanged; nothing to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ah-snapshots
+          git rm -rf .
+          cp snapshot-out/manifest.json snapshot-out/snapshot-house-18.json.gz .
+          git add manifest.json snapshot-house-18.json.gz
+          git commit -m "Publish hourly AH snapshot for house 18"
+          git push --force origin ah-snapshots

@@ -48,11 +48,16 @@ data class CatalogSyncProgress(
 
     val pageLabel: String
         get() = when {
+            phase == "snapshot" -> "Downloading market snapshot…"
             phase == "history" && pageCount > 0 -> "Caching profession charts $page / $pageCount"
             pageCount > 0 -> "Fetching page $page / $pageCount"
             else -> "Fetching catalog…"
         }
 
     val itemsLabel: String
-        get() = "$itemsCached items cached"
+        get() = if (phase == "snapshot") {
+            if (itemsCached > 0) "$itemsCached items cached" else "Importing catalog and profession charts"
+        } else {
+            "$itemsCached items cached"
+        }
 }
