@@ -20,6 +20,7 @@ SNAPSHOT = "2026-12-22T09:02:30Z"
 
 
 class MockAhHandler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
     snapshot = SNAPSHOT
     manifest_snapshot = None
     requests: list[str] = []
@@ -141,7 +142,7 @@ class BuildSnapshotTest(unittest.TestCase):
         self.thread.start()
         host, port = self.server.server_address
         self.base = f"http://{host}:{port}"
-        self.client = build_snapshot.HttpClient(spacing_s=0)
+        self.client = build_snapshot.HttpClient(spacing_s=0, max_in_flight=1)
 
     def tearDown(self) -> None:
         self.server.shutdown()
@@ -225,6 +226,27 @@ class BuildSnapshotTest(unittest.TestCase):
             )
             self.assertTrue(rebuilt["changed"])
             self.assertTrue((out / "snapshot-house-18.json.gz").exists())
+
+    def test_market_pages_use_the_api_limit_of_200(self) -> None:
+        self.assertEqual(200, build_snapshot.MARKET_PAGE_SIZE)
+        with TemporaryDirectory() as tmp:
+            build_snapshot.build_snapshot(
+                out_dir=Path(tmp),
+                api_base=self.base,
+                manifest_url=f"{self.base}/manifest.json",
+                assets_dir=ASSETS,
+                force=True,
+                client=self.client,
+            )
+            market_calls = [path for path in MockAhHandler.requests if "/market" in path]
+            self.assertTrue(market_calls)
+            self.assertTrue(all("limit=200" in path for path in market_calls))
+
+    def test_parallel_history_fetch_keeps_every_item(self) -> None:
+        client = build_snapshot.HttpClient(spacing_s=0, max_in_flight=4)
+        ids = build_snapshot.profession_ah_material_ids(ASSETS)[:8]
+        histories = build_snapshot.fetch_profession_histories(client, self.base, 18, ids)
+        self.assertEqual(set(str(item_id) for item_id in ids), set(histories))
 
 
 if __name__ == "__main__":

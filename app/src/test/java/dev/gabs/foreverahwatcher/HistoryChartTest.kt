@@ -24,6 +24,7 @@ import dev.gabs.foreverahwatcher.domain.formatCopper
 import dev.gabs.foreverahwatcher.domain.formatHistoryTick
 import dev.gabs.foreverahwatcher.domain.historyWindow
 import dev.gabs.foreverahwatcher.domain.nearestSampleIndex
+import dev.gabs.foreverahwatcher.domain.placeAxisLabels
 import dev.gabs.foreverahwatcher.domain.priceFraction
 import dev.gabs.foreverahwatcher.domain.priceScale
 import dev.gabs.foreverahwatcher.domain.segmentMarks
@@ -135,7 +136,7 @@ class HistoryChartTest {
         assertEquals("22c", formatCopper(22))
         assertEquals("1g 5c", formatCopper(10_005))
         assertEquals(
-            "15:37",
+            "15",
             formatHistoryTick(Instant.parse("2026-12-19T15:37:00Z").toEpochMilli(), HistoryRange.HOURS_24, ZoneOffset.UTC),
         )
         assertEquals(
@@ -174,10 +175,39 @@ class HistoryChartTest {
         marks.zipWithNext().forEach { (left, right) ->
             assertEquals(2L * 60L * 60L * 1000L, right.epochMs - left.epochMs)
         }
-        assertEquals("16:00", marks.first().hourLabel)
+        assertEquals("16", marks.first().hourLabel)
         val midnight = marks.single { it.dayDivider }
-        assertEquals("00:00", midnight.hourLabel)
+        assertEquals("00", midnight.hourLabel)
         assertEquals("Sat 19", midnight.dateLabel)
+        assertTrue(marks.all { it.hourLabel.length == 2 && it.hourLabel.all(Char::isDigit) })
+    }
+
+    @Test
+    fun axisLabelsStayInsideTheCanvasAndKeepAMinimumGap() {
+        val widths = List(12) { 18f }
+        val centers = (0 until 12).map { index -> index * 22f }
+        val lefts = placeAxisLabels(
+            centersPx = centers,
+            widthsPx = widths,
+            minLeftPx = 0f,
+            maxRightPx = 264f,
+            minGapPx = 4f,
+        )
+        assertEquals(12, lefts.size)
+        assertTrue(lefts.first() >= 0f)
+        assertTrue(lefts.last() + widths.last() <= 264f)
+        lefts.zipWithNext().forEachIndexed { index, (left, right) ->
+            assertTrue(right >= left + widths[index] + 4f - 0.01f)
+        }
+
+        val edgeCenters = listOf(0f, 20f, 250f, 264f)
+        val edgeWidths = listOf(18f, 18f, 18f, 18f)
+        val edgeLefts = placeAxisLabels(edgeCenters, edgeWidths, 0f, 264f, 4f)
+        assertEquals(0f, edgeLefts.first(), 0.01f)
+        assertTrue(edgeLefts.last() + 18f <= 264f + 0.01f)
+        edgeLefts.zipWithNext().forEachIndexed { index, (left, right) ->
+            assertTrue(right + 0.01f >= left + edgeWidths[index] + 4f)
+        }
     }
 
     @Test

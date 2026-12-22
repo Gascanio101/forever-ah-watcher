@@ -70,6 +70,7 @@ class AppContainer(
         store = localStore,
         settings = settings,
         professions = { professions },
+        liveApi = api,
     )
 
     val checker = PriceChecker(
