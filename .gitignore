@@ -12,3 +12,5 @@ captures/
 output-metadata.json
 snapshot-out/
 local.properties
+__pycache__/
+*.pyc
