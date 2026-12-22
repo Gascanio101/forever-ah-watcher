@@ -3,12 +3,15 @@ package dev.gabs.foreverahwatcher
 import android.content.Context
 import dev.gabs.foreverahwatcher.check.PriceChecker
 import dev.gabs.foreverahwatcher.BuildConfig
+import androidx.room.withTransaction
 import dev.gabs.foreverahwatcher.data.api.ForeverAhApi
 import dev.gabs.foreverahwatcher.data.api.GitHubReleaseApi
+import dev.gabs.foreverahwatcher.data.api.SnapshotApi
 import dev.gabs.foreverahwatcher.data.api.TkApi
 import dev.gabs.foreverahwatcher.data.api.parseHouses
 import dev.gabs.foreverahwatcher.data.api.parseJsonBody
 import dev.gabs.foreverahwatcher.data.LocalMarketStore
+import dev.gabs.foreverahwatcher.data.SnapshotHydrator
 import dev.gabs.foreverahwatcher.data.loadProfessionCatalog
 import dev.gabs.foreverahwatcher.data.loadTrainerCatalog
 import dev.gabs.foreverahwatcher.domain.TrainerUnlock
@@ -33,6 +36,7 @@ class AppContainer(
     val httpClient: OkHttpClient = http
     val api = ForeverAhApi(httpClient)
     val tkApi = TkApi(httpClient)
+    val snapshots = SnapshotApi(httpClient)
     val updates = GitHubReleaseApi(httpClient, BuildConfig.VERSION_NAME)
     val cacheDir = appContext.cacheDir
     val database = AppDatabase.create(appContext)
@@ -51,7 +55,18 @@ class AppContainer(
     val tkCache = ItemMemoryCache<String, TkItemHistory>()
     val professions: List<Profession> = loadProfessionCatalog(appContext)
     val trainers: List<TrainerUnlock> = loadTrainerCatalog(appContext)
-    val localStore = LocalMarketStore(database.catalogDao(), api)
+    val localStore = LocalMarketStore(
+        dao = database.catalogDao(),
+        api = api,
+        professionDao = database.professionDao(),
+        transact = { work -> database.withTransaction { work() } },
+    )
+    val snapshotHydrator = SnapshotHydrator(
+        api = snapshots,
+        store = localStore,
+        settings = settings,
+        professions = { professions },
+    )
 
     val checker = PriceChecker(
         api = api,

@@ -1,11 +1,14 @@
 # Forever AH Watcher — Product Backlog
 
 - **App package:** `dev.gabs.foreverahwatcher` (Android — Kotlin, Jetpack Compose, Material 3, Room, WorkManager, Coil)
-- **Current version:** `v1.5.1` (`versionCode` 17)
+- **Current version:** `v1.6.0` (`versionCode` 18)
 - **Releases:** https://github.com/Gascanio101/forever-ah-watcher/releases
 - **Default AH:** EU PvP — Alliance (`eu-110`, `house_key` `18` on `forever-ah.com/v1`, `eu-2-110` on `auctionhouse.tk.gg`)
 
 ---
+
+## Shipped (through v1.6.0)
+- Hourly GitHub Actions snapshot for house 18, published to the orphan `ah-snapshots` branch. The app hydrates Room from one gzipped file in a couple of HTTP calls, skips the download when `last_snapshot` is unchanged, and falls back to the direct Forever AH catalog crawl when the snapshot is missing or the selected house is not covered.
 
 ## Shipped (through v1.5.1)
 - Snapshot-aware local cache: item detail, charts, catalog quotes, and profession materials reuse Room data until Forever AH `last_snapshot` changes. Catalog sync stores current prices, 24h/7d/30d slice one hourly 30d series, and re-entering an item on the same snapshot does not refetch.

@@ -20,10 +20,14 @@ import dev.gabs.foreverahwatcher.domain.historyDonors
 import dev.gabs.foreverahwatcher.domain.itemCacheKey
 import dev.gabs.foreverahwatcher.domain.payloadIsReusable
 import dev.gabs.foreverahwatcher.domain.normalizeSearchQuery
+import dev.gabs.foreverahwatcher.domain.periodMedianCopper
+import dev.gabs.foreverahwatcher.domain.professionAhIds
 import dev.gabs.foreverahwatcher.domain.professionCatalogItems
 import dev.gabs.foreverahwatcher.domain.searchCatalog
 import dev.gabs.foreverahwatcher.domain.searchQueryReady
 import dev.gabs.foreverahwatcher.domain.sliceHistory
+import dev.gabs.foreverahwatcher.data.db.ProfessionDao
+import dev.gabs.foreverahwatcher.data.db.ProfessionQuoteEntity
 import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
@@ -33,6 +37,8 @@ class LocalMarketStore(
     private val dao: CatalogDao,
     private val api: ForeverAhApi,
     private val clock: () -> Long = { System.currentTimeMillis() },
+    private val professionDao: ProfessionDao? = null,
+    private val transact: suspend (suspend () -> Unit) -> Unit = { work -> work() },
 ) {
     private val catalogGate = Mutex()
 
@@ -148,6 +154,88 @@ class LocalMarketStore(
         }
     }
 
+    suspend fun importHouseSnapshot(
+        snapshot: HouseSnapshot,
+        professions: List<Profession>,
+    ) {
+        catalogGate.withLock {
+            transact {
+                val now = clock()
+                val houseKey = snapshot.houseKey
+                val lastSnapshot = snapshot.lastSnapshot
+                snapshot.marketItems.chunked(IMPORT_CHUNK).forEach { chunk ->
+                    dao.upsertItems(chunk.map { catalogEntity(it.item) })
+                }
+                val payloads = ArrayList<PayloadCacheEntity>(
+                    snapshot.marketItems.size * 2 + snapshot.professionHistory30d.size,
+                )
+                snapshot.marketItems.forEach { row ->
+                    val ts = row.ts ?: lastSnapshot
+                    payloads += PayloadCacheEntity(
+                        kind = KIND_LATEST,
+                        cacheKey = itemCacheKey(houseKey, row.item.itemId),
+                        json = encodeLatest(CachedLatest(row.minUnit, ts)),
+                        snapshot = lastSnapshot,
+                        fetchedAtEpochMs = now,
+                    )
+                    if (row.stats.marketValue != null ||
+                        row.stats.historicalValue != null ||
+                        row.stats.trendPct != null ||
+                        row.stats.soldPerDay != null ||
+                        row.stats.daysSeen != null
+                    ) {
+                        payloads += PayloadCacheEntity(
+                            kind = KIND_STATS,
+                            cacheKey = itemCacheKey(houseKey, row.item.itemId),
+                            json = encodeStats(row.stats),
+                            snapshot = lastSnapshot,
+                            fetchedAtEpochMs = now,
+                        )
+                    }
+                }
+                snapshot.professionHistory30d.forEach { (itemId, series) ->
+                    payloads += PayloadCacheEntity(
+                        kind = KIND_HISTORY,
+                        cacheKey = historyCacheKey(houseKey, itemId, HistoryRange.DAYS_30.name),
+                        json = encodeHistory(series),
+                        snapshot = lastSnapshot,
+                        fetchedAtEpochMs = now,
+                    )
+                }
+                payloads.chunked(IMPORT_CHUNK).forEach { dao.savePayloads(it) }
+                val marketById = snapshot.marketItems.associateBy { it.item.itemId }
+                val quoteIds = professions.flatMap(::professionAhIds).distinct()
+                val quotes = quoteIds.map { itemId ->
+                    val row = marketById[itemId]
+                    val series = snapshot.professionHistory30d[itemId]
+                    val end = series?.points?.mapNotNull { point ->
+                        point.ts?.let { raw -> runCatching { Instant.parse(raw).toEpochMilli() }.getOrNull() }
+                    }?.maxOrNull()
+                    ProfessionQuoteEntity(
+                        houseKey = houseKey,
+                        itemId = itemId,
+                        minUnit = row?.minUnit,
+                        median24 = end?.let { periodMedianCopper(series!!.points, it, 24) } ?: row?.medianUnit,
+                        median7d = end?.let { periodMedianCopper(series!!.points, it, 24 * 7) } ?: row?.medianUnit,
+                        median30d = end?.let { periodMedianCopper(series!!.points, it, 24 * 30) } ?: row?.medianUnit,
+                        snapshot = lastSnapshot,
+                        fetchedAtEpochMs = now,
+                    )
+                }
+                if (quotes.isNotEmpty()) professionDao?.saveQuotes(quotes)
+                dao.saveSync(
+                    CatalogSyncEntity(
+                        houseKey = houseKey,
+                        fetchedAtEpochMs = now,
+                        snapshot = lastSnapshot,
+                        itemCount = dao.itemCount(),
+                        complete = true,
+                    ),
+                )
+            }
+        }
+    }
+
     suspend fun latest(houseKey: Int, itemId: Long, snapshot: String?, force: Boolean): CachedLatest? {
         if (force) return null
         val row = freshPayload(KIND_LATEST, itemCacheKey(houseKey, itemId), snapshot) ?: return null
@@ -242,6 +330,7 @@ class LocalMarketStore(
         const val KIND_STATS = "stats"
         const val KIND_HISTORY = "history"
         const val KIND_TK = "tk"
+        private const val IMPORT_CHUNK = 400
     }
 }
 
