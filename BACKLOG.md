@@ -1,11 +1,14 @@
 # Forever AH Watcher — Product Backlog
 
 - **App package:** `dev.gabs.foreverahwatcher` (Android — Kotlin, Jetpack Compose, Material 3, Room, WorkManager, Coil)
-- **Current version:** `v1.6.0` (`versionCode` 18)
+- **Current version:** `v1.7.0` (`versionCode` 19)
 - **Releases:** https://github.com/Gascanio101/forever-ah-watcher/releases
 - **Default AH:** EU PvP — Alliance (`eu-110`, `house_key` `18` on `forever-ah.com/v1`, `eu-2-110` on `auctionhouse.tk.gg`)
 
 ---
+
+## Shipped (through v1.7.0)
+- Profit Finder bottom tab next to Professions: Craft Flips ranked from the local Room catalog and bundled recipes, Top Movers vs 14-day market value, and a Break-Even & margin thresholds card on every craftable Item Detail. Margin step (`5%` / `10%`) is shared and persisted. Hourly EU snapshots run at `:22`.
 
 ## Shipped (through v1.6.0)
 - Hourly GitHub Actions snapshot for house 18, published to the orphan `ah-snapshots` branch. The app hydrates Room from one gzipped file in a couple of HTTP calls, skips the download when `last_snapshot` is unchanged, and falls back to the direct Forever AH catalog crawl when the snapshot is missing or the selected house is not covered.
@@ -42,7 +45,7 @@
 ---
 
 ## Backlog — Core Expansions & Differentiators
-6. **Zero-login character sync (`Name + Region`)** — Pull a character's current professions, skill points, and recipes via Blizzard's WoW Forever Profile API (`profile-forever-eu`, `firstname-surname`, level 10+) to auto-check completed profession brackets.
+6. **Battle.net / WoW: Forever Account & Character Sync (`profile-forever-eu`)** — Pull a character's current professions, skill points, and recipes via Blizzard's WoW Forever Profile API (`profile-forever-eu`, `firstname-surname`, level 10+) to auto-check completed profession brackets.
 7. **Merchant's Favor & Craftsman's Writs optimizer (Forever-exclusive)** — Live ranking of the cheapest AH items per point of Merchant's Favor (Waylaid Crates) and Craftsman's Writs reputation.
 8. **Crafting profit ranked by daily sales volume** — Live mat-cost vs. sale-price margins after AH cuts, ranked by gold/day or units sold/day using 24h sold volume so crafters avoid illiquid traps.
 9. **Vendor-flip & Arcane Salvager (Boosted Disenchanting) scanner** — Dedicated deals feed highlighting items listed below NPC vendor price or below expected disenchant value with a loss-risk indicator.

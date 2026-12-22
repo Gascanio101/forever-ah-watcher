@@ -1,0 +1,3278 @@
+{
+  "version": 1,
+  "ahCut": 0.05,
+  "recipes": [
+    {
+      "itemId": 6218,
+      "name": "Runed Copper Rod",
+      "professionId": "enchanting",
+      "professionName": "Enchanting",
+      "yield": 1,
+      "matsSummary": "1 Copper Rod + 1 Mote of Magic + 1 Lesser Magic Essence",
+      "vendorSellCopper": 24,
+      "mats": [
+        {
+          "itemId": 6217,
+          "name": "Copper Rod",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 124
+        },
+        {
+          "itemId": 900001,
+          "name": "Mote of Magic",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 10938,
+          "name": "Lesser Magic Essence",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 11287,
+      "name": "Lesser Magic Wand",
+      "professionId": "enchanting",
+      "professionName": "Enchanting",
+      "yield": 1,
+      "matsSummary": "1 Simple Wood + 1 Lesser Magic Essence",
+      "vendorSellCopper": 110,
+      "mats": [
+        {
+          "itemId": 4470,
+          "name": "Simple Wood",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 38
+        },
+        {
+          "itemId": 10938,
+          "name": "Lesser Magic Essence",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 6339,
+      "name": "Runed Silver Rod",
+      "professionId": "enchanting",
+      "professionName": "Enchanting",
+      "yield": 1,
+      "matsSummary": "1 Silver Rod + 6 Strange Dust + 3 Greater Magic Essence + 1 Shadowgem",
+      "vendorSellCopper": 24,
+      "mats": [
+        {
+          "itemId": 6338,
+          "name": "Silver Rod",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 10940,
+          "name": "Strange Dust",
+          "quantity": 6,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 10939,
+          "name": "Greater Magic Essence",
+          "quantity": 3,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 1210,
+          "name": "Shadowgem",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 11130,
+      "name": "Runed Golden Rod",
+      "professionId": "enchanting",
+      "professionName": "Enchanting",
+      "yield": 1,
+      "matsSummary": "1 Golden Rod + 1 Iridescent Pearl + 2 Greater Astral Essence + 2 Soul Dust",
+      "vendorSellCopper": 500,
+      "mats": [
+        {
+          "itemId": 11128,
+          "name": "Golden Rod",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 5500,
+          "name": "Iridescent Pearl",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 11082,
+          "name": "Greater Astral Essence",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 11083,
+          "name": "Soul Dust",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 11145,
+      "name": "Runed Truesilver Rod",
+      "professionId": "enchanting",
+      "professionName": "Enchanting",
+      "yield": 1,
+      "matsSummary": "1 Truesilver Rod + 1 Black Pearl + 2 Greater Mystic Essence + 2 Vision Dust",
+      "vendorSellCopper": 1250,
+      "mats": [
+        {
+          "itemId": 11144,
+          "name": "Truesilver Rod",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 7971,
+          "name": "Black Pearl",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 11135,
+          "name": "Greater Mystic Essence",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 11137,
+          "name": "Vision Dust",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 2996,
+      "name": "Bolt of Linen Cloth",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "2 Linen Cloth",
+      "vendorSellCopper": 40,
+      "mats": [
+        {
+          "itemId": 2589,
+          "name": "Linen Cloth",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 2576,
+      "name": "White Linen Shirt",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "1 Bolt of Linen Cloth + 1 Coarse Thread + 1 Bleach",
+      "vendorSellCopper": 75,
+      "mats": [
+        {
+          "itemId": 2996,
+          "name": "Bolt of Linen Cloth",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2320,
+          "name": "Coarse Thread",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 10
+        },
+        {
+          "itemId": 2324,
+          "name": "Bleach",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 25
+        }
+      ]
+    },
+    {
+      "itemId": 2568,
+      "name": "Brown Linen Vest",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "1 Bolt of Linen Cloth + 1 Coarse Thread",
+      "vendorSellCopper": 31,
+      "mats": [
+        {
+          "itemId": 2996,
+          "name": "Bolt of Linen Cloth",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2320,
+          "name": "Coarse Thread",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 10
+        }
+      ]
+    },
+    {
+      "itemId": 7026,
+      "name": "Linen Belt",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "1 Bolt of Linen Cloth + 1 Coarse Thread",
+      "vendorSellCopper": 22,
+      "mats": [
+        {
+          "itemId": 2996,
+          "name": "Bolt of Linen Cloth",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2320,
+          "name": "Coarse Thread",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 10
+        }
+      ]
+    },
+    {
+      "itemId": 4240,
+      "name": "Woolen Bag",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "3 Bolt of Woolen Cloth + 1 Fine Thread",
+      "vendorSellCopper": 300,
+      "mats": [
+        {
+          "itemId": 2997,
+          "name": "Bolt of Woolen Cloth",
+          "quantity": 3,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2321,
+          "name": "Fine Thread",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 100
+        }
+      ]
+    },
+    {
+      "itemId": 2584,
+      "name": "Woolen Cape",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "1 Bolt of Woolen Cloth + 1 Fine Thread",
+      "vendorSellCopper": 142,
+      "mats": [
+        {
+          "itemId": 2997,
+          "name": "Bolt of Woolen Cloth",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2321,
+          "name": "Fine Thread",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 100
+        }
+      ]
+    },
+    {
+      "itemId": 2587,
+      "name": "Gray Woolen Shirt",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "2 Bolt of Woolen Cloth + 1 Fine Thread + 1 Gray Dye",
+      "vendorSellCopper": 200,
+      "mats": [
+        {
+          "itemId": 2997,
+          "name": "Bolt of Woolen Cloth",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2321,
+          "name": "Fine Thread",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 100
+        },
+        {
+          "itemId": 4340,
+          "name": "Gray Dye",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 350
+        }
+      ]
+    },
+    {
+      "itemId": 4305,
+      "name": "Bolt of Silk Cloth",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "4 Silk Cloth",
+      "vendorSellCopper": 600,
+      "mats": [
+        {
+          "itemId": 4306,
+          "name": "Silk Cloth",
+          "quantity": 4,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 5766,
+      "name": "Lesser Wizard's Robe",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "2 Bolt of Silk Cloth + 2 Fine Thread + 2 Spider's Silk",
+      "vendorSellCopper": 1338,
+      "mats": [
+        {
+          "itemId": 4305,
+          "name": "Bolt of Silk Cloth",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2321,
+          "name": "Fine Thread",
+          "quantity": 2,
+          "source": "vendor",
+          "vendorCopper": 100
+        },
+        {
+          "itemId": 3182,
+          "name": "Spider's Silk",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 7048,
+      "name": "Azure Silk Hood",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "2 Bolt of Silk Cloth + 2 Blue Dye + 1 Fine Thread",
+      "vendorSellCopper": 745,
+      "mats": [
+        {
+          "itemId": 4305,
+          "name": "Bolt of Silk Cloth",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 6260,
+          "name": "Blue Dye",
+          "quantity": 2,
+          "source": "vendor",
+          "vendorCopper": 50
+        },
+        {
+          "itemId": 2321,
+          "name": "Fine Thread",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 100
+        }
+      ]
+    },
+    {
+      "itemId": 7050,
+      "name": "Silk Headband",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "3 Bolt of Silk Cloth + 2 Fine Thread",
+      "vendorSellCopper": 999,
+      "mats": [
+        {
+          "itemId": 4305,
+          "name": "Bolt of Silk Cloth",
+          "quantity": 3,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2321,
+          "name": "Fine Thread",
+          "quantity": 2,
+          "source": "vendor",
+          "vendorCopper": 100
+        }
+      ]
+    },
+    {
+      "itemId": 4334,
+      "name": "Formal White Shirt",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "3 Bolt of Silk Cloth + 2 Bleach + 1 Fine Thread",
+      "vendorSellCopper": 550,
+      "mats": [
+        {
+          "itemId": 4305,
+          "name": "Bolt of Silk Cloth",
+          "quantity": 3,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2324,
+          "name": "Bleach",
+          "quantity": 2,
+          "source": "vendor",
+          "vendorCopper": 25
+        },
+        {
+          "itemId": 2321,
+          "name": "Fine Thread",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 100
+        }
+      ]
+    },
+    {
+      "itemId": 4339,
+      "name": "Bolt of Mageweave",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "5 Mageweave Cloth",
+      "vendorSellCopper": 1250,
+      "mats": [
+        {
+          "itemId": 4338,
+          "name": "Mageweave Cloth",
+          "quantity": 5,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 6796,
+      "name": "Red Swashbuckler's Shirt",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "3 Bolt of Silk Cloth + 2 Red Dye + 1 Silken Thread",
+      "vendorSellCopper": 750,
+      "mats": [
+        {
+          "itemId": 4305,
+          "name": "Bolt of Silk Cloth",
+          "quantity": 3,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2604,
+          "name": "Red Dye",
+          "quantity": 2,
+          "source": "vendor",
+          "vendorCopper": 50
+        },
+        {
+          "itemId": 4291,
+          "name": "Silken Thread",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 500
+        }
+      ]
+    },
+    {
+      "itemId": 7057,
+      "name": "Green Silken Shoulders",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "5 Bolt of Silk Cloth + 2 Silken Thread",
+      "vendorSellCopper": 2323,
+      "mats": [
+        {
+          "itemId": 4305,
+          "name": "Bolt of Silk Cloth",
+          "quantity": 5,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 4291,
+          "name": "Silken Thread",
+          "quantity": 2,
+          "source": "vendor",
+          "vendorCopper": 500
+        }
+      ]
+    },
+    {
+      "itemId": 7062,
+      "name": "Crimson Silk Pantaloons",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "4 Bolt of Silk Cloth + 2 Red Dye + 2 Silken Thread",
+      "vendorSellCopper": 2430,
+      "mats": [
+        {
+          "itemId": 4305,
+          "name": "Bolt of Silk Cloth",
+          "quantity": 4,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2604,
+          "name": "Red Dye",
+          "quantity": 2,
+          "source": "vendor",
+          "vendorCopper": 50
+        },
+        {
+          "itemId": 4291,
+          "name": "Silken Thread",
+          "quantity": 2,
+          "source": "vendor",
+          "vendorCopper": 500
+        }
+      ]
+    },
+    {
+      "itemId": 10001,
+      "name": "Black Mageweave Robe",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "2 Bolt of Mageweave + 3 Silken Thread",
+      "vendorSellCopper": 5257,
+      "mats": [
+        {
+          "itemId": 4339,
+          "name": "Bolt of Mageweave",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 4291,
+          "name": "Silken Thread",
+          "quantity": 3,
+          "source": "vendor",
+          "vendorCopper": 500
+        }
+      ]
+    },
+    {
+      "itemId": 10003,
+      "name": "Black Mageweave Gloves",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "2 Bolt of Mageweave + 2 Heavy Silken Thread",
+      "vendorSellCopper": 2859,
+      "mats": [
+        {
+          "itemId": 4339,
+          "name": "Bolt of Mageweave",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 8343,
+          "name": "Heavy Silken Thread",
+          "quantity": 2,
+          "source": "vendor",
+          "vendorCopper": 2000
+        }
+      ]
+    },
+    {
+      "itemId": 10024,
+      "name": "Black Mageweave Headband",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "3 Bolt of Mageweave + 2 Heavy Silken Thread",
+      "vendorSellCopper": 5421,
+      "mats": [
+        {
+          "itemId": 4339,
+          "name": "Bolt of Mageweave",
+          "quantity": 3,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 8343,
+          "name": "Heavy Silken Thread",
+          "quantity": 2,
+          "source": "vendor",
+          "vendorCopper": 2000
+        }
+      ]
+    },
+    {
+      "itemId": 10056,
+      "name": "Orange Mageweave Shirt",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "1 Bolt of Mageweave + 1 Orange Dye + 1 Heavy Silken Thread",
+      "vendorSellCopper": 1500,
+      "mats": [
+        {
+          "itemId": 4339,
+          "name": "Bolt of Mageweave",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 6261,
+          "name": "Orange Dye",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 1000
+        },
+        {
+          "itemId": 8343,
+          "name": "Heavy Silken Thread",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 2000
+        }
+      ]
+    },
+    {
+      "itemId": 14048,
+      "name": "Bolt of Runecloth",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "5 Runecloth",
+      "vendorSellCopper": 2000,
+      "mats": [
+        {
+          "itemId": 14047,
+          "name": "Runecloth",
+          "quantity": 5,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 13856,
+      "name": "Runecloth Belt",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "3 Bolt of Runecloth + 1 Rune Thread",
+      "vendorSellCopper": 5112,
+      "mats": [
+        {
+          "itemId": 14048,
+          "name": "Bolt of Runecloth",
+          "quantity": 3,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 14341,
+          "name": "Rune Thread",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 5000
+        }
+      ]
+    },
+    {
+      "itemId": 254123,
+      "name": "Runecloth Cuffs",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "4 Bolt of Runecloth + 1 Rune Thread",
+      "vendorSellCopper": 7688,
+      "mats": [
+        {
+          "itemId": 14048,
+          "name": "Bolt of Runecloth",
+          "quantity": 4,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 14341,
+          "name": "Rune Thread",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 5000
+        }
+      ]
+    },
+    {
+      "itemId": 13860,
+      "name": "Runecloth Cloak",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "4 Bolt of Runecloth + 1 Ironweb Spider Silk + 1 Rune Thread",
+      "vendorSellCopper": 8741,
+      "mats": [
+        {
+          "itemId": 14048,
+          "name": "Bolt of Runecloth",
+          "quantity": 4,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 14227,
+          "name": "Ironweb Spider Silk",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 14341,
+          "name": "Rune Thread",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 5000
+        }
+      ]
+    },
+    {
+      "itemId": 275607,
+      "name": "Swarmtender's Gloves",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "Bolt of Runecloth + 1 Small Brilliant Shard + 3 Essence of Water",
+      "vendorSellCopper": 9117,
+      "mats": [
+        {
+          "itemId": 14048,
+          "name": "Bolt of Runecloth",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 14343,
+          "name": "Small Brilliant Shard",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 7080,
+          "name": "Essence of Water",
+          "quantity": 3,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 254135,
+      "name": "Ghostweave Hood",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "Bolt of Runecloth + 3 Ghost Dye + Ironweb Spider Silk",
+      "vendorSellCopper": 13637,
+      "mats": [
+        {
+          "itemId": 14048,
+          "name": "Bolt of Runecloth",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 9210,
+          "name": "Ghost Dye",
+          "quantity": 3,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 14227,
+          "name": "Ironweb Spider Silk",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 2304,
+      "name": "Light Armor Kit",
+      "professionId": "leatherworking",
+      "professionName": "Leatherworking",
+      "yield": 1,
+      "matsSummary": "1 Light Leather",
+      "vendorSellCopper": 15,
+      "mats": [
+        {
+          "itemId": 2318,
+          "name": "Light Leather",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 4231,
+      "name": "Cured Light Hide",
+      "professionId": "leatherworking",
+      "professionName": "Leatherworking",
+      "yield": 1,
+      "matsSummary": "1 Light Hide + 1 Salt",
+      "vendorSellCopper": 110,
+      "mats": [
+        {
+          "itemId": 783,
+          "name": "Light Hide",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 4289,
+          "name": "Salt",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 50
+        }
+      ]
+    },
+    {
+      "itemId": 4246,
+      "name": "Fine Leather Belt",
+      "professionId": "leatherworking",
+      "professionName": "Leatherworking",
+      "yield": 1,
+      "matsSummary": "6 Light Leather + 2 Coarse Thread",
+      "vendorSellCopper": 125,
+      "mats": [
+        {
+          "itemId": 2318,
+          "name": "Light Leather",
+          "quantity": 6,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2320,
+          "name": "Coarse Thread",
+          "quantity": 2,
+          "source": "vendor",
+          "vendorCopper": 10
+        }
+      ]
+    },
+    {
+      "itemId": 4233,
+      "name": "Cured Medium Hide",
+      "professionId": "leatherworking",
+      "professionName": "Leatherworking",
+      "yield": 1,
+      "matsSummary": "1 Medium Hide + 1 Salt",
+      "vendorSellCopper": 200,
+      "mats": [
+        {
+          "itemId": 4232,
+          "name": "Medium Hide",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 4289,
+          "name": "Salt",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 50
+        }
+      ]
+    },
+    {
+      "itemId": 4249,
+      "name": "Dark Leather Belt",
+      "professionId": "leatherworking",
+      "professionName": "Leatherworking",
+      "yield": 1,
+      "matsSummary": "1 Fine Leather Belt + 1 Cured Medium Hide + 2 Fine Thread + 1 Gray Dye",
+      "vendorSellCopper": 703,
+      "mats": [
+        {
+          "itemId": 4246,
+          "name": "Fine Leather Belt",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 4233,
+          "name": "Cured Medium Hide",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2321,
+          "name": "Fine Thread",
+          "quantity": 2,
+          "source": "vendor",
+          "vendorCopper": 100
+        },
+        {
+          "itemId": 4340,
+          "name": "Gray Dye",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 350
+        }
+      ]
+    },
+    {
+      "itemId": 4236,
+      "name": "Cured Heavy Hide",
+      "professionId": "leatherworking",
+      "professionName": "Leatherworking",
+      "yield": 1,
+      "matsSummary": "1 Heavy Hide + 3 Salt",
+      "vendorSellCopper": 225,
+      "mats": [
+        {
+          "itemId": 4235,
+          "name": "Heavy Hide",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 4289,
+          "name": "Salt",
+          "quantity": 3,
+          "source": "vendor",
+          "vendorCopper": 50
+        }
+      ]
+    },
+    {
+      "itemId": 4265,
+      "name": "Heavy Armor Kit",
+      "professionId": "leatherworking",
+      "professionName": "Leatherworking",
+      "yield": 1,
+      "matsSummary": "5 Heavy Leather + 1 Fine Thread",
+      "vendorSellCopper": 650,
+      "mats": [
+        {
+          "itemId": 4234,
+          "name": "Heavy Leather",
+          "quantity": 5,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2321,
+          "name": "Fine Thread",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 100
+        }
+      ]
+    },
+    {
+      "itemId": 4257,
+      "name": "Green Leather Belt",
+      "professionId": "leatherworking",
+      "professionName": "Leatherworking",
+      "yield": 1,
+      "matsSummary": "1 Cured Heavy Hide + 1 Green Dye + 1 Iron Buckle + 2 Fine Thread",
+      "vendorSellCopper": 1311,
+      "mats": [
+        {
+          "itemId": 4236,
+          "name": "Cured Heavy Hide",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2605,
+          "name": "Green Dye",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 100
+        },
+        {
+          "itemId": 7071,
+          "name": "Iron Buckle",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 400
+        },
+        {
+          "itemId": 2321,
+          "name": "Fine Thread",
+          "quantity": 2,
+          "source": "vendor",
+          "vendorCopper": 100
+        }
+      ]
+    },
+    {
+      "itemId": 4259,
+      "name": "Green Leather Bracers",
+      "professionId": "leatherworking",
+      "professionName": "Leatherworking",
+      "yield": 1,
+      "matsSummary": "6 Heavy Leather + 1 Green Dye + 2 Silken Thread",
+      "vendorSellCopper": 1934,
+      "mats": [
+        {
+          "itemId": 4234,
+          "name": "Heavy Leather",
+          "quantity": 6,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2605,
+          "name": "Green Dye",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 100
+        },
+        {
+          "itemId": 4291,
+          "name": "Silken Thread",
+          "quantity": 2,
+          "source": "vendor",
+          "vendorCopper": 500
+        }
+      ]
+    },
+    {
+      "itemId": 5966,
+      "name": "Guardian Gloves",
+      "professionId": "leatherworking",
+      "professionName": "Leatherworking",
+      "yield": 1,
+      "matsSummary": "4 Heavy Leather + 1 Cured Heavy Hide + 1 Silken Thread",
+      "vendorSellCopper": 1374,
+      "mats": [
+        {
+          "itemId": 4234,
+          "name": "Heavy Leather",
+          "quantity": 4,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 4236,
+          "name": "Cured Heavy Hide",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 4291,
+          "name": "Silken Thread",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 500
+        }
+      ]
+    },
+    {
+      "itemId": 8173,
+      "name": "Thick Armor Kit",
+      "professionId": "leatherworking",
+      "professionName": "Leatherworking",
+      "yield": 1,
+      "matsSummary": "5 Thick Leather + 1 Silken Thread",
+      "vendorSellCopper": 1000,
+      "mats": [
+        {
+          "itemId": 4304,
+          "name": "Thick Leather",
+          "quantity": 5,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 4291,
+          "name": "Silken Thread",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 500
+        }
+      ]
+    },
+    {
+      "itemId": 8176,
+      "name": "Nightscape Headband",
+      "professionId": "leatherworking",
+      "professionName": "Leatherworking",
+      "yield": 1,
+      "matsSummary": "5 Thick Leather + 2 Silken Thread",
+      "vendorSellCopper": 2922,
+      "mats": [
+        {
+          "itemId": 4304,
+          "name": "Thick Leather",
+          "quantity": 5,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 4291,
+          "name": "Silken Thread",
+          "quantity": 2,
+          "source": "vendor",
+          "vendorCopper": 500
+        }
+      ]
+    },
+    {
+      "itemId": 8197,
+      "name": "Nightscape Boots",
+      "professionId": "leatherworking",
+      "professionName": "Leatherworking",
+      "yield": 1,
+      "matsSummary": "16 Thick Leather + 2 Heavy Silken Thread",
+      "vendorSellCopper": 7158,
+      "mats": [
+        {
+          "itemId": 4304,
+          "name": "Thick Leather",
+          "quantity": 16,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 8343,
+          "name": "Heavy Silken Thread",
+          "quantity": 2,
+          "source": "vendor",
+          "vendorCopper": 2000
+        }
+      ]
+    },
+    {
+      "itemId": 15407,
+      "name": "Cured Rugged Hide",
+      "professionId": "leatherworking",
+      "professionName": "Leatherworking",
+      "yield": 1,
+      "matsSummary": "1 Rugged Hide + 1 Refined Deeprock Salt",
+      "vendorSellCopper": 500,
+      "mats": [
+        {
+          "itemId": 8171,
+          "name": "Rugged Hide",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 15409,
+          "name": "Refined Deeprock Salt",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 15564,
+      "name": "Rugged Armor Kit",
+      "professionId": "leatherworking",
+      "professionName": "Leatherworking",
+      "yield": 1,
+      "matsSummary": "5 Rugged Leather",
+      "vendorSellCopper": 1000,
+      "mats": [
+        {
+          "itemId": 8170,
+          "name": "Rugged Leather",
+          "quantity": 5,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 15083,
+      "name": "Wicked Leather Gauntlets",
+      "professionId": "leatherworking",
+      "professionName": "Leatherworking",
+      "yield": 1,
+      "matsSummary": "8 Rugged Leather + 1 Black Dye + 1 Rune Thread",
+      "vendorSellCopper": 6872,
+      "mats": [
+        {
+          "itemId": 8170,
+          "name": "Rugged Leather",
+          "quantity": 8,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2325,
+          "name": "Black Dye",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 1000
+        },
+        {
+          "itemId": 14341,
+          "name": "Rune Thread",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 5000
+        }
+      ]
+    },
+    {
+      "itemId": 15071,
+      "name": "Frostsaber Boots",
+      "professionId": "leatherworking",
+      "professionName": "Leatherworking",
+      "yield": 1,
+      "matsSummary": "4 Rugged Leather + 6 Frostsaber Leather + 2 Rune Thread",
+      "vendorSellCopper": 11443,
+      "mats": [
+        {
+          "itemId": 8170,
+          "name": "Rugged Leather",
+          "quantity": 4,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 15422,
+          "name": "Frostsaber Leather",
+          "quantity": 6,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 14341,
+          "name": "Rune Thread",
+          "quantity": 2,
+          "source": "vendor",
+          "vendorCopper": 5000
+        }
+      ]
+    },
+    {
+      "itemId": 15080,
+      "name": "Heavy Scorpid Helm",
+      "professionId": "leatherworking",
+      "professionName": "Leatherworking",
+      "yield": 1,
+      "matsSummary": "8 Rugged Leather + 16 Heavy Scorpid Scale + 1 Rune Thread",
+      "vendorSellCopper": 18230,
+      "mats": [
+        {
+          "itemId": 8170,
+          "name": "Rugged Leather",
+          "quantity": 8,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 15408,
+          "name": "Heavy Scorpid Scale",
+          "quantity": 16,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 14341,
+          "name": "Rune Thread",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 5000
+        }
+      ]
+    },
+    {
+      "itemId": 19049,
+      "name": "Timbermaw Brawlers",
+      "professionId": "leatherworking",
+      "professionName": "Leatherworking",
+      "yield": 1,
+      "matsSummary": "8 Enchanted Leather + 6 Powerful Mojo + 6 Living Essence + 2 Ironweb Spider Silk",
+      "vendorSellCopper": 15576,
+      "mats": [
+        {
+          "itemId": 12810,
+          "name": "Enchanted Leather",
+          "quantity": 8,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 12804,
+          "name": "Powerful Mojo",
+          "quantity": 6,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 12803,
+          "name": "Living Essence",
+          "quantity": 6,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 14227,
+          "name": "Ironweb Spider Silk",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 247755,
+      "name": "Elixir of Minor Force",
+      "professionId": "alchemy",
+      "professionName": "Alchemy",
+      "yield": 1,
+      "matsSummary": "1 Silverleaf + 1 Empty Vial",
+      "vendorSellCopper": 25,
+      "mats": [
+        {
+          "itemId": 765,
+          "name": "Silverleaf",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 4
+        }
+      ]
+    },
+    {
+      "itemId": 5997,
+      "name": "Elixir of Minor Defense",
+      "professionId": "alchemy",
+      "professionName": "Alchemy",
+      "yield": 1,
+      "matsSummary": "1 Silverleaf + 1 Peacebloom + 1 Empty Vial",
+      "vendorSellCopper": 5,
+      "mats": [
+        {
+          "itemId": 765,
+          "name": "Silverleaf",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2447,
+          "name": "Peacebloom",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 4
+        }
+      ]
+    },
+    {
+      "itemId": 2455,
+      "name": "Minor Mana Potion",
+      "professionId": "alchemy",
+      "professionName": "Alchemy",
+      "yield": 1,
+      "matsSummary": "1 Mageroyal + 1 Peacebloom + 1 Empty Vial",
+      "vendorSellCopper": 10,
+      "mats": [
+        {
+          "itemId": 785,
+          "name": "Mageroyal",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2447,
+          "name": "Peacebloom",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 4
+        }
+      ]
+    },
+    {
+      "itemId": 2458,
+      "name": "Elixir of Minor Fortitude",
+      "professionId": "alchemy",
+      "professionName": "Alchemy",
+      "yield": 1,
+      "matsSummary": "2 Earthroot + 1 Peacebloom + 1 Empty Vial",
+      "vendorSellCopper": 15,
+      "mats": [
+        {
+          "itemId": 2449,
+          "name": "Earthroot",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2447,
+          "name": "Peacebloom",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 4
+        }
+      ]
+    },
+    {
+      "itemId": 3383,
+      "name": "Elixir of Wisdom",
+      "professionId": "alchemy",
+      "professionName": "Alchemy",
+      "yield": 1,
+      "matsSummary": "1 Mageroyal + 2 Briarthorn + 1 Empty Vial",
+      "vendorSellCopper": 100,
+      "mats": [
+        {
+          "itemId": 785,
+          "name": "Mageroyal",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2450,
+          "name": "Briarthorn",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 4
+        }
+      ]
+    },
+    {
+      "itemId": 3385,
+      "name": "Lesser Mana Potion",
+      "professionId": "alchemy",
+      "professionName": "Alchemy",
+      "yield": 1,
+      "matsSummary": "1 Mageroyal + 1 Stranglekelp + 1 Empty Vial",
+      "vendorSellCopper": 30,
+      "mats": [
+        {
+          "itemId": 785,
+          "name": "Mageroyal",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3820,
+          "name": "Stranglekelp",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 4
+        }
+      ]
+    },
+    {
+      "itemId": 6371,
+      "name": "Fire Oil",
+      "professionId": "alchemy",
+      "professionName": "Alchemy",
+      "yield": 2,
+      "matsSummary": "2 Firefin Snapper + 1 Empty Vial",
+      "vendorSellCopper": 12,
+      "mats": [
+        {
+          "itemId": 6359,
+          "name": "Firefin Snapper",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3371,
+          "name": "Empty Vial",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 4
+        }
+      ]
+    },
+    {
+      "itemId": 6373,
+      "name": "Elixir of Firepower",
+      "professionId": "alchemy",
+      "professionName": "Alchemy",
+      "yield": 1,
+      "matsSummary": "2 Fire Oil + 1 Kingsblood + 1 Leaded Vial",
+      "vendorSellCopper": 35,
+      "mats": [
+        {
+          "itemId": 6371,
+          "name": "Fire Oil",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3356,
+          "name": "Kingsblood",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 40
+        }
+      ]
+    },
+    {
+      "itemId": 3827,
+      "name": "Mana Potion",
+      "professionId": "alchemy",
+      "professionName": "Alchemy",
+      "yield": 1,
+      "matsSummary": "1 Stranglekelp + 1 Kingsblood + 1 Leaded Vial",
+      "vendorSellCopper": 120,
+      "mats": [
+        {
+          "itemId": 3820,
+          "name": "Stranglekelp",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3356,
+          "name": "Kingsblood",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 40
+        }
+      ]
+    },
+    {
+      "itemId": 6052,
+      "name": "Nature Protection Potion",
+      "professionId": "alchemy",
+      "professionName": "Alchemy",
+      "yield": 1,
+      "matsSummary": "1 Liferoot + 1 Stranglekelp + 1 Leaded Vial",
+      "vendorSellCopper": 300,
+      "mats": [
+        {
+          "itemId": 3357,
+          "name": "Liferoot",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3820,
+          "name": "Stranglekelp",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 40
+        }
+      ]
+    },
+    {
+      "itemId": 9179,
+      "name": "Elixir of Greater Intellect",
+      "professionId": "alchemy",
+      "professionName": "Alchemy",
+      "yield": 1,
+      "matsSummary": "1 Blindweed + 1 Khadgar's Whisker + 1 Crystal Vial",
+      "vendorSellCopper": 1000,
+      "mats": [
+        {
+          "itemId": 8839,
+          "name": "Blindweed",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3358,
+          "name": "Khadgar's Whisker",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 500
+        }
+      ]
+    },
+    {
+      "itemId": 9187,
+      "name": "Elixir of Greater Agility",
+      "professionId": "alchemy",
+      "professionName": "Alchemy",
+      "yield": 1,
+      "matsSummary": "1 Sungrass + 1 Goldthorn + 1 Crystal Vial",
+      "vendorSellCopper": 600,
+      "mats": [
+        {
+          "itemId": 8838,
+          "name": "Sungrass",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3821,
+          "name": "Goldthorn",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 500
+        }
+      ]
+    },
+    {
+      "itemId": 13423,
+      "name": "Stonescale Oil",
+      "professionId": "alchemy",
+      "professionName": "Alchemy",
+      "yield": 2,
+      "matsSummary": "1 Stonescale Eel + 1 Leaded Vial",
+      "vendorSellCopper": 125,
+      "mats": [
+        {
+          "itemId": 13422,
+          "name": "Stonescale Eel",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3372,
+          "name": "Leaded Vial",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 40
+        }
+      ]
+    },
+    {
+      "itemId": 13445,
+      "name": "Elixir of Greater Defense",
+      "professionId": "alchemy",
+      "professionName": "Alchemy",
+      "yield": 1,
+      "matsSummary": "2 Stonescale Oil + 1 Sungrass + 1 Crystal Vial",
+      "vendorSellCopper": 500,
+      "mats": [
+        {
+          "itemId": 13423,
+          "name": "Stonescale Oil",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 8838,
+          "name": "Sungrass",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 8925,
+          "name": "Crystal Vial",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 500
+        }
+      ]
+    },
+    {
+      "itemId": 2862,
+      "name": "Rough Sharpening Stone",
+      "professionId": "blacksmithing",
+      "professionName": "Blacksmithing",
+      "yield": 1,
+      "matsSummary": "1 Rough Stone",
+      "vendorSellCopper": 3,
+      "mats": [
+        {
+          "itemId": 2835,
+          "name": "Rough Stone",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 3470,
+      "name": "Rough Grinding Stone",
+      "professionId": "blacksmithing",
+      "professionName": "Blacksmithing",
+      "yield": 1,
+      "matsSummary": "2 Rough Stone",
+      "vendorSellCopper": 5,
+      "mats": [
+        {
+          "itemId": 2835,
+          "name": "Rough Stone",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 3478,
+      "name": "Coarse Grinding Stone",
+      "professionId": "blacksmithing",
+      "professionName": "Blacksmithing",
+      "yield": 1,
+      "matsSummary": "2 Coarse Stone",
+      "vendorSellCopper": 10,
+      "mats": [
+        {
+          "itemId": 2836,
+          "name": "Coarse Stone",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 2865,
+      "name": "Rough Bronze Leggings",
+      "professionId": "blacksmithing",
+      "professionName": "Blacksmithing",
+      "yield": 1,
+      "matsSummary": "6 Bronze Bar",
+      "vendorSellCopper": 577,
+      "mats": [
+        {
+          "itemId": 2841,
+          "name": "Bronze Bar",
+          "quantity": 6,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 2868,
+      "name": "Patterned Bronze Bracers",
+      "professionId": "blacksmithing",
+      "professionName": "Blacksmithing",
+      "yield": 1,
+      "matsSummary": "5 Bronze Bar + 2 Coarse Grinding Stone",
+      "vendorSellCopper": 507,
+      "mats": [
+        {
+          "itemId": 2841,
+          "name": "Bronze Bar",
+          "quantity": 5,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3478,
+          "name": "Coarse Grinding Stone",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 3486,
+      "name": "Heavy Grinding Stone",
+      "professionId": "blacksmithing",
+      "professionName": "Blacksmithing",
+      "yield": 1,
+      "matsSummary": "3 Heavy Stone",
+      "vendorSellCopper": 100,
+      "mats": [
+        {
+          "itemId": 2838,
+          "name": "Heavy Stone",
+          "quantity": 3,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 3482,
+      "name": "Silvered Bronze Boots",
+      "professionId": "blacksmithing",
+      "professionName": "Blacksmithing",
+      "yield": 1,
+      "matsSummary": "6 Bronze Bar + 1 Silver Bar + 2 Coarse Grinding Stone",
+      "vendorSellCopper": 918,
+      "mats": [
+        {
+          "itemId": 2841,
+          "name": "Bronze Bar",
+          "quantity": 6,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2842,
+          "name": "Silver Bar",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3478,
+          "name": "Coarse Grinding Stone",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 3483,
+      "name": "Silvered Bronze Gauntlets",
+      "professionId": "blacksmithing",
+      "professionName": "Blacksmithing",
+      "yield": 1,
+      "matsSummary": "8 Bronze Bar + 1 Silver Bar + 2 Coarse Grinding Stone",
+      "vendorSellCopper": 965,
+      "mats": [
+        {
+          "itemId": 2841,
+          "name": "Bronze Bar",
+          "quantity": 8,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2842,
+          "name": "Silver Bar",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3478,
+          "name": "Coarse Grinding Stone",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 3835,
+      "name": "Green Iron Bracers",
+      "professionId": "blacksmithing",
+      "professionName": "Blacksmithing",
+      "yield": 1,
+      "matsSummary": "6 Iron Bar + 1 Green Dye",
+      "vendorSellCopper": 1106,
+      "mats": [
+        {
+          "itemId": 3575,
+          "name": "Iron Bar",
+          "quantity": 6,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2605,
+          "name": "Green Dye",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 100
+        }
+      ]
+    },
+    {
+      "itemId": 7966,
+      "name": "Solid Grinding Stone",
+      "professionId": "blacksmithing",
+      "professionName": "Blacksmithing",
+      "yield": 1,
+      "matsSummary": "4 Solid Stone",
+      "vendorSellCopper": 200,
+      "mats": [
+        {
+          "itemId": 7912,
+          "name": "Solid Stone",
+          "quantity": 4,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 7964,
+      "name": "Solid Sharpening Stone",
+      "professionId": "blacksmithing",
+      "professionName": "Blacksmithing",
+      "yield": 1,
+      "matsSummary": "1 Solid Stone",
+      "vendorSellCopper": 40,
+      "mats": [
+        {
+          "itemId": 7912,
+          "name": "Solid Stone",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 6040,
+      "name": "Golden Scale Bracers",
+      "professionId": "blacksmithing",
+      "professionName": "Blacksmithing",
+      "yield": 1,
+      "matsSummary": "5 Steel Bar + 2 Heavy Grinding Stone",
+      "vendorSellCopper": 1315,
+      "mats": [
+        {
+          "itemId": 3859,
+          "name": "Steel Bar",
+          "quantity": 5,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3486,
+          "name": "Heavy Grinding Stone",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 7920,
+      "name": "Mithril Scale Pants",
+      "professionId": "blacksmithing",
+      "professionName": "Blacksmithing",
+      "yield": 1,
+      "matsSummary": "12 Mithril Bar",
+      "vendorSellCopper": 8053,
+      "mats": [
+        {
+          "itemId": 3860,
+          "name": "Mithril Bar",
+          "quantity": 12,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 7969,
+      "name": "Mithril Spurs",
+      "professionId": "blacksmithing",
+      "professionName": "Blacksmithing",
+      "yield": 1,
+      "matsSummary": "4 Mithril Bar + 3 Solid Grinding Stone",
+      "vendorSellCopper": 250,
+      "mats": [
+        {
+          "itemId": 3860,
+          "name": "Mithril Bar",
+          "quantity": 4,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 7966,
+          "name": "Solid Grinding Stone",
+          "quantity": 3,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 12404,
+      "name": "Dense Sharpening Stone",
+      "professionId": "blacksmithing",
+      "professionName": "Blacksmithing",
+      "yield": 1,
+      "matsSummary": "1 Dense Stone",
+      "vendorSellCopper": 75,
+      "mats": [
+        {
+          "itemId": 12365,
+          "name": "Dense Stone",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 12425,
+      "name": "Imperial Plate Bracers",
+      "professionId": "blacksmithing",
+      "professionName": "Blacksmithing",
+      "yield": 1,
+      "matsSummary": "20 Thorium Bar + 1 Star Ruby",
+      "vendorSellCopper": 6044,
+      "mats": [
+        {
+          "itemId": 12359,
+          "name": "Thorium Bar",
+          "quantity": 20,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 7910,
+          "name": "Star Ruby",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 12414,
+      "name": "Thorium Leggings",
+      "professionId": "blacksmithing",
+      "professionName": "Blacksmithing",
+      "yield": 1,
+      "matsSummary": "26 Thorium Bar + 4 Red Power Crystal",
+      "vendorSellCopper": 17376,
+      "mats": [
+        {
+          "itemId": 12359,
+          "name": "Thorium Bar",
+          "quantity": 26,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 11186,
+          "name": "Red Power Crystal",
+          "quantity": 4,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 4357,
+      "name": "Rough Blasting Powder",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 1,
+      "matsSummary": "1 Rough Stone",
+      "vendorSellCopper": 4,
+      "mats": [
+        {
+          "itemId": 2835,
+          "name": "Rough Stone",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 4359,
+      "name": "Handful of Copper Bolts",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 1,
+      "matsSummary": "1 Copper Bar",
+      "vendorSellCopper": 12,
+      "mats": [
+        {
+          "itemId": 2840,
+          "name": "Copper Bar",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 6219,
+      "name": "Arclight Spanner",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 1,
+      "matsSummary": "6 Copper Bar",
+      "vendorSellCopper": 144,
+      "mats": [
+        {
+          "itemId": 2840,
+          "name": "Copper Bar",
+          "quantity": 6,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 4360,
+      "name": "Rough Copper Bomb",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 1,
+      "matsSummary": "1 Copper Bar + 1 Handful of Copper Bolts + 2 Rough Blasting Powder + 1 Linen Cloth",
+      "vendorSellCopper": 60,
+      "mats": [
+        {
+          "itemId": 2840,
+          "name": "Copper Bar",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 4359,
+          "name": "Handful of Copper Bolts",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 4357,
+          "name": "Rough Blasting Powder",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2589,
+          "name": "Linen Cloth",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 4364,
+      "name": "Coarse Blasting Powder",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 1,
+      "matsSummary": "1 Coarse Stone",
+      "vendorSellCopper": 12,
+      "mats": [
+        {
+          "itemId": 2836,
+          "name": "Coarse Stone",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 4365,
+      "name": "Coarse Dynamite",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 1,
+      "matsSummary": "3 Coarse Blasting Powder + 1 Linen Cloth",
+      "vendorSellCopper": 75,
+      "mats": [
+        {
+          "itemId": 4364,
+          "name": "Coarse Blasting Powder",
+          "quantity": 3,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2589,
+          "name": "Linen Cloth",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 4404,
+      "name": "Silver Contact",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 5,
+      "matsSummary": "1 Silver Bar",
+      "vendorSellCopper": 25,
+      "mats": [
+        {
+          "itemId": 2842,
+          "name": "Silver Bar",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 4371,
+      "name": "Bronze Tube",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 1,
+      "matsSummary": "2 Bronze Bar + 1 Weak Flux",
+      "vendorSellCopper": 200,
+      "mats": [
+        {
+          "itemId": 2841,
+          "name": "Bronze Bar",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2880,
+          "name": "Weak Flux",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 100
+        }
+      ]
+    },
+    {
+      "itemId": 4377,
+      "name": "Heavy Blasting Powder",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 1,
+      "matsSummary": "1 Heavy Stone",
+      "vendorSellCopper": 150,
+      "mats": [
+        {
+          "itemId": 2838,
+          "name": "Heavy Stone",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 4380,
+      "name": "Big Bronze Bomb",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 1,
+      "matsSummary": "2 Heavy Blasting Powder + 3 Bronze Bar + 1 Silver Contact",
+      "vendorSellCopper": 500,
+      "mats": [
+        {
+          "itemId": 4377,
+          "name": "Heavy Blasting Powder",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2841,
+          "name": "Bronze Bar",
+          "quantity": 3,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 4404,
+          "name": "Silver Contact",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 10558,
+      "name": "Gold Power Core",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 3,
+      "matsSummary": "1 Gold Bar",
+      "vendorSellCopper": 250,
+      "mats": [
+        {
+          "itemId": 3577,
+          "name": "Gold Bar",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 4389,
+      "name": "Gyrochronatom",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 1,
+      "matsSummary": "1 Iron Bar + 1 Gold Power Core",
+      "vendorSellCopper": 750,
+      "mats": [
+        {
+          "itemId": 3575,
+          "name": "Iron Bar",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 10558,
+          "name": "Gold Power Core",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 10505,
+      "name": "Solid Blasting Powder",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 1,
+      "matsSummary": "2 Solid Stone",
+      "vendorSellCopper": 250,
+      "mats": [
+        {
+          "itemId": 7912,
+          "name": "Solid Stone",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 10498,
+      "name": "Gyromatic Micro-Adjustor",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 1,
+      "matsSummary": "4 Steel Bar",
+      "vendorSellCopper": 16,
+      "mats": [
+        {
+          "itemId": 3859,
+          "name": "Steel Bar",
+          "quantity": 4,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 10559,
+      "name": "Mithril Tube",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 1,
+      "matsSummary": "3 Mithril Bar",
+      "vendorSellCopper": 750,
+      "mats": [
+        {
+          "itemId": 3860,
+          "name": "Mithril Bar",
+          "quantity": 3,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 10560,
+      "name": "Unstable Trigger",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 1,
+      "matsSummary": "1 Mithril Bar + 1 Mageweave Cloth + 1 Solid Blasting Powder",
+      "vendorSellCopper": 1000,
+      "mats": [
+        {
+          "itemId": 3860,
+          "name": "Mithril Bar",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 4338,
+          "name": "Mageweave Cloth",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 10505,
+          "name": "Solid Blasting Powder",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 10561,
+      "name": "Mithril Casing",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 1,
+      "matsSummary": "3 Mithril Bar",
+      "vendorSellCopper": 1000,
+      "mats": [
+        {
+          "itemId": 3860,
+          "name": "Mithril Bar",
+          "quantity": 3,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 10562,
+      "name": "Hi-Explosive Bomb",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 1,
+      "matsSummary": "2 Mithril Casing + 1 Unstable Trigger + 2 Solid Blasting Powder",
+      "vendorSellCopper": 750,
+      "mats": [
+        {
+          "itemId": 10561,
+          "name": "Mithril Casing",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 10560,
+          "name": "Unstable Trigger",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 10505,
+          "name": "Solid Blasting Powder",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 15992,
+      "name": "Dense Blasting Powder",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 1,
+      "matsSummary": "2 Dense Stone",
+      "vendorSellCopper": 250,
+      "mats": [
+        {
+          "itemId": 12365,
+          "name": "Dense Stone",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 10513,
+      "name": "Mithril Gyro-Shot",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 200,
+      "matsSummary": "2 Mithril Bar + 2 Solid Blasting Powder",
+      "vendorSellCopper": 5,
+      "mats": [
+        {
+          "itemId": 3860,
+          "name": "Mithril Bar",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 10505,
+          "name": "Solid Blasting Powder",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 15994,
+      "name": "Thorium Widget",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 1,
+      "matsSummary": "3 Thorium Bar + 1 Runecloth",
+      "vendorSellCopper": 2500,
+      "mats": [
+        {
+          "itemId": 12359,
+          "name": "Thorium Bar",
+          "quantity": 3,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 14047,
+          "name": "Runecloth",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 15997,
+      "name": "Thorium Shells",
+      "professionId": "engineering",
+      "professionName": "Engineering",
+      "yield": 200,
+      "matsSummary": "2 Thorium Bar + 1 Dense Blasting Powder",
+      "vendorSellCopper": 10,
+      "mats": [
+        {
+          "itemId": 12359,
+          "name": "Thorium Bar",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 15992,
+          "name": "Dense Blasting Powder",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 6290,
+      "name": "Brilliant Smallfish",
+      "professionId": "cooking",
+      "professionName": "Cooking",
+      "yield": 1,
+      "matsSummary": "1 Raw Brilliant Smallfish",
+      "vendorSellCopper": 1,
+      "mats": [
+        {
+          "itemId": 6291,
+          "name": "Raw Brilliant Smallfish",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 4592,
+      "name": "Longjaw Mud Snapper",
+      "professionId": "cooking",
+      "professionName": "Cooking",
+      "yield": 1,
+      "matsSummary": "1 Raw Longjaw Mud Snapper",
+      "vendorSellCopper": 1,
+      "mats": [
+        {
+          "itemId": 6289,
+          "name": "Raw Longjaw Mud Snapper",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 4593,
+      "name": "Bristle Whisker Catfish",
+      "professionId": "cooking",
+      "professionName": "Cooking",
+      "yield": 1,
+      "matsSummary": "1 Raw Bristle Whisker Catfish",
+      "vendorSellCopper": 4,
+      "mats": [
+        {
+          "itemId": 6308,
+          "name": "Raw Bristle Whisker Catfish",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 5527,
+      "name": "Goblin Deviled Clams",
+      "professionId": "cooking",
+      "professionName": "Cooking",
+      "yield": 1,
+      "matsSummary": "1 Tangy Clam Meat + 1 Hot Spices",
+      "vendorSellCopper": 95,
+      "mats": [
+        {
+          "itemId": 5504,
+          "name": "Tangy Clam Meat",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2692,
+          "name": "Hot Spices",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 40
+        }
+      ]
+    },
+    {
+      "itemId": 12210,
+      "name": "Roast Raptor",
+      "professionId": "cooking",
+      "professionName": "Cooking",
+      "yield": 1,
+      "matsSummary": "1 Raptor Flesh + 1 Hot Spices",
+      "vendorSellCopper": 300,
+      "mats": [
+        {
+          "itemId": 12184,
+          "name": "Raptor Flesh",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 2692,
+          "name": "Hot Spices",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 40
+        }
+      ]
+    },
+    {
+      "itemId": 6887,
+      "name": "Spotted Yellowtail",
+      "professionId": "cooking",
+      "professionName": "Cooking",
+      "yield": 1,
+      "matsSummary": "1 Raw Spotted Yellowtail",
+      "vendorSellCopper": 5,
+      "mats": [
+        {
+          "itemId": 4603,
+          "name": "Raw Spotted Yellowtail",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 13931,
+      "name": "Nightfin Soup",
+      "professionId": "cooking",
+      "professionName": "Cooking",
+      "yield": 1,
+      "matsSummary": "1 Raw Nightfin Snapper + 1 Refreshing Spring Water",
+      "vendorSellCopper": 12,
+      "mats": [
+        {
+          "itemId": 13759,
+          "name": "Raw Nightfin Snapper",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 159,
+          "name": "Refreshing Spring Water",
+          "quantity": 1,
+          "source": "vendor",
+          "vendorCopper": 5
+        }
+      ]
+    },
+    {
+      "itemId": 1251,
+      "name": "Linen Bandage",
+      "professionId": "first_aid",
+      "professionName": "First Aid",
+      "yield": 1,
+      "matsSummary": "1 Linen Cloth",
+      "vendorSellCopper": 10,
+      "mats": [
+        {
+          "itemId": 2589,
+          "name": "Linen Cloth",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 2581,
+      "name": "Heavy Linen Bandage",
+      "professionId": "first_aid",
+      "professionName": "First Aid",
+      "yield": 1,
+      "matsSummary": "2 Linen Cloth",
+      "vendorSellCopper": 20,
+      "mats": [
+        {
+          "itemId": 2589,
+          "name": "Linen Cloth",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 3530,
+      "name": "Wool Bandage",
+      "professionId": "first_aid",
+      "professionName": "First Aid",
+      "yield": 1,
+      "matsSummary": "1 Wool Cloth",
+      "vendorSellCopper": 28,
+      "mats": [
+        {
+          "itemId": 2592,
+          "name": "Wool Cloth",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 3531,
+      "name": "Heavy Wool Bandage",
+      "professionId": "first_aid",
+      "professionName": "First Aid",
+      "yield": 1,
+      "matsSummary": "2 Wool Cloth",
+      "vendorSellCopper": 57,
+      "mats": [
+        {
+          "itemId": 2592,
+          "name": "Wool Cloth",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 6450,
+      "name": "Silk Bandage",
+      "professionId": "first_aid",
+      "professionName": "First Aid",
+      "yield": 1,
+      "matsSummary": "1 Silk Cloth",
+      "vendorSellCopper": 200,
+      "mats": [
+        {
+          "itemId": 4306,
+          "name": "Silk Cloth",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 6451,
+      "name": "Heavy Silk Bandage",
+      "professionId": "first_aid",
+      "professionName": "First Aid",
+      "yield": 1,
+      "matsSummary": "2 Silk Cloth",
+      "vendorSellCopper": 400,
+      "mats": [
+        {
+          "itemId": 4306,
+          "name": "Silk Cloth",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 8544,
+      "name": "Mageweave Bandage",
+      "professionId": "first_aid",
+      "professionName": "First Aid",
+      "yield": 1,
+      "matsSummary": "1 Mageweave Cloth",
+      "vendorSellCopper": 400,
+      "mats": [
+        {
+          "itemId": 4338,
+          "name": "Mageweave Cloth",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 8545,
+      "name": "Heavy Mageweave Bandage",
+      "professionId": "first_aid",
+      "professionName": "First Aid",
+      "yield": 1,
+      "matsSummary": "2 Mageweave Cloth",
+      "vendorSellCopper": 600,
+      "mats": [
+        {
+          "itemId": 4338,
+          "name": "Mageweave Cloth",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 14529,
+      "name": "Runecloth Bandage",
+      "professionId": "first_aid",
+      "professionName": "First Aid",
+      "yield": 1,
+      "matsSummary": "1 Runecloth",
+      "vendorSellCopper": 500,
+      "mats": [
+        {
+          "itemId": 14047,
+          "name": "Runecloth",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 14530,
+      "name": "Heavy Runecloth Bandage",
+      "professionId": "first_aid",
+      "professionName": "First Aid",
+      "yield": 1,
+      "matsSummary": "2 Runecloth",
+      "vendorSellCopper": 1000,
+      "mats": [
+        {
+          "itemId": 14047,
+          "name": "Runecloth",
+          "quantity": 2,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 2997,
+      "name": "Bolt of Woolen Cloth",
+      "professionId": "tailoring",
+      "professionName": "Tailoring",
+      "yield": 1,
+      "matsSummary": "3 Wool Cloth",
+      "vendorSellCopper": 100,
+      "mats": [
+        {
+          "itemId": 2592,
+          "name": "Wool Cloth",
+          "quantity": 3,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 2840,
+      "name": "Copper Bar",
+      "professionId": "mining",
+      "professionName": "Mining",
+      "yield": 1,
+      "matsSummary": "1 Copper Ore",
+      "vendorSellCopper": 10,
+      "mats": [
+        {
+          "itemId": 2770,
+          "name": "Copper Ore",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 3576,
+      "name": "Tin Bar",
+      "professionId": "mining",
+      "professionName": "Mining",
+      "yield": 1,
+      "matsSummary": "1 Tin Ore",
+      "vendorSellCopper": 35,
+      "mats": [
+        {
+          "itemId": 2771,
+          "name": "Tin Ore",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 2841,
+      "name": "Bronze Bar",
+      "professionId": "mining",
+      "professionName": "Mining",
+      "yield": 1,
+      "matsSummary": "1 Copper Bar + 1 Tin Bar",
+      "vendorSellCopper": 50,
+      "mats": [
+        {
+          "itemId": 2840,
+          "name": "Copper Bar",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3576,
+          "name": "Tin Bar",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 2849,
+      "name": "Silver Bar",
+      "professionId": "mining",
+      "professionName": "Mining",
+      "yield": 1,
+      "matsSummary": "1 Silver Ore",
+      "vendorSellCopper": 1269,
+      "mats": [
+        {
+          "itemId": 2775,
+          "name": "Silver Ore",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 3575,
+      "name": "Iron Bar",
+      "professionId": "mining",
+      "professionName": "Mining",
+      "yield": 1,
+      "matsSummary": "1 Iron Ore",
+      "vendorSellCopper": 200,
+      "mats": [
+        {
+          "itemId": 2772,
+          "name": "Iron Ore",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 3577,
+      "name": "Gold Bar",
+      "professionId": "mining",
+      "professionName": "Mining",
+      "yield": 1,
+      "matsSummary": "1 Gold Ore",
+      "vendorSellCopper": 600,
+      "mats": [
+        {
+          "itemId": 2776,
+          "name": "Gold Ore",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 3859,
+      "name": "Steel Bar",
+      "professionId": "mining",
+      "professionName": "Mining",
+      "yield": 1,
+      "matsSummary": "1 Iron Bar + 1 Coal",
+      "vendorSellCopper": 60,
+      "mats": [
+        {
+          "itemId": 3575,
+          "name": "Iron Bar",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        },
+        {
+          "itemId": 3857,
+          "name": "Coal",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 3860,
+      "name": "Mithril Bar",
+      "professionId": "mining",
+      "professionName": "Mining",
+      "yield": 1,
+      "matsSummary": "1 Mithril Ore",
+      "vendorSellCopper": 400,
+      "mats": [
+        {
+          "itemId": 3858,
+          "name": "Mithril Ore",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 6037,
+      "name": "Truesilver Bar",
+      "professionId": "mining",
+      "professionName": "Mining",
+      "yield": 1,
+      "matsSummary": "1 Truesilver Ore",
+      "vendorSellCopper": 1250,
+      "mats": [
+        {
+          "itemId": 7911,
+          "name": "Truesilver Ore",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 12359,
+      "name": "Thorium Bar",
+      "professionId": "mining",
+      "professionName": "Mining",
+      "yield": 1,
+      "matsSummary": "1 Thorium Ore",
+      "vendorSellCopper": 600,
+      "mats": [
+        {
+          "itemId": 10620,
+          "name": "Thorium Ore",
+          "quantity": 1,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    },
+    {
+      "itemId": 11371,
+      "name": "Dark Iron Bar",
+      "professionId": "mining",
+      "professionName": "Mining",
+      "yield": 1,
+      "matsSummary": "8 Dark Iron Ore",
+      "vendorSellCopper": 600,
+      "mats": [
+        {
+          "itemId": 11370,
+          "name": "Dark Iron Ore",
+          "quantity": 8,
+          "source": "ah",
+          "vendorCopper": null
+        }
+      ]
+    }
+  ]
+}

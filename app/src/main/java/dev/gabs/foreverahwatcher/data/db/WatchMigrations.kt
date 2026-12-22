@@ -80,6 +80,31 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
     }
 }
 
+/**
+ * v1.6.0 catalog rows stay in place. v1.7.0 stores per-house catalog quotes
+ * so Profit Finder can rank crafts and movers from Room with no extra network.
+ */
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        MIGRATION_5_6_SQL.forEach(db::execSQL)
+    }
+}
+
+val MIGRATION_5_6_SQL = listOf(
+    """
+    CREATE TABLE IF NOT EXISTS catalog_quotes (
+        houseKey INTEGER NOT NULL,
+        itemId INTEGER NOT NULL,
+        minUnit INTEGER,
+        marketValue INTEGER,
+        quantity INTEGER,
+        snapshot TEXT,
+        fetchedAtEpochMs INTEGER NOT NULL,
+        PRIMARY KEY(houseKey, itemId)
+    )
+    """.trimIndent(),
+)
+
 val MIGRATION_4_5_SQL = listOf(
     """
     CREATE TABLE IF NOT EXISTS catalog_items (

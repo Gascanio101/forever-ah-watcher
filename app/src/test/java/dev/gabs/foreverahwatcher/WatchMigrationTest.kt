@@ -4,6 +4,7 @@ import dev.gabs.foreverahwatcher.data.db.MIGRATION_1_2_SQL
 import dev.gabs.foreverahwatcher.data.db.MIGRATION_2_3_SQL
 import dev.gabs.foreverahwatcher.data.db.MIGRATION_3_4_SQL
 import dev.gabs.foreverahwatcher.data.db.MIGRATION_4_5_SQL
+import dev.gabs.foreverahwatcher.data.db.MIGRATION_5_6_SQL
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -120,6 +121,13 @@ class WatchMigrationTest {
                 "INSERT INTO payload_cache (kind, cacheKey, json, snapshot, fetchedAtEpochMs) VALUES ('history', '18:2589:DAYS_7', '{}', 'snap', 1);",
             )
             assertEquals("1", sqlite(db, "SELECT COUNT(*) FROM payload_cache;").trim())
+            MIGRATION_5_6_SQL.forEach { sql -> sqlite(db, sql) }
+            sqlite(
+                db,
+                "INSERT INTO catalog_quotes (houseKey, itemId, minUnit, marketValue, quantity, snapshot, fetchedAtEpochMs) VALUES (18, 14047, 488, 520, 10477, 'snap', 1);",
+            )
+            assertEquals("488|520|10477", sqlite(db, "SELECT minUnit, marketValue, quantity FROM catalog_quotes WHERE itemId = 14047;").trim())
+            assertEquals("Linen Cloth", sqlite(db, "SELECT name FROM catalog_items WHERE itemId = 2589;").trim())
         } finally {
             db.delete()
         }
