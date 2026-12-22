@@ -15,9 +15,7 @@ fun cacheIsFresh(
     ttlMs: Long = ITEM_CACHE_TTL_MS,
 ): Boolean {
     if (stamp == null) return false
-    if (nowEpochMs - stamp.fetchedAtEpochMs > ttlMs) return false
-    if (!snapshot.isNullOrBlank() && !stamp.snapshot.isNullOrBlank() && stamp.snapshot != snapshot) return false
-    return true
+    return payloadIsReusable(stamp.fetchedAtEpochMs, stamp.snapshot, snapshot, nowEpochMs, ttlMs)
 }
 
 class ItemMemoryCache<K, V>(

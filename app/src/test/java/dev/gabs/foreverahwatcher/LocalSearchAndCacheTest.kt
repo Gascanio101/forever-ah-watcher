@@ -10,7 +10,9 @@ import dev.gabs.foreverahwatcher.domain.HistorySeries
 import dev.gabs.foreverahwatcher.domain.ItemSummary
 import dev.gabs.foreverahwatcher.domain.catalogSyncIsFresh
 import dev.gabs.foreverahwatcher.domain.historyDonors
+import dev.gabs.foreverahwatcher.domain.historyNetworkRange
 import dev.gabs.foreverahwatcher.domain.hourlyCacheIsFresh
+import dev.gabs.foreverahwatcher.domain.payloadIsReusable
 import dev.gabs.foreverahwatcher.domain.mergeCatalog
 import dev.gabs.foreverahwatcher.domain.searchCatalog
 import dev.gabs.foreverahwatcher.domain.sliceHistory
@@ -42,13 +44,41 @@ class LocalSearchAndCacheTest {
 
     @Test
     fun hourlyCacheHitsUntilTheWindowExpiresAndManualRefreshBypassesIt() {
-        val now = 10_000_000L
+        val now = 20_000_000L
         assertTrue(hourlyCacheIsFresh(now - 15 * 60_000L, now))
         assertTrue(hourlyCacheIsFresh(now - 59 * 60_000L, now))
         assertFalse(hourlyCacheIsFresh(now - 61 * 60_000L, now))
         assertFalse(hourlyCacheIsFresh(null, now))
+        assertTrue(
+            payloadIsReusable(
+                fetchedAtEpochMs = now - 3 * 60 * 60_000L,
+                cachedSnapshot = "snap-1",
+                currentSnapshot = "snap-1",
+                nowEpochMs = now,
+            ),
+        )
+        assertFalse(
+            payloadIsReusable(
+                fetchedAtEpochMs = now - 1_000L,
+                cachedSnapshot = "snap-1",
+                currentSnapshot = "snap-2",
+                nowEpochMs = now,
+            ),
+        )
         assertTrue(catalogSyncIsFresh(now - 10_000L, complete = true, nowEpochMs = now))
+        assertTrue(
+            catalogSyncIsFresh(
+                fetchedAtEpochMs = now - 3 * 60 * 60_000L,
+                complete = true,
+                nowEpochMs = now,
+                snapshot = "snap-1",
+                currentSnapshot = "snap-1",
+            ),
+        )
         assertFalse(catalogSyncIsFresh(now - 10_000L, complete = false, nowEpochMs = now))
+        assertEquals(HistoryRange.DAYS_30, historyNetworkRange(HistoryRange.HOURS_24))
+        assertEquals(HistoryRange.DAYS_30, historyNetworkRange(HistoryRange.DAYS_7))
+        assertEquals(HistoryRange.ALL, historyNetworkRange(HistoryRange.ALL))
         assertFalse(shouldReadCache(force = true, fetchedAt = now - 1_000L, now = now))
         assertTrue(shouldReadCache(force = false, fetchedAt = now - 1_000L, now = now))
     }

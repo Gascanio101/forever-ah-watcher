@@ -85,6 +85,8 @@ data class MarketPage(
     val asOf: String?,
     val total: Int,
     val items: List<ItemSummary>,
+    val quotes: Map<Long, dev.gabs.foreverahwatcher.domain.MarketQuote> = emptyMap(),
+    val stats: Map<Long, ItemStats> = emptyMap(),
 )
 
 fun parseMarketPage(element: JsonElement): MarketPage {
@@ -95,10 +97,20 @@ fun parseMarketPage(element: JsonElement): MarketPage {
         val item = obj.obj("item") ?: obj
         parseItem(item)
     }
+    val batch = parseMarketBatch(element)
+    val stats = rows.mapNotNull { row ->
+        val obj = row.asObj() ?: return@mapNotNull null
+        val item = obj.obj("item") ?: obj
+        val itemId = item.longOrNull("item_id") ?: obj.longOrNull("item_id") ?: return@mapNotNull null
+        val statsObj = obj.obj("stats") ?: return@mapNotNull null
+        itemId to parseStats(statsObj)
+    }.toMap()
     return MarketPage(
-        asOf = root?.stringOrNull("as_of"),
+        asOf = root?.stringOrNull("as_of") ?: batch.asOf,
         total = root?.longOrNull("total")?.toInt() ?: items.size,
         items = items,
+        quotes = batch.quotes,
+        stats = stats,
     )
 }
 

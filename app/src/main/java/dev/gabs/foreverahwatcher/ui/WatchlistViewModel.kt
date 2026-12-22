@@ -43,10 +43,12 @@ import dev.gabs.foreverahwatcher.data.db.OwnedMatEntity
 import dev.gabs.foreverahwatcher.data.db.ProfessionQuoteEntity
 import dev.gabs.foreverahwatcher.data.syncCatalogQuietly
 import dev.gabs.foreverahwatcher.domain.CatalogSyncProgress
-import dev.gabs.foreverahwatcher.domain.ITEM_CACHE_TTL_MS
 import dev.gabs.foreverahwatcher.domain.alreadyUpToDateToast
+import dev.gabs.foreverahwatcher.domain.allProfessionMaterialIds
+import dev.gabs.foreverahwatcher.domain.historyNetworkRange
 import dev.gabs.foreverahwatcher.domain.latestFetchEpochMs
 import dev.gabs.foreverahwatcher.domain.manualRefreshAllowed
+import dev.gabs.foreverahwatcher.domain.sliceHistory
 import dev.gabs.foreverahwatcher.domain.searchQueryReady
 import dev.gabs.foreverahwatcher.domain.BracketGuideSection
 import dev.gabs.foreverahwatcher.domain.Profession
@@ -85,6 +87,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 
 data class UserMessage(val id: Long, val text: String)
 
@@ -224,6 +227,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
     private var updateJob: Job? = null
     private var downloadJob: Job? = null
     private var catalogJob: Job? = null
+    private val historyFetchLock = kotlinx.coroutines.sync.Mutex()
 
     init {
         val savedMedian = MedianWindow.entries.firstOrNull { it.label == container.settings.medianWindow() }
@@ -407,6 +411,12 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         if (_state.value.mainTab == MainTab.PROFESSIONS) refreshProfessions(force = false)
     }
 
+    private fun currentSnapshot(houseKey: Int): String? {
+        return _state.value.houses.firstOrNull { it.houseKey == houseKey }?.lastSnapshot
+            ?: _state.value.house?.takeIf { it.houseKey == houseKey }?.lastSnapshot
+            ?: container.houseFromCache(houseKey)?.lastSnapshot
+    }
+
     private fun syncCatalog(houseKey: Int, force: Boolean, manual: Boolean = false) {
         if (catalogJob?.isActive == true) {
             _state.update { state ->
@@ -415,6 +425,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             return
         }
         catalogJob = viewModelScope.launch {
+            val snapshot = currentSnapshot(houseKey)
             val sync = container.localStore.catalogSync(houseKey)
             _state.update {
                 it.copy(
@@ -423,11 +434,20 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                     catalogSyncing = force || sync?.complete != true,
                 )
             }
-            if (!force && container.localStore.catalogIsFresh(houseKey)) {
+            if (!force && container.localStore.catalogIsFresh(houseKey, snapshot)) {
+                prefetchProfessionHistories(houseKey, snapshot ?: sync?.snapshot, showProgress = false)
                 _state.update { it.copy(catalogSyncing = false) }
                 return@launch
             }
-            if (manual && !manualRefreshAllowed(sync?.fetchedAtEpochMs, System.currentTimeMillis()) && sync?.complete == true) {
+            if (manual &&
+                !manualRefreshAllowed(
+                    sync?.fetchedAtEpochMs,
+                    System.currentTimeMillis(),
+                    cachedSnapshot = sync?.snapshot,
+                    currentSnapshot = snapshot,
+                ) &&
+                sync?.complete == true
+            ) {
                 toastAlreadyUpToDate(sync.fetchedAtEpochMs)
                 _state.update { it.copy(catalogSyncing = false) }
                 return@launch
@@ -438,7 +458,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                     catalogProgress = CatalogSyncProgress(running = true, visible = true, itemsCached = it.catalogCount),
                 )
             }
-            container.localStore.syncCatalogQuietly(houseKey, force) { progress ->
+            container.localStore.syncCatalogQuietly(houseKey, force, snapshot) { progress ->
                 _state.update { state ->
                     state.copy(
                         catalogSyncing = true,
@@ -448,6 +468,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 }
             }
             val updated = container.localStore.catalogSync(houseKey)
+            prefetchProfessionHistories(houseKey, snapshot ?: updated?.snapshot, showProgress = true)
             _state.update {
                 it.copy(
                     catalogSyncing = false,
@@ -457,6 +478,56 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                     catalogProgress = it.catalogProgress.copy(running = false, visible = false),
                 )
             }
+        }
+    }
+
+    private suspend fun prefetchProfessionHistories(
+        houseKey: Int,
+        snapshot: String?,
+        showProgress: Boolean,
+    ) {
+        val ids = allProfessionMaterialIds(container.professions)
+        if (ids.isEmpty()) return
+        ids.forEachIndexed { index, itemId ->
+            val cached = container.localStore.history(houseKey, itemId, HistoryRange.DAYS_30, snapshot, force = false)
+            if (cached != null) return@forEachIndexed
+            if (showProgress) {
+                _state.update { state ->
+                    state.copy(
+                        catalogSyncing = true,
+                        catalogProgress = state.catalogProgress.copy(
+                            running = true,
+                            visible = state.catalogProgress.visible,
+                            phase = "history",
+                            page = index + 1,
+                            pageCount = ids.size,
+                        ),
+                    )
+                }
+            }
+            fetchAndStoreHistory(houseKey, itemId, HistoryRange.DAYS_30, snapshot)
+        }
+    }
+
+    private suspend fun fetchAndStoreHistory(
+        houseKey: Int,
+        itemId: Long,
+        range: HistoryRange,
+        snapshot: String?,
+    ): HistorySeries? {
+        return historyFetchLock.withLock {
+            container.localStore.history(houseKey, itemId, range, snapshot, force = false)?.let { return@withLock it }
+            val networkRange = historyNetworkRange(range)
+            val series = try {
+                container.api.history(houseKey, itemId, networkRange)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                return@withLock null
+            }
+            container.localStore.saveHistory(houseKey, itemId, networkRange, series, snapshot)
+            container.historyCache.put(historyCacheKey(houseKey, itemId, networkRange.name), series, snapshot)
+            if (range == networkRange || range.hours == null) series else sliceHistory(series, range, java.time.Instant.now())
         }
     }
 
@@ -753,7 +824,14 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         val watches = _state.value.watches.filter { it.houseKey == house.houseKey }
         val fetchedAt = latestFetchEpochMs(watches.map { it.lastCheckedAtEpochMs })
         val missingCheck = watches.any { it.lastCheckedAtEpochMs == null }
-        if (!missingCheck && !manualRefreshAllowed(fetchedAt, System.currentTimeMillis())) {
+        val cachedSnapshot = watches.mapNotNull { it.snapshotAsOf }.maxOrNull()
+        if (!missingCheck && !manualRefreshAllowed(
+                fetchedAt,
+                System.currentTimeMillis(),
+                cachedSnapshot = cachedSnapshot,
+                currentSnapshot = currentSnapshot(house.houseKey),
+            )
+        ) {
             toastAlreadyUpToDate(fetchedAt!!)
             return
         }
@@ -944,6 +1022,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 detail = detail.copy(
                     range = range,
                     tab = DetailTab.HISTORY,
+                    history = null,
                     historyError = null,
                     selectedIndex = null,
                 ),
@@ -963,7 +1042,15 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         val detail = _state.value.detail ?: return
         viewModelScope.launch {
             val fetchedAt = container.localStore.detailFetchedAt(detail.houseKey, detail.itemId)
-            if (!manualRefreshAllowed(fetchedAt, System.currentTimeMillis())) {
+            val cachedSnapshot = container.localStore.latest(detail.houseKey, detail.itemId, currentSnapshot(detail.houseKey), force = false)?.ts
+                ?: detail.latestTs
+            if (!manualRefreshAllowed(
+                    fetchedAt,
+                    System.currentTimeMillis(),
+                    cachedSnapshot = cachedSnapshot,
+                    currentSnapshot = currentSnapshot(detail.houseKey),
+                )
+            ) {
                 toastAlreadyUpToDate(fetchedAt!!)
                 return@launch
             }
@@ -1025,17 +1112,20 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         statsJob?.cancel()
         insightsJob?.cancel()
         val key = itemCacheKey(houseKey, itemId)
-        val cachedLatest = container.latestCache.get(key)
-        val cachedStats = container.statsCache.get(key, cachedLatest?.ts)
-        val cachedHistory = container.historyCache.get(historyCacheKey(houseKey, itemId, DEFAULT_HISTORY_RANGE.name), cachedLatest?.ts)
+        val snapshot = currentSnapshot(houseKey)
+        val cachedLatest = container.latestCache.get(key, snapshot)
+        val cachedStats = container.statsCache.get(key, snapshot)
+        val cachedHistory = container.historyCache.get(historyCacheKey(houseKey, itemId, DEFAULT_HISTORY_RANGE.name), snapshot)
+            ?: container.historyCache.get(historyCacheKey(houseKey, itemId, HistoryRange.DAYS_30.name), snapshot)
+        val quote = _state.value.professionQuotes[itemId]
         val detail = ItemDetailState(
             itemId = itemId,
             name = name,
             quality = quality,
             subtitle = subtitle,
             houseKey = houseKey,
-            latestCopper = cachedLatest?.copper,
-            latestTs = cachedLatest?.ts,
+            latestCopper = cachedLatest?.copper ?: quote?.minUnit,
+            latestTs = cachedLatest?.ts ?: quote?.snapshot ?: snapshot,
             history = cachedHistory,
             marketValue = cachedStats?.marketValue,
         ).withWatch(_state.value.watches)
@@ -1059,11 +1149,15 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         val key = itemCacheKey(detail.houseKey, detail.itemId)
         latestJob?.cancel()
         latestJob = viewModelScope.launch {
+            val snapshot = currentSnapshot(detail.houseKey)
             if (!force) {
-                val cached = container.latestCache.get(key)
-                    ?: container.localStore.latest(detail.houseKey, detail.itemId, detail.latestTs, force = false)?.also {
-                        container.latestCache.put(key, it, it.ts)
+                val cached = container.latestCache.get(key, snapshot)
+                    ?: container.localStore.latest(detail.houseKey, detail.itemId, snapshot, force = false)?.also {
+                        container.latestCache.put(key, it, snapshot ?: it.ts)
                     }
+                    ?: _state.value.professionQuotes[detail.itemId]?.let { quote ->
+                        CachedLatest(quote.minUnit, quote.snapshot ?: snapshot)
+                    }?.also { container.latestCache.put(key, it, snapshot ?: it.ts) }
                 if (cached != null) {
                     _state.update { state ->
                         val current = state.detail ?: return@update state
@@ -1076,7 +1170,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             }
             _state.update { state ->
                 val current = state.detail ?: return@update state
-                state.copy(detail = current.copy(latestLoading = true, latestError = null))
+                state.copy(detail = current.copy(latestLoading = current.latestCopper == null, latestError = null))
             }
             val result = try {
                 container.api.latest(detail.houseKey, detail.itemId)
@@ -1091,8 +1185,8 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 return@launch
             }
             val cachedLatest = CachedLatest(result.first, result.second)
-            container.latestCache.put(key, cachedLatest, result.second)
-            container.localStore.saveLatest(detail.houseKey, detail.itemId, cachedLatest, result.second)
+            container.latestCache.put(key, cachedLatest, snapshot ?: result.second)
+            container.localStore.saveLatest(detail.houseKey, detail.itemId, cachedLatest, snapshot ?: result.second)
             _state.update { state ->
                 val current = state.detail ?: return@update state
                 if (current.itemId != detail.itemId || current.houseKey != detail.houseKey) return@update state
@@ -1114,10 +1208,11 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         val key = itemCacheKey(detail.houseKey, detail.itemId)
         statsJob?.cancel()
         statsJob = viewModelScope.launch {
+            val snapshot = currentSnapshot(detail.houseKey)
             if (!force) {
-                val cached = container.statsCache.get(key, detail.latestTs)
-                    ?: container.localStore.stats(detail.houseKey, detail.itemId, detail.latestTs, force = false)?.also {
-                        container.statsCache.put(key, it, detail.latestTs)
+                val cached = container.statsCache.get(key, snapshot)
+                    ?: container.localStore.stats(detail.houseKey, detail.itemId, snapshot, force = false)?.also {
+                        container.statsCache.put(key, it, snapshot)
                     }
                 if (cached != null) {
                     _state.update { state ->
@@ -1135,8 +1230,8 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             } catch (_: Exception) {
                 return@launch
             }
-            container.statsCache.put(key, stats, _state.value.detail?.latestTs)
-            container.localStore.saveStats(detail.houseKey, detail.itemId, stats, _state.value.detail?.latestTs)
+            container.statsCache.put(key, stats, snapshot ?: _state.value.detail?.latestTs)
+            container.localStore.saveStats(detail.houseKey, detail.itemId, stats, snapshot ?: _state.value.detail?.latestTs)
             _state.update { state ->
                 val current = state.detail ?: return@update state
                 if (current.itemId != detail.itemId || current.houseKey != detail.houseKey) return@update state
@@ -1182,10 +1277,11 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 return@launch
             }
             val cacheKey = "$marketKey:${detail.itemId}"
+            val snapshot = currentSnapshot(detail.houseKey)
             if (!force) {
-                val cached = container.tkCache.get(cacheKey, detail.latestTs)
-                    ?: container.localStore.tkHistory(cacheKey, marketKey, detail.itemId, detail.latestTs, force = false)?.also {
-                        container.tkCache.put(cacheKey, it, detail.latestTs)
+                val cached = container.tkCache.get(cacheKey, snapshot)
+                    ?: container.localStore.tkHistory(cacheKey, marketKey, detail.itemId, snapshot, force = false)?.also {
+                        container.tkCache.put(cacheKey, it, snapshot)
                     }
                 if (cached != null) {
                     val price = _state.value.detail?.latestCopper
@@ -1217,8 +1313,8 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             try {
                 val (raw, history) = container.tkApi.itemHistoryRaw(marketKey, detail.itemId, hours = 24)
                 if (!isActive) return@launch
-                container.tkCache.put(cacheKey, history, _state.value.detail?.latestTs)
-                container.localStore.saveTkHistory(cacheKey, raw, _state.value.detail?.latestTs)
+                container.tkCache.put(cacheKey, history, snapshot ?: _state.value.detail?.latestTs)
+                container.localStore.saveTkHistory(cacheKey, raw, snapshot ?: _state.value.detail?.latestTs)
                 val price = _state.value.detail?.latestCopper
                 val insights = if (!history.hasHistory) null else buildTradingInsights(history, house.houseId, price)
                 _state.update { state ->
@@ -1276,15 +1372,16 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         val key = historyCacheKey(detail.houseKey, detail.itemId, detail.range.name)
         historyJob?.cancel()
         historyJob = viewModelScope.launch {
+            val snapshot = currentSnapshot(detail.houseKey)
             if (!force) {
-                val cached = container.historyCache.get(key, detail.latestTs)
+                val cached = container.historyCache.get(key, snapshot)
                     ?: container.localStore.history(
                         detail.houseKey,
                         detail.itemId,
                         detail.range,
-                        detail.latestTs,
+                        snapshot,
                         force = false,
-                    )?.also { container.historyCache.put(key, it, detail.latestTs) }
+                    )?.also { container.historyCache.put(key, it, snapshot) }
                 if (cached != null) {
                     _state.update { state ->
                         val current = state.detail ?: return@update state
@@ -1298,13 +1395,22 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             }
             _state.update { state ->
                 val current = state.detail ?: return@update state
-                state.copy(detail = current.copy(history = null, historyLoading = true, historyError = null))
+                state.copy(detail = current.copy(historyLoading = current.history == null, historyError = null))
             }
             try {
-                val series = container.api.history(detail.houseKey, detail.itemId, detail.range)
+                val series = if (force) {
+                    val networkRange = historyNetworkRange(detail.range)
+                    val fetched = container.api.history(detail.houseKey, detail.itemId, networkRange)
+                    container.localStore.saveHistory(detail.houseKey, detail.itemId, networkRange, fetched, snapshot)
+                    container.historyCache.put(historyCacheKey(detail.houseKey, detail.itemId, networkRange.name), fetched, snapshot)
+                    if (detail.range == networkRange || detail.range.hours == null) fetched
+                    else sliceHistory(fetched, detail.range, java.time.Instant.now())
+                } else {
+                    fetchAndStoreHistory(detail.houseKey, detail.itemId, detail.range, snapshot)
+                        ?: throw IllegalStateException("Couldn't load price history")
+                }
                 if (!isActive) return@launch
-                container.historyCache.put(key, series, _state.value.detail?.latestTs)
-                container.localStore.saveHistory(detail.houseKey, detail.itemId, detail.range, series, _state.value.detail?.latestTs)
+                container.historyCache.put(key, series, snapshot)
                 _state.update { state ->
                     val current = state.detail ?: return@update state
                     if (current.itemId != detail.itemId || current.houseKey != detail.houseKey || current.range != detail.range) {
@@ -1473,16 +1579,27 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             val dao = container.database.professionDao()
             val cached = dao.quotes(house.houseKey).filter { it.itemId in ids }
             val now = System.currentTimeMillis()
+            val snapshot = currentSnapshot(house.houseKey)
             val fetchedAt = latestFetchEpochMs(cached.map { it.fetchedAtEpochMs })
-            if (force && cached.size == ids.size && !manualRefreshAllowed(fetchedAt, now)) {
+            val cachedSnapshot = cached.mapNotNull { it.snapshot }.firstOrNull()
+            if (force && cached.size == ids.size && !manualRefreshAllowed(
+                    fetchedAt,
+                    now,
+                    cachedSnapshot = cachedSnapshot,
+                    currentSnapshot = snapshot,
+                )
+            ) {
                 toastAlreadyUpToDate(fetchedAt!!)
                 _state.update { it.copy(professionQuotes = cached.associate { row -> row.itemId to row.toQuote() }, professionsError = null) }
                 return@launch
             }
             if (force) syncCatalog(house.houseKey, force = true, manual = true)
-            val fresh = cached.isNotEmpty() && cached.all { now - it.fetchedAtEpochMs <= ITEM_CACHE_TTL_MS } && cached.size == ids.size
-            if (!force && fresh) {
+            val quotesMatchSnapshot = cached.size == ids.size && cached.all { row ->
+                snapshot.isNullOrBlank() || row.snapshot.isNullOrBlank() || row.snapshot == snapshot
+            }
+            if (!force && quotesMatchSnapshot && cached.isNotEmpty()) {
                 _state.update { it.copy(professionQuotes = cached.associate { row -> row.itemId to row.toQuote() }, professionsError = null) }
+                fillProfessionMedians(house.houseKey, materialIds, snapshot, force = false)
                 return@launch
             }
             if (cached.isNotEmpty()) {
@@ -1490,56 +1607,36 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             }
             _state.update { it.copy(professionsLoading = true, professionsError = null) }
             try {
+                val localQuotes = ids.associateWith { itemId ->
+                    container.localStore.latest(house.houseKey, itemId, snapshot, force = false)
+                }
+                val missing = ids.filter { localQuotes[it] == null }
                 val marketQuotes = mutableMapOf<Long, dev.gabs.foreverahwatcher.domain.MarketQuote>()
-                var asOf: String? = null
-                for (chunk in chunkItemIds(ids)) {
-                    val batch = container.api.market(house.houseKey, chunk)
-                    marketQuotes.putAll(batch.quotes)
-                    asOf = batch.asOf ?: asOf
+                var asOf: String? = snapshot
+                if (missing.isNotEmpty() || force) {
+                    for (chunk in chunkItemIds(if (force) ids else missing)) {
+                        val batch = container.api.market(house.houseKey, chunk)
+                        marketQuotes.putAll(batch.quotes)
+                        asOf = batch.asOf ?: asOf
+                    }
+                    container.localStore.persistMarketQuotes(house.houseKey, marketQuotes, emptyMap(), asOf)
                 }
                 val quotes = ids.associateWith { itemId ->
                     val quote = marketQuotes[itemId]
+                    val local = localQuotes[itemId]
                     val previous = _state.value.professionQuotes[itemId]
                     ProfessionQuote(
                         itemId = itemId,
-                        minUnit = quote?.minUnit,
+                        minUnit = quote?.minUnit ?: local?.copper,
                         median24 = previous?.median24 ?: quote?.medianUnit,
                         median7d = previous?.median7d ?: quote?.medianUnit,
                         median30d = previous?.median30d ?: quote?.medianUnit,
-                        snapshot = quote?.ts ?: asOf,
+                        snapshot = quote?.ts ?: local?.ts ?: asOf,
                     )
                 }
                 _state.update { it.copy(professionQuotes = quotes, professionsLoading = false) }
                 persistProfessionQuotes(house.houseKey, quotes, now)
-                for (itemId in materialIds) {
-                    val cachedHistory = if (!force) {
-                        container.localStore.history(house.houseKey, itemId, HistoryRange.DAYS_30, asOf, force = false)
-                    } else {
-                        null
-                    }
-                    val series = cachedHistory ?: try {
-                        container.api.history(house.houseKey, itemId, HistoryRange.DAYS_30).also { fetched ->
-                            container.localStore.saveHistory(house.houseKey, itemId, HistoryRange.DAYS_30, fetched, asOf)
-                            container.historyCache.put(historyCacheKey(house.houseKey, itemId, HistoryRange.DAYS_30.name), fetched, asOf)
-                        }
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        null
-                    } ?: continue
-                    val end = series.points.mapNotNull { point ->
-                        point.ts?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }
-                    }.maxOrNull() ?: continue
-                    val current = _state.value.professionQuotes[itemId] ?: continue
-                    val updated = current.copy(
-                        median24 = periodMedianCopper(series.points, end, 24) ?: current.median24,
-                        median7d = periodMedianCopper(series.points, end, 24 * 7) ?: current.median7d,
-                        median30d = periodMedianCopper(series.points, end, 24 * 30) ?: current.median30d,
-                    )
-                    _state.update { state ->
-                        state.copy(professionQuotes = state.professionQuotes + (itemId to updated))
-                    }
-                }
+                fillProfessionMedians(house.houseKey, materialIds, asOf, force)
                 persistProfessionQuotes(house.houseKey, _state.value.professionQuotes, System.currentTimeMillis())
             } catch (e: CancellationException) {
                 throw e
@@ -1555,8 +1652,9 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             return
         }
         viewModelScope.launch {
-            val cached = container.localStore.searchLocal(itemId.toString()).firstOrNull { it.itemId == itemId }
-            val remote = if (cached?.quality != null) cached else runCatching { container.api.item(itemId) }.getOrNull()
+            val cached = container.localStore.item(itemId)
+                ?: container.localStore.searchLocal(itemId.toString()).firstOrNull { it.itemId == itemId }
+            val remote = if (cached != null) cached else runCatching { container.api.item(itemId) }.getOrNull()
             val summary = remote ?: cached
             if (summary != null) container.localStore.rememberItems(listOf(summary))
             val subtitle = listOfNotNull(summary?.itemClass, summary?.itemSubclass).joinToString(" · ").ifBlank { null }
@@ -1598,6 +1696,33 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 ),
             )
             message("Watching $name")
+        }
+    }
+
+    private suspend fun fillProfessionMedians(
+        houseKey: Int,
+        materialIds: List<Long>,
+        snapshot: String?,
+        force: Boolean,
+    ) {
+        for (itemId in materialIds) {
+            val series = if (!force) {
+                container.localStore.history(houseKey, itemId, HistoryRange.DAYS_30, snapshot, force = false)
+            } else {
+                null
+            } ?: fetchAndStoreHistory(houseKey, itemId, HistoryRange.DAYS_30, snapshot) ?: continue
+            val end = series.points.mapNotNull { point ->
+                point.ts?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }
+            }.maxOrNull() ?: continue
+            val current = _state.value.professionQuotes[itemId] ?: continue
+            val updated = current.copy(
+                median24 = periodMedianCopper(series.points, end, 24) ?: current.median24,
+                median7d = periodMedianCopper(series.points, end, 24 * 7) ?: current.median7d,
+                median30d = periodMedianCopper(series.points, end, 24 * 30) ?: current.median30d,
+            )
+            _state.update { state ->
+                state.copy(professionQuotes = state.professionQuotes + (itemId to updated))
+            }
         }
     }
 

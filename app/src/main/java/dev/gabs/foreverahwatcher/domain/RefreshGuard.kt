@@ -2,14 +2,20 @@ package dev.gabs.foreverahwatcher.domain
 
 /**
  * Manual refresh may hit the network only when this scope has never been
- * fetched, or the latest successful fetch is at least one hour old.
+ * fetched, or the API snapshot has changed. Age is a fallback when the
+ * snapshot id is unknown.
  */
 fun manualRefreshAllowed(
     fetchedAtEpochMs: Long?,
     nowEpochMs: Long,
     ttlMs: Long = HOURLY_CACHE_TTL_MS,
+    cachedSnapshot: String? = null,
+    currentSnapshot: String? = null,
 ): Boolean {
     if (fetchedAtEpochMs == null || fetchedAtEpochMs <= 0L) return true
+    if (!cachedSnapshot.isNullOrBlank() && !currentSnapshot.isNullOrBlank()) {
+        return cachedSnapshot != currentSnapshot
+    }
     return nowEpochMs - fetchedAtEpochMs >= ttlMs
 }
 
@@ -35,12 +41,17 @@ data class CatalogSyncProgress(
     val itemsCached: Int = 0,
     val sampleName: String? = null,
     val totalItems: Int = 0,
+    val phase: String = "catalog",
 ) {
     val percent: Int?
         get() = if (pageCount <= 0) null else ((page * 100) / pageCount).coerceIn(0, 100)
 
     val pageLabel: String
-        get() = if (pageCount > 0) "Fetching page $page / $pageCount" else "Fetching catalog…"
+        get() = when {
+            phase == "history" && pageCount > 0 -> "Caching profession charts $page / $pageCount"
+            pageCount > 0 -> "Fetching page $page / $pageCount"
+            else -> "Fetching catalog…"
+        }
 
     val itemsLabel: String
         get() = "$itemsCached items cached"
