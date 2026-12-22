@@ -30,7 +30,7 @@ MANIFEST_URL = (
 USER_AGENT = "ForeverAHWatcher-snapshot/1.6.0 (Gascanio101/forever-ah-watcher)"
 MARKET_PAGE_SIZE = 100
 REQUEST_SPACING_S = 1.0
-MAX_ATTEMPTS = 5
+MAX_ATTEMPTS = 8
 SNAPSHOT_FILE = "snapshot-house-18.json.gz"
 MANIFEST_FILE = "manifest.json"
 STATUS_FILE = "status.json"
@@ -122,7 +122,7 @@ class HttpClient:
                 return float(min(30, max(1, int(retry_after))) + 1)
             except ValueError:
                 pass
-        return float(2 + attempt)
+        return float(min(30, 2 ** attempt))
 
 
 def profession_ah_material_ids(assets_dir: Path) -> list[int]:
