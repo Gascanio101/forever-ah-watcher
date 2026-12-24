@@ -4,6 +4,7 @@ import dev.gabs.foreverahwatcher.data.HouseSnapshot
 import dev.gabs.foreverahwatcher.data.SnapshotManifest
 import dev.gabs.foreverahwatcher.data.parseHouseSnapshot
 import dev.gabs.foreverahwatcher.data.parseSnapshotManifest
+import java.io.ByteArrayOutputStream
 import java.util.zip.GZIPInputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -26,8 +27,11 @@ class SnapshotApi(
         }
     }
 
-    suspend fun fetchSnapshot(fileName: String): HouseSnapshot = withContext(Dispatchers.IO) {
-        val bytes = getBytes(fileUrl(fileName))
+    suspend fun fetchSnapshot(
+        fileName: String,
+        onBytes: (downloaded: Long, total: Long) -> Unit = { _, _ -> },
+    ): HouseSnapshot = withContext(Dispatchers.IO) {
+        val bytes = getBytes(fileUrl(fileName), onBytes)
         val text = decodeSnapshotBytes(bytes)
         withContext(Dispatchers.Default) {
             parseHouseSnapshot(parseJsonBody(text))
@@ -39,16 +43,35 @@ class SnapshotApi(
         return fileBaseUrl.trimEnd('/') + "/" + trimmed
     }
 
-    private suspend fun getBytes(url: String): ByteArray = withContext(Dispatchers.IO) {
+    private suspend fun getBytes(
+        url: String,
+        onBytes: (downloaded: Long, total: Long) -> Unit = { _, _ -> },
+    ): ByteArray = withContext(Dispatchers.IO) {
         val request = Request.Builder()
             .url(url)
             .header("Accept", "application/json, application/gzip, application/octet-stream")
+            // Ask for identity encoding so Content-Length matches the bytes we read (progress %).
+            .header("Accept-Encoding", "identity")
             .build()
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {
                 throw ForeverAhException("Snapshot returned HTTP ${response.code}")
             }
-            response.body?.bytes() ?: throw ForeverAhException("Snapshot download was empty")
+            val body = response.body ?: throw ForeverAhException("Snapshot download was empty")
+            val contentLength = body.contentLength()
+            val input = body.byteStream()
+            val out = ByteArrayOutputStream()
+            val buffer = ByteArray(CHUNK_SIZE)
+            var downloaded = 0L
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                if (read == 0) continue
+                out.write(buffer, 0, read)
+                downloaded += read
+                onBytes(downloaded, contentLength)
+            }
+            out.toByteArray()
         }
     }
 
@@ -58,6 +81,7 @@ class SnapshotApi(
         const val MANIFEST_URL = "$FILE_BASE_URL/manifest.json"
         const val DEFAULT_HOUSE_KEY = 18
         const val DEFAULT_SNAPSHOT_FILE = "snapshot-house-18.json.gz"
+        const val CHUNK_SIZE = 16 * 1024
     }
 }
 

@@ -47,9 +47,11 @@ class SnapshotHydrator(
     suspend fun hydrate(
         houseKey: Int,
         onDownload: () -> Unit = {},
+        onBytes: (downloaded: Long, total: Long) -> Unit = { _, _ -> },
+        onImportStart: () -> Unit = {},
     ): SnapshotHydrateResult {
         return try {
-            hydrateInternal(houseKey, onDownload)
+            hydrateInternal(houseKey, onDownload, onBytes, onImportStart)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -60,6 +62,8 @@ class SnapshotHydrator(
     private suspend fun hydrateInternal(
         houseKey: Int,
         onDownload: () -> Unit,
+        onBytes: (downloaded: Long, total: Long) -> Unit = { _, _ -> },
+        onImportStart: () -> Unit = {},
     ): SnapshotHydrateResult {
         val now = clock()
         val manifest = try {
@@ -86,7 +90,13 @@ class SnapshotHydrator(
                     fetchedAtEpochMs = sync!!.fetchedAtEpochMs,
                 )
             }
-            return downloadAndImport(houseKey, entry, onDownload)
+            return downloadAndImport(
+                houseKey = houseKey,
+                entry = entry,
+                onDownload = onDownload,
+                onBytes = onBytes,
+                onImportStart = onImportStart,
+            )
         }
 
         val live = try {
@@ -100,6 +110,8 @@ class SnapshotHydrator(
                     entry = entry,
                     onDownload = onDownload,
                     isStale = true,
+                    onBytes = onBytes,
+                    onImportStart = onImportStart,
                 )
             }
             return SnapshotHydrateResult.Unavailable
@@ -127,6 +139,8 @@ class SnapshotHydrator(
                 onDownload = onDownload,
                 isStale = true,
                 liveSnapshot = liveSnapshot,
+                onBytes = onBytes,
+                onImportStart = onImportStart,
             )
         }
         if (
@@ -135,7 +149,13 @@ class SnapshotHydrator(
             entry.lastSnapshot == liveSnapshot &&
             !localSnapshotMatches(sync?.snapshot, liveSnapshot)
         ) {
-            return downloadAndImport(houseKey, entry, onDownload)
+            return downloadAndImport(
+                houseKey = houseKey,
+                entry = entry,
+                onDownload = onDownload,
+                onBytes = onBytes,
+                onImportStart = onImportStart,
+            )
         }
         return SnapshotHydrateResult.LiveApi(
             houses = live.houses,
@@ -151,13 +171,16 @@ class SnapshotHydrator(
         onDownload: () -> Unit,
         isStale: Boolean = false,
         liveSnapshot: String? = null,
+        onBytes: (downloaded: Long, total: Long) -> Unit = { _, _ -> },
+        onImportStart: () -> Unit = {},
     ): SnapshotHydrateResult {
         onDownload()
-        val snapshot = api.fetchSnapshot(entry.file)
+        val snapshot = api.fetchSnapshot(entry.file, onBytes)
         if (snapshot.houseKey != houseKey) return SnapshotHydrateResult.Unavailable
         if (snapshot.lastSnapshot != entry.lastSnapshot) {
             // Manifest and file raced an hourly publish. Import the file we actually downloaded.
         }
+        onImportStart()
         store.importHouseSnapshot(snapshot, professions())
         settings.setCachedHousesJson(snapshot.housesRaw)
         val imported = store.catalogSync(houseKey)

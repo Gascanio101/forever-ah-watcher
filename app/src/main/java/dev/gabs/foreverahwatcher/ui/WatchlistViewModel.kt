@@ -194,6 +194,16 @@ data class UiState(
     val catalogUpdatedAtEpochMs: Long? = null,
     val lastSyncEpochMs: Long? = null,
     val catalogProgress: CatalogSyncProgress = CatalogSyncProgress(),
+    val snapshotDownloadedBytes: Long = 0,
+    val snapshotTotalBytes: Long = 0,
+    val snapshotImporting: Boolean = false,
+    val watchCheckDone: Int = 0,
+    val watchCheckTotal: Int = 0,
+    val professionsDone: Int = 0,
+    val professionsTotal: Int = 0,
+    val professionChartsLoading: Boolean = false,
+    val professionChartsDone: Int = 0,
+    val professionChartsTotal: Int = 0,
     val profitMode: ProfitMode = ProfitMode.CRAFT_FLIPS,
     val craftSellFilter: CraftSellFilter = CraftSellFilter.BEST,
     val moverFilter: MoverFilter = MoverFilter.ALL,
@@ -243,6 +253,7 @@ data class ItemDetailState(
     val insights: TradingInsights? = null,
     val tkHistory: TkItemHistory? = null,
     val craftBreakEven: CraftBreakEven? = null,
+    val detailLoadsFinished: Int = 0,
 )
 
 class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
@@ -493,23 +504,57 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     private suspend fun hydrateFromSnapshot(houseKey: Int, manual: Boolean): SnapshotHydrateResult {
-        val result = container.snapshotHydrator.hydrate(houseKey) {
+        var lastPercent = -1
+        var result: SnapshotHydrateResult? = null
+        val hydrated = try {
+            container.snapshotHydrator.hydrate(
+                houseKey,
+                onDownload = {
+                    _state.update {
+                        it.copy(
+                            catalogSyncing = true,
+                            catalogProgress = CatalogSyncProgress(
+                                running = true,
+                                visible = false,
+                                itemsCached = it.catalogCount,
+                                phase = "snapshot",
+                            ),
+                        )
+                    }
+                },
+                onBytes = { downloaded, total ->
+                    val knownTotal = total.coerceAtLeast(0L)
+                    val percent = if (knownTotal > 0L) ((downloaded * 100L) / knownTotal).toInt().coerceIn(0, 100) else -1
+                    if (percent != lastPercent || knownTotal == 0L) {
+                        lastPercent = percent
+                        _state.update {
+                            it.copy(snapshotDownloadedBytes = downloaded, snapshotTotalBytes = knownTotal)
+                        }
+                    }
+                },
+                onImportStart = {
+                    _state.update { it.copy(snapshotImporting = true) }
+                },
+            ).also { result = it }
+        } finally {
             _state.update {
+                // If the download started but nothing imported it (failure, or file for another house),
+                // don't leave "Loading market snapshot" stuck on the bar.
+                val stuckSnapshot = it.catalogProgress.running &&
+                    it.catalogProgress.phase == "snapshot" &&
+                    result !is SnapshotHydrateResult.Applied
                 it.copy(
-                    catalogSyncing = true,
-                    catalogProgress = CatalogSyncProgress(
-                        running = true,
-                        visible = false,
-                        itemsCached = it.catalogCount,
-                        phase = "snapshot",
-                    ),
+                    snapshotImporting = false,
+                    snapshotDownloadedBytes = 0,
+                    snapshotTotalBytes = 0,
+                    catalogProgress = if (stuckSnapshot) it.catalogProgress.copy(running = false) else it.catalogProgress,
                 )
             }
         }
-        if (manual && result is SnapshotHydrateResult.AlreadyCurrent) {
-            toastAlreadyUpToDate(result.fetchedAtEpochMs)
+        if (manual && hydrated is SnapshotHydrateResult.AlreadyCurrent) {
+            toastAlreadyUpToDate(hydrated.fetchedAtEpochMs)
         }
-        return result
+        return hydrated
     }
 
     private suspend fun finishCatalogSync(fetchedAtEpochMs: Long?) {
@@ -632,6 +677,8 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                     )
                 }
             }
+            // syncCatalogQuietly swallows failures, so make sure the progress bar never sticks on.
+            _state.update { it.copy(catalogProgress = it.catalogProgress.copy(running = false)) }
             val updated = container.localStore.catalogSync(houseKey)
             finishCatalogSync(updated?.fetchedAtEpochMs)
         }
@@ -1030,10 +1077,17 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         if (!force && !watchlistNeedsRefresh(watches.map { it.lastCheckedAtEpochMs }, System.currentTimeMillis())) return
         if (!houseCheckInFlight.compareAndSet(false, true)) return
         autoRefreshHouse = houseKey
-        _state.update { it.copy(checking = true) }
+        _state.update { it.copy(checking = true, watchCheckTotal = watches.size, watchCheckDone = 0) }
         viewModelScope.launch {
             try {
-                val run = container.checker.checkHouse(houseKey)
+                val run = container.checker.checkHouse(houseKey) { done, total ->
+                    _state.update { state ->
+                        state.copy(
+                            watchCheckDone = done,
+                            watchCheckTotal = if (total > 0) total else state.watchCheckTotal,
+                        )
+                    }
+                }
                 if (announceFailure && run.attempted > 0 && run.retryableFailures == run.attempted) {
                     message("Couldn't reach Forever AH. Try again in a moment.")
                 }
@@ -1043,7 +1097,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 if (announceFailure) message(e.message ?: "Check failed")
             } finally {
                 houseCheckInFlight.set(false)
-                _state.update { it.copy(checking = false) }
+                _state.update { it.copy(checking = false, watchCheckDone = 0, watchCheckTotal = 0) }
             }
         }
     }
@@ -1289,6 +1343,7 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             quality = quality,
             subtitle = subtitle,
             houseKey = houseKey,
+            detailLoadsFinished = 0,
             latestCopper = cachedLatest?.copper ?: quote?.minUnit,
             latestTs = cachedLatest?.ts ?: quote?.snapshot ?: snapshot,
             history = cachedHistory,
@@ -1343,35 +1398,49 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 val current = state.detail ?: return@update state
                 state.copy(detail = current.copy(latestLoading = current.latestCopper == null, latestError = null))
             }
-            val result = try {
-                container.api.latest(detail.houseKey, detail.itemId)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            var counted = false
+            try {
+                counted = true
+                val result = try {
+                    container.api.latest(detail.houseKey, detail.itemId)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    _state.update { state ->
+                        val current = state.detail ?: return@update state
+                        if (current.itemId != detail.itemId || current.houseKey != detail.houseKey) return@update state
+                        state.copy(detail = current.copy(latestLoading = false, latestError = describeFailure(e)))
+                    }
+                    return@launch
+                }
+                val cachedLatest = CachedLatest(result.first, result.second)
+                container.latestCache.put(key, cachedLatest, snapshot ?: result.second)
+                container.localStore.saveLatest(detail.houseKey, detail.itemId, cachedLatest, snapshot ?: result.second)
                 _state.update { state ->
                     val current = state.detail ?: return@update state
                     if (current.itemId != detail.itemId || current.houseKey != detail.houseKey) return@update state
-                    state.copy(detail = current.copy(latestLoading = false, latestError = describeFailure(e)))
+                    state.copy(
+                        detail = current.copy(
+                            latestCopper = result.first,
+                            latestTs = result.second,
+                            latestLoading = false,
+                            latestError = null,
+                        ),
+                    )
                 }
-                return@launch
+                result.first?.let(::refreshInsightPrice)
+                refreshCraftBreakEven()
+            } finally {
+                if (counted) noteDetailLoadFinished(detail.houseKey, detail.itemId)
             }
-            val cachedLatest = CachedLatest(result.first, result.second)
-            container.latestCache.put(key, cachedLatest, snapshot ?: result.second)
-            container.localStore.saveLatest(detail.houseKey, detail.itemId, cachedLatest, snapshot ?: result.second)
-            _state.update { state ->
-                val current = state.detail ?: return@update state
-                if (current.itemId != detail.itemId || current.houseKey != detail.houseKey) return@update state
-                state.copy(
-                    detail = current.copy(
-                        latestCopper = result.first,
-                        latestTs = result.second,
-                        latestLoading = false,
-                        latestError = null,
-                    ),
-                )
-            }
-            result.first?.let(::refreshInsightPrice)
-            refreshCraftBreakEven()
+        }
+    }
+
+    private fun noteDetailLoadFinished(houseKey: Int, itemId: Long) {
+        _state.update { state ->
+            val current = state.detail ?: return@update state
+            if (current.itemId != itemId || current.houseKey != houseKey) return@update state
+            state.copy(detail = current.copy(detailLoadsFinished = current.detailLoadsFinished + 1))
         }
     }
 
@@ -1482,6 +1551,9 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 val current = state.detail ?: return@update state
                 state.copy(detail = current.copy(insightsLoading = current.insights == null, insightsError = null, insightsNote = null))
             }
+            var counted = false
+            try {
+                counted = true
             try {
                 val (raw, history) = container.tkApi.itemHistoryRaw(marketKey, detail.itemId, hours = 24)
                 if (!isActive) return@launch
@@ -1536,6 +1608,9 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                     )
                 }
             }
+            } finally {
+                if (counted) noteDetailLoadFinished(detail.houseKey, detail.itemId)
+            }
         }
     }
 
@@ -1569,6 +1644,9 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                 val current = state.detail ?: return@update state
                 state.copy(detail = current.copy(historyLoading = current.history == null, historyError = null))
             }
+            var counted = false
+            try {
+                counted = true
             try {
                 val series = if (force) {
                     val networkRange = historyNetworkRange(detail.range)
@@ -1614,6 +1692,9 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                         ),
                     )
                 }
+            }
+            } finally {
+                if (counted) noteDetailLoadFinished(detail.houseKey, detail.itemId)
             }
         }
     }
@@ -1811,18 +1892,26 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
             if (cached.isNotEmpty()) {
                 _state.update { it.copy(professionQuotes = cached.associate { row -> row.itemId to row.toQuote() }) }
             }
-            _state.update { it.copy(professionsLoading = true, professionsError = null) }
+            _state.update { it.copy(professionsLoading = true, professionsError = null, professionsDone = 0, professionsTotal = 0) }
             try {
                 val localQuotes = container.localStore.latestBatch(house.houseKey, ids, snapshot, force = false)
                 val missing = ids.filter { localQuotes[it] == null }
                 val marketQuotes = mutableMapOf<Long, dev.gabs.foreverahwatcher.domain.MarketQuote>()
                 var asOf: String? = snapshot
+                val chunks = chunkItemIds(if (force) ids else missing)
+                val batchDone = java.util.concurrent.atomic.AtomicInteger(0)
+                _state.update { it.copy(professionsTotal = chunks.size, professionsDone = 0) }
                 if (missing.isNotEmpty() || force) {
                     val gate = Semaphore(4)
                     val batches = coroutineScope {
-                        chunkItemIds(if (force) ids else missing).map { chunk ->
+                        chunks.map { chunk ->
                             async {
-                                gate.withPermit { container.api.market(house.houseKey, chunk) }
+                                try {
+                                    gate.withPermit { container.api.market(house.houseKey, chunk) }
+                                } finally {
+                                    val done = batchDone.incrementAndGet()
+                                    _state.update { state -> state.copy(professionsDone = done) }
+                                }
                             }
                         }.awaitAll()
                     }
@@ -1845,13 +1934,30 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
                         snapshot = quote?.ts ?: local?.ts ?: asOf,
                     )
                 }
-                _state.update { it.copy(professionQuotes = quotes, professionsLoading = false) }
+                _state.update {
+                    it.copy(
+                        professionQuotes = quotes,
+                        professionsLoading = false,
+                        professionsDone = 0,
+                        professionsTotal = 0,
+                    )
+                }
                 fillProfessionMedians(house.houseKey, materialIds, asOf)
                 persistProfessionQuotes(house.houseKey, _state.value.professionQuotes, System.currentTimeMillis())
             } catch (e: CancellationException) {
+                _state.update {
+                    it.copy(professionsLoading = false, professionsDone = 0, professionsTotal = 0)
+                }
                 throw e
             } catch (e: Exception) {
-                _state.update { it.copy(professionsLoading = false, professionsError = describeFailure(e)) }
+                _state.update {
+                    it.copy(
+                        professionsLoading = false,
+                        professionsError = describeFailure(e),
+                        professionsDone = 0,
+                        professionsTotal = 0,
+                    )
+                }
             }
         }
     }
@@ -2014,30 +2120,53 @@ class WatchlistViewModel(private val container: AppContainer) : ViewModel() {
         snapshot: String?,
     ) {
         if (materialIds.isEmpty()) return
+        _state.update {
+            it.copy(
+                professionChartsLoading = true,
+                professionChartsTotal = materialIds.size,
+                professionChartsDone = 0,
+            )
+        }
         val gate = Semaphore(4)
-        val medians = coroutineScope {
-            materialIds.map { itemId ->
-                async {
-                    gate.withPermit {
-                        val series = container.localStore.history(
-                            houseKey,
-                            itemId,
-                            HistoryRange.DAYS_30,
-                            snapshot,
-                            force = false,
-                        ) ?: fetchAndStoreHistory(houseKey, itemId, HistoryRange.DAYS_30, snapshot)
-                            ?: return@withPermit null
-                        val end = series.points.mapNotNull { point ->
-                            point.ts?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }
-                        }.maxOrNull() ?: return@withPermit null
-                        itemId to Triple(
-                            periodMedianCopper(series.points, end, 24),
-                            periodMedianCopper(series.points, end, 24 * 7),
-                            periodMedianCopper(series.points, end, 24 * 30),
-                        )
+        val chartsDone = java.util.concurrent.atomic.AtomicInteger(0)
+        val medians = try {
+            coroutineScope {
+                materialIds.map { itemId ->
+                    async {
+                        try {
+                            gate.withPermit {
+                                val series = container.localStore.history(
+                                    houseKey,
+                                    itemId,
+                                    HistoryRange.DAYS_30,
+                                    snapshot,
+                                    force = false,
+                                ) ?: fetchAndStoreHistory(houseKey, itemId, HistoryRange.DAYS_30, snapshot)
+                                    ?: return@withPermit null
+                                val end = series.points.mapNotNull { point ->
+                                    point.ts?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }
+                                }.maxOrNull() ?: return@withPermit null
+                                itemId to Triple(
+                                    periodMedianCopper(series.points, end, 24),
+                                    periodMedianCopper(series.points, end, 24 * 7),
+                                    periodMedianCopper(series.points, end, 24 * 30),
+                                )
+                            }
+                        } finally {
+                            val done = chartsDone.incrementAndGet()
+                            _state.update { state -> state.copy(professionChartsDone = done) }
+                        }
                     }
-                }
-            }.awaitAll().filterNotNull()
+                }.awaitAll().filterNotNull()
+            }
+        } finally {
+            _state.update {
+                it.copy(
+                    professionChartsLoading = false,
+                    professionChartsDone = 0,
+                    professionChartsTotal = 0,
+                )
+            }
         }
         if (medians.isEmpty()) return
         _state.update { state ->

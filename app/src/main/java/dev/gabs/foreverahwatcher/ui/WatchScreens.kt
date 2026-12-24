@@ -147,14 +147,20 @@ fun ForeverAhRoot(
         }
     }
     val onMainScreen = state.detail == null && !state.showSearch
+    val fetchStatus = activeFetchStatus(state)
+    val percentTracker = remember { FetchPercentTracker() }
+    val shownStatus = remember(fetchStatus) { percentTracker.track(fetchStatus) }
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
-            if (onMainScreen) {
-                MainBottomBar(
-                    selected = state.mainTab,
-                    onSelect = viewModel::selectMainTab,
-                )
+            Column {
+                FetchStatusBar(shownStatus, includeBottomInset = !onMainScreen)
+                if (onMainScreen) {
+                    MainBottomBar(
+                        selected = state.mainTab,
+                        onSelect = viewModel::selectMainTab,
+                    )
+                }
             }
         },
         floatingActionButton = {
