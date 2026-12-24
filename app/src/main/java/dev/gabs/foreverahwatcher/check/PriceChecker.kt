@@ -77,11 +77,20 @@ class PriceChecker(
         checkList(dao.enabled(), explicit = false)
     }
 
-    suspend fun checkHouse(houseKey: Int): CheckRun = gate.withLock {
-        checkList(dao.byHouse(houseKey), explicit = true)
+    suspend fun checkHouse(
+        houseKey: Int,
+        onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
+    ): CheckRun = gate.withLock {
+        checkList(dao.byHouse(houseKey), explicit = true, onProgress = onProgress)
     }
 
-    private suspend fun checkList(watches: List<WatchEntity>, explicit: Boolean): CheckRun {
+    private suspend fun checkList(
+        watches: List<WatchEntity>,
+        explicit: Boolean,
+        onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
+    ): CheckRun {
+        val counter = java.util.concurrent.atomic.AtomicInteger(0)
+        onProgress(0, watches.size)
         var retryable = 0
         for ((houseKey, group) in watches.groupBy { it.houseKey }) {
             val batch = loadMarket(houseKey, group.map { it.itemId })
@@ -90,28 +99,32 @@ class PriceChecker(
             val results = coroutineScope {
                 group.map { watch ->
                     async {
-                        watchGate.withPermit {
-                            try {
-                                val quote = batch?.second?.get(watch.itemId)
-                                val updated = if (batch != null && quote != null) {
-                                    evaluateFromBatch(watch, explicit, batch.first, quote, overview?.items?.get(watch.itemId))
-                                } else {
-                                    evaluate(watch, explicit)
+                        try {
+                            watchGate.withPermit {
+                                try {
+                                    val quote = batch?.second?.get(watch.itemId)
+                                    val updated = if (batch != null && quote != null) {
+                                        evaluateFromBatch(watch, explicit, batch.first, quote, overview?.items?.get(watch.itemId))
+                                    } else {
+                                        evaluate(watch, explicit)
+                                    }
+                                    dao.update(fillHistoryCache(updated))
+                                    false
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    runCatching {
+                                        dao.updateCheckError(
+                                            id = watch.id,
+                                            lastCheckedAtEpochMs = clock(),
+                                            lastError = describeFailure(e),
+                                        )
+                                    }
+                                    e.isRetryable()
                                 }
-                                dao.update(fillHistoryCache(updated))
-                                false
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                runCatching {
-                                    dao.updateCheckError(
-                                        id = watch.id,
-                                        lastCheckedAtEpochMs = clock(),
-                                        lastError = describeFailure(e),
-                                    )
-                                }
-                                e.isRetryable()
                             }
+                        } finally {
+                            onProgress(counter.incrementAndGet(), watches.size)
                         }
                     }
                 }.awaitAll()
