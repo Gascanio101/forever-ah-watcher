@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-26T16:06:33Z",
+  "houses_updated_at": "2026-12-26T15:14:44Z",
+  "houses": {
+    "18": {
+      "last_snapshot": "2026-12-26T15:14:44Z",
+      "file": "snapshot-house-18.json.gz",
+      "item_count": 7612,
+      "history_count": 84,
+      "bytes_gz": 552336
+    }
+  }
+}
